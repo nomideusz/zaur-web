@@ -6,8 +6,8 @@ import { loadUsage } from '#lib/usage';
 const names = ['zaur-world', 'svelte-calendar', 'svelte-search', 'svelte-i18n', 'svelte-geometrize', 'svelte-qr', 'svelte-media', 'svelte-scheduler', 'svelte-payments', 'svelte-notify'];
 
 // The sites the page can show live: the flagships, the Zaur demos and the
-// smaller products' rows. Each is checked at prerender, and only one whose headers let
-// zaur.app frame it gets a live window; the rest keep their capture.
+// smaller products' rows. Each is checked at prerender, and one whose headers refuse
+// zaur.app a frame keeps its capture instead of a live window.
 const sites = ['https://szkolyjogi.pl', 'https://thebest.travel', 'https://tanialociara.zaur.app', 'https://demo.zaur.app', 'https://jobs-demo.zaur.app', 'https://kino.net.pl/tarnow', 'https://kompi.pl', 'https://festivals.zaur.app', 'https://kruk.zaur.app'];
 
 /** Whether these response headers let https://zaur.app put the page in a frame. */
@@ -15,6 +15,29 @@ export function _framable(h: Headers) {
 	const ancestors = h.get('content-security-policy')?.match(/frame-ancestors([^;]*)/)?.[1];
 	if (ancestors !== undefined) return /(^|\s)(\*|https:\/\/zaur\.app)(\s|$)/.test(ancestors);
 	return !h.get('x-frame-options');
+}
+
+// Only a site's own answer takes its live window away: headers that refuse the frame, or a
+// page that is gone. A build that can't reach a site (a timeout, a bot check, an error page)
+// has learned nothing about framing, so after a second try the window stays and the log says why.
+async function canFrame(fetch: typeof globalThis.fetch, href: string) {
+	let why = '';
+	for (let attempt = 0; attempt < 2; attempt++) {
+		try {
+			const r = await fetch(href, { signal: AbortSignal.timeout(10_000) });
+			if (r.ok || r.status === 404 || r.status === 410) {
+				const yes = r.ok && _framable(r.headers);
+				if (!yes) console.warn(`[live] ${href}: ${r.ok ? 'refuses the frame' : r.status}; it keeps its capture`);
+				return yes;
+			}
+			why = String(r.status);
+		} catch (e) {
+			const { name, cause } = e as Error & { cause?: { code?: string } };
+			why = cause?.code ?? name;
+		}
+	}
+	console.warn(`[live] ${href}: not checked (${why}); its live window stays`);
+	return true;
 }
 
 // Every language's page is prerendered from the same numbers: one round of
@@ -33,13 +56,7 @@ async function gather(fetch: typeof globalThis.fetch) {
 					.catch(() => [id, undefined] as const)
 			)
 		),
-		Promise.all(
-			sites.map((href) =>
-				fetch(href, { signal: AbortSignal.timeout(10_000) })
-					.then((r) => (r.ok && _framable(r.headers) ? href : null))
-					.catch(() => null)
-			)
-		),
+		Promise.all(sites.map(async (href) => ((await canFrame(fetch, href)) ? href : null))),
 		loadTemplates(fetch),
 		// Which packages each product imports, read from its repo; a product
 		// missing here keeps the list written in +page.svelte.

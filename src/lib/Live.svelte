@@ -42,7 +42,9 @@
 		cover?.focus();
 	};
 	const host = $derived(label ?? new URL(href).host);
-	const vw = $derived(mobile ? PHONE : DESKTOP);
+	// A window wider than a desktop gives the site its whole width, so it fills the
+	// window at full size instead of floating in it.
+	const vw = $derived(mobile ? PHONE : Math.max(DESKTOP, w));
 	const s = $derived(w ? Math.min(1, w / vw) : 0.35);
 	const left = $derived(Math.max(0, (w - vw * s) / 2));
 	const still = $derived(mobile ? (phone ?? shot) : shot);
