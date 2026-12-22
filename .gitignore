@@ -12,3 +12,9 @@ node_modules
 # Impeccable design-tool context, kept local
 /PRODUCT.md
 /.impeccable/
+
+/.claude/
+/.impeccable/
+/PRODUCT.md
+/.env.*
+!.env.example

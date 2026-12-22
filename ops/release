@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+[[ $GITHUB_REF == refs/heads/main && $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]]
+umask 077
+tmp=$(mktemp -d)
+trap 'for f in "$tmp"/{host,key,release.tar.gz}; do if [[ -f $f ]]; then unlink "$f"; fi; done; rmdir "$tmp"' EXIT
+printf '%s\n' "$DEPLOY_KEY" > "$tmp/key"
+printf '%s\n' "$DEPLOY_HOST_KEY" > "$tmp/host"
+tar --hard-dereference -czf "$tmp/release.tar.gz" dist static-server.mjs feed.mjs search.mjs
+ssh -T -F /dev/null -i "$tmp/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile="$tmp/host" -o ConnectTimeout=20 "root@$DEPLOY_HOST" "$GITHUB_SHA" < "$tmp/release.tar.gz"

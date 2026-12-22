@@ -12,7 +12,6 @@ import { createGunzip } from 'node:zlib';
 
 /** Where each product's code lives: the repo, and the folders that are the product ('' for the whole repo). */
 export const sources: Record<string, { repo: string; dirs: string[] }> = {
-	// The portfolio itself (apps/web) is in this repo too, and is not Zaur.
 	zaur: { repo: 'nomideusz/zaur', dirs: ['apps/mail2', 'apps/music', 'apps/register'] },
 	szkolyjogi: { repo: 'nomideusz/asini', dirs: ['apps/yoga'] },
 	thebest: { repo: 'nomideusz/asini', dirs: ['apps/thebest'] },

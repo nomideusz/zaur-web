@@ -1,0 +1,9 @@
+node_modules
+.git
+.env*
+.svelte-kit
+.impeccable
+.claude
+dist
+build
+data

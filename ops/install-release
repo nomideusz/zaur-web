@@ -1,0 +1,65 @@
+#!/bin/bash
+# Called via restrict,command= in authorized_keys. The app comes from the key.
+set -euo pipefail
+umask 077
+app=$1
+[[ $app == zaur-web || $app == zaur-stats ]] || exit 64
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^[0-9a-f]{40}$ ]] || exit 64
+base=/srv/$app
+exec 8>"/run/$app.release.lock"
+flock -w 120 8
+cd "$base"
+new=$(mktemp -d "$base/releases/$SSH_ORIGINAL_COMMAND.XXXXXX")
+chown "$app" "$new"
+# Only regular files and directories, extracted without root. No symlinks.
+timeout 150 runuser -u "$app" -- python3 -c '
+import pathlib,tarfile,sys,shutil,os
+os.chdir(sys.argv[1])
+os.umask(0o022)
+total=0
+with tarfile.open(fileobj=sys.stdin.buffer,mode="r|gz") as archive:
+ for i,item in enumerate(archive):
+  p=pathlib.Path(item.name)
+  total+=item.size
+  if total>180*1024**2 or i>15000 or p.is_absolute() or ".." in p.parts: raise ValueError("invalid deployment")
+  if item.isdir(): p.mkdir(parents=True,exist_ok=True)
+  elif item.isfile():
+   p.parent.mkdir(parents=True,exist_ok=True)
+   with p.open("xb") as f: shutil.copyfileobj(archive.extractfile(item),f)
+  else: raise ValueError("invalid file type")
+' "$new"
+chown -R root:root "$new"
+chmod 755 "$new"
+if [[ $app == zaur-web ]]; then
+ test -s "$new/dist/index.html" && test -s "$new/static-server.mjs" || exit 1
+else
+ test -s "$new/build/index.js" && test -s "$new/build/client/s.js" || exit 1
+fi
+previous=$(readlink "$base/current" || :)
+activate(){
+ ln -s "$1" "$base/next.$$"
+ mv -Tf "$base/next.$$" "$base/current"
+ if [[ $app == zaur-web ]]; then
+  docker compose up -d --force-recreate --wait --wait-timeout 60 || return 1
+ else
+  systemctl restart zaur-stats || return 1
+  for i in {1..25}; do
+   if curl -sf --max-time 2 http://127.0.0.1:3177/health |grep -q '"ok":true'; then return 0; fi
+   sleep 1
+  done
+  return 1
+ fi
+}
+if ! activate "$new"; then
+ if [[ -n $previous ]]; then activate "$previous"; fi
+ exit 1
+fi
+echo "Live $app $SSH_ORIGINAL_COMMAND"
+# Keep the active and prior releases plus the newest four.
+python3 - "$previous" "$new" <<'PY'
+from pathlib import Path
+import sys,re,shutil
+for p in sorted(Path('releases').iterdir(),key=lambda p:p.stat().st_mtime,reverse=True)[4:]:
+ if re.fullmatch(r'[0-9a-f]{40}\.[A-Za-z0-9]{6}',p.name) and str(p.resolve()) not in sys.argv[1:]:
+  shutil.rmtree(p)
+PY

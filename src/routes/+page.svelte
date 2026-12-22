@@ -244,7 +244,7 @@
 		{ id: 'kurcz', name: 'kurcz.pl', href: 'https://kurcz.pl', basket: 'client', uses: ['svelte-i18n'] },
 		{ id: 'radiobartek', name: 'radiobartek.com', href: 'https://radiobartek.com', basket: 'side', live: true, uses: ['zaur-world'] },
 		// Only its owner can sign in, so it opens at its code; the capture is of invented sites.
-		{ id: 'stats', name: 'Stats', href: 'https://github.com/nomideusz/zaur/tree/main/apps/stats', basket: 'side' }
+		{ id: 'stats', name: 'Stats', href: 'https://github.com/nomideusz/zaur-stats', basket: 'side' }
 	];
 	const websites: Site[] = siteFacts.map((s) => ({
 		...s,

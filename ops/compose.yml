@@ -1,0 +1,33 @@
+services:
+  zaur-web:
+    image: node:24-alpine
+    restart: unless-stopped
+    working_dir: /app
+    env_file:
+      - path: /etc/zaur-web.env
+        format: raw
+    command: ["node","static-server.mjs"]
+    volumes: ["/srv/zaur-web/current:/app:ro"]
+    user: "10001:10001"
+    environment:
+      PORT: "4173"
+      NODE_ENV: production
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    mem_limit: 384m
+    cpus: 1
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "node","-e","fetch('http://127.0.0.1:4173/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      start_period: 12s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+    logging:
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  edge:
+    external: true
+    name: dokploy-network

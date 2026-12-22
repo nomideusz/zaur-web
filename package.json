@@ -41,5 +41,7 @@
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
-	}
+	},
+	"packageManager": "pnpm@10.32.1",
+	"license": "AGPL-3.0-only"
 }

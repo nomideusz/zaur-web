@@ -1,0 +1,8 @@
+overrides:
+  # Security: svelte 5.57.2 still allows devalue below 5.9.3 (kit 3.0.1 requires ^5.9.4).
+  devalue: "^5.9.4"
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+  - sharp

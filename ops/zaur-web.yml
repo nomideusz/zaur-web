@@ -1,0 +1,17 @@
+http:
+  routers:
+    zaur-web:
+      entryPoints: [websecure]
+      rule: Host(`zaur.app`)
+      service: zaur-web
+      tls: {certResolver: letsencrypt}
+    zaur-web-http:
+      entryPoints: [web]
+      rule: Host(`zaur.app`)
+      middlewares: [redirect-to-https]
+      service: zaur-web
+  services:
+    zaur-web:
+      loadBalancer:
+        servers:
+          - url: http://zaur-web:4173
