@@ -23,10 +23,13 @@
 		version,
 		npmOf,
 		linksOf,
-		usedIn
+		usedIn,
+		solo = false
 	}: {
 		locale: string;
 		version: (id: string) => string;
+		/** The picture and its shapes alone, without svelte-media's files. */
+		solo?: boolean;
 		npmOf: (id: string) => string | undefined;
 		linksOf: (id: string) => { docs?: string; source?: string };
 		usedIn: (id: string) => UsedList | null;
@@ -260,7 +263,7 @@
 	</div>
 
 	<div class="body">
-		<h3>{t('darkroom.title')}</h3>
+		<svelte:element this={solo ? 'h3' : 'h2'} class="title">{t('darkroom.title')}</svelte:element>
 		<p class="what">{t('darkroom.lede')}</p>
 
 		<p class="row">
@@ -271,7 +274,7 @@
 		<p class="note" role={error ? 'alert' : undefined} class:bad={error}>{error || t('darkroom.private')}</p>
 
 		<section id="pkg-svelte-geometrize" class="part">
-			<header><h4><a href={npmOf('svelte-geometrize')}>svelte-geometrize</a></h4><PkgLinks {...linksOf('svelte-geometrize')} /><span>{version('svelte-geometrize')}</span></header>
+			<header><svelte:element this={solo ? 'h4' : 'h3'} class="name"><a href={npmOf('svelte-geometrize')}>svelte-geometrize</a></svelte:element><PkgLinks {...linksOf('svelte-geometrize')} /><span>{version('svelte-geometrize')}</span></header>
 			<div class="seg" role="group" aria-label={t('darkroom.preset')}>
 				{#each presets as p (p)}<button type="button" aria-pressed={preset === p} disabled={busy} onclick={() => usePreset(p)}>{p}</button>{/each}
 			</div>
@@ -289,8 +292,9 @@
 			</div>
 		</section>
 
+		{#if !solo}
 		<section id="pkg-svelte-media" class={['part', { shut: !opened['svelte-media'] }]}>
-			<header><h4><a href={npmOf('svelte-media')}>svelte-media</a></h4><PkgLinks {...linksOf('svelte-media')} /><span>{version('svelte-media')}</span><PhoneFold id="svelte-media" name="svelte-media" /></header>
+			<header><svelte:element this={solo ? 'h4' : 'h3'} class="name"><a href={npmOf('svelte-media')}>svelte-media</a></svelte:element><PkgLinks {...linksOf('svelte-media')} /><span>{version('svelte-media')}</span><PhoneFold id="svelte-media" name="svelte-media" /></header>
 			<div class="inside">
 				<ul class="files">
 					{#each files as f (f.key)}
@@ -311,6 +315,7 @@
 		</section>
 
 		<div class="trace"><Tape {lines} label={t('darkroom.tape')} empty={t('machine.tapeEmpty')} /></div>
+		{/if}
 	</div>
 </div>
 
@@ -397,7 +402,7 @@
 		flex-direction: column;
 		min-width: 0;
 	}
-	h3 {
+	.title {
 		padding: 1.4vw 1.39vw 0;
 		font-weight: 800;
 		font-size: max(2rem, 3.6vw);
@@ -470,23 +475,24 @@
 	}
 	header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.25rem 1rem;
 		padding: 0.5rem 1.39vw 0.45rem;
 		border-bottom: var(--rule) solid var(--ink);
 		font-variant-numeric: tabular-nums;
 	}
-	h4 {
+	.name {
 		margin: 0;
 		font-weight: 700;
 		font-size: max(1.125rem, 1.45vw);
 		letter-spacing: -0.02em;
 	}
-	h4 a {
+	.name a {
 		text-decoration: none;
 	}
-	h4 a:hover {
+	.name a:hover {
 		text-decoration: underline;
 	}
 	.seg {
@@ -558,6 +564,8 @@
 		grid-template-columns: minmax(0, 1fr) 5.5rem 3.25rem 4rem;
 		gap: 0 0.75rem;
 		padding: 0.2rem 0;
+	}
+	.files li + li {
 		border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
 	}
 	.files li > :last-child {
@@ -611,7 +619,7 @@
 			order: 0;
 			padding-inline: 1rem;
 		}
-		h3 {
+		.title {
 			padding-top: 1.25rem;
 		}
 		.part,

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { to } from '#lib/catalog';
 	import { t } from '#lib/i18n';
 	import { places, skyTitle, whereAmI, type Place } from '#lib/places';
 	import type { WorldHandle } from '@nomideusz/zaur-world';
@@ -277,7 +278,7 @@
 			<div class="bottom">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
 				<input type="range" min="0" max="1" step=".01" bind:value={volume} aria-label={t('radio.volume')} />
-				<a href="#pkg-zaur-world">zaur-world</a>
+				<a href="{to('/packages')}#pkg-zaur-world">zaur-world</a>
 			</div>
 		</div>
 	{:else}
@@ -352,7 +353,7 @@
 	.brand a { font-size: 19px; font-weight: 600; letter-spacing: -.035em; }
 	a { color: inherit; text-decoration: none; }
 	a:hover { text-decoration: underline; }
-	.brand span, .bottom a, .progress { font-size: 12px; opacity: .9; }
+	.brand span, .bottom a, .progress { font-size: 13px; opacity: .9; }
 	.song { gap: clamp(18px, 5cqw, 28px); margin: 20px 0 16px 6px; }
 	.play {
 		position: relative; display: grid; place-items: center; flex: none; width: clamp(54px, 16cqw, 90px);
@@ -373,6 +374,8 @@
 	.arc i { position: absolute; transform: translate(-50%, -50%); font: 18px/1 system-ui; text-shadow: 0 0 7px currentColor; }
 	.bottom svg { width: 18px; }
 	.bottom a { margin-left: auto; }
+	/* Room for a finger round a small line, which stays where it is. */
+	.bottom a, .brand a { padding-block: 9px; margin-block: -9px; }
 	input { margin: 0; height: 36px; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 	.bottom input { width: 32%; }
 	.sky { margin: 0 auto; }

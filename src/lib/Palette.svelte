@@ -6,10 +6,26 @@
 <script lang="ts">
 	// svelte-search running the page: everything listed here, matched in the browser
 	// by lib/find on the package's own pure pieces, with every step left on show.
-	import { fold, gramsOf, search as match, tokensOf, type Result, indexed } from '#lib/find';
+	import { to } from '#lib/catalog';
+	import { fold, gramsOf, indexed, search as match, tokensOf, type Entry, type Result } from '#lib/find';
 	import { t } from '#lib/i18n';
 
-	let { entries, locale }: { entries: ReturnType<typeof indexed>; locale: string } = $props();
+	let { entries: listed, locale }: { entries: Entry[]; locale: string } = $props();
+
+	// The templates are almost three hundred rows, so they come when the search first opens.
+	let templates = $state.raw<Entry[]>([]);
+	let asked = false;
+	const entries = $derived(indexed([...listed, ...templates]));
+	const askTemplates = async () => {
+		if (asked) return;
+		asked = true;
+		try {
+			const rows: { name: string; desc: string; slug: string }[] = await (await fetch('/search.json')).json();
+			templates = rows.map((r) => ({ kind: 'template', name: r.name, text: `${r.desc} ${r.slug}`, href: `${to('/templates')}#tpl-${r.slug}` }));
+		} catch {
+			asked = false;
+		}
+	};
 
 	let dialog = $state<HTMLDialogElement>();
 	let box = $state<HTMLInputElement>();
@@ -29,6 +45,7 @@
 	$effect(() => {
 		if (!dialog) return;
 		if (palette.open && !dialog.open) {
+			askTemplates();
 			dialog.showModal();
 			box?.select();
 		} else if (!palette.open && dialog.open) dialog.close();
@@ -120,7 +137,7 @@
 			{/each}
 		</ol>
 
-		<p class="foot"><a href="#pkg-svelte-search" onclick={(e) => { e.preventDefault(); go('#pkg-svelte-search'); }}>svelte-search</a><span>{t('palette.keys')}</span></p>
+		<p class="foot"><a href="{to('/packages')}#pkg-svelte-search" onclick={() => (palette.open = false)}>svelte-search</a><span>{t('palette.keys')}</span></p>
 	</div>
 </dialog>
 

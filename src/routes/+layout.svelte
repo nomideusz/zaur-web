@@ -5,6 +5,7 @@
 	import cyrillic from '#lib/fonts/inter-tight-cyrillic-var.woff2?url';
 	import { i18n } from '#lib/i18n';
 	import { keys } from '#lib/keys.svelte';
+	import Shell from '#lib/site/Shell.svelte';
 
 	let { data, children } = $props();
 	// The loader is synchronous, so this switches before the page renders: the
@@ -27,4 +28,4 @@
 	<link rel="preload" href={text} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
-{#key keys.on}{@render children()}{/key}
+{#key keys.on}<Shell>{@render children()}</Shell>{/key}

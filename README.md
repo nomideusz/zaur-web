@@ -1,8 +1,8 @@
 # zaur.app
 
-The portfolio, npm demos and Railway template catalog. [Zaur Mail, Music and Register](https://github.com/nomideusz/zaur) and [Stats](https://github.com/nomideusz/zaur-stats) have separate repositories.
+The portfolio: eight products as playable toys on the homepage, with the npm demos, the client sites and the Railway template catalog on their own pages. [Zaur Mail, Music and Register](https://github.com/nomideusz/zaur) and [Stats](https://github.com/nomideusz/zaur-stats) have separate repositories.
 
-Use Node 24 and pnpm 10.32.1. Install with `pnpm install --frozen-lockfile`, then run `pnpm dev`, `pnpm test`, `pnpm check` or `pnpm build`. The build prerenders pages using Dispatcher, Railway, npm and GitHub. Products in private repositories retain their curated package lists when the build token cannot read them. Run `pnpm start` for the production server on port 4173, including calendar feeds and traffic statistics.
+Use Node 24 and pnpm 10.32.1. Install with `pnpm install --frozen-lockfile`, then run `pnpm dev`, `pnpm test`, `pnpm check` or `pnpm build`. The build prerenders pages using Dispatcher, Railway, npm and GitHub. Products in private repositories retain their curated package lists when the build token cannot read them. `python3 scripts/kompi-points.py` reads Kompi's drop-off points again for its toy. Run `pnpm start` for the production server on port 4173, including calendar feeds and traffic statistics.
 
 Pushes to main and manual Test and deploy runs build and test the site. The hourly template fingerprint and weekly capture workflows trigger the same deployment. External template jobs can send the railway-templates repository dispatch event to nomideusz/zaur-web.
 

@@ -21,8 +21,8 @@ export default defineConfig({
 				precompress: true,
 				strict: true
 			}),
-			// One page per language: / is English, the rest sit under their prefix.
-			prerender: { entries: ['*', '/pl', '/de', '/fr', '/ua'] },
+			// Every page once per language: English at the root, the rest under their prefix.
+			prerender: { entries: ['*', ...(['/pl', '/de', '/fr', '/ua'] as const).flatMap((l) => [l, `${l}/packages`, `${l}/clients`, `${l}/templates`] as const)] },
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>

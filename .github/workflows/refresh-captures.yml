@@ -1,6 +1,6 @@
 name: Refresh zaur.app captures
 
-# The smaller products on zaur.app show a capture of their live site. Weekly this
+# The product sheets and the clients page on zaur.app show captures of live sites. Weekly this
 # re-shoots them (scripts/capture.py) and pushes the ones that changed to
 # main, then triggers a release. A site that is down or blank keeps its old capture
 # and turns the run red; the others are still published. One site by hand:

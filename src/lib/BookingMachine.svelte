@@ -64,7 +64,7 @@
 	{@const used = usedIn(id)}
 	<section class={['cell', cls, { shut: gist && !opened[id] }]} id="pkg-{id}">
 		<header class="head" class:hot={booking.hot === id}>
-			<h4><a href={npmOf(id)}>{id}</a></h4>
+			<h3><a href={npmOf(id)}>{id}</a></h3>
 			<PkgLinks {...linksOf(id)} />
 			<span>{version(id)}</span>
 			{#if gist}<PhoneFold {id} name={id} />{/if}
@@ -82,7 +82,7 @@
 
 <div class="machine" id="machine" bind:this={root}>
 	<div class="intro">
-		<h3>{t('machine.title')}</h3>
+		<h2>{t('machine.title')}</h2>
 		<p>{t('machine.lede')}</p>
 		<p class="sample">{t('machine.sample')} <button type="button" onclick={() => run()}>{t('machine.again')}</button></p>
 	</div>
@@ -187,7 +187,7 @@
 		padding: 1.4vw 1.39vw 1.3vw;
 		border-bottom: var(--rule) solid var(--ink);
 	}
-	h3 {
+	h2 {
 		grid-row: span 2;
 		font-weight: 800;
 		font-size: max(2rem, 3.6vw);
@@ -293,16 +293,16 @@
 	.head.hot {
 		background: var(--orange);
 	}
-	h4 {
+	h3 {
 		margin: 0;
 		font-weight: 700;
 		font-size: max(1.125rem, 1.45vw);
 		letter-spacing: -0.02em;
 	}
-	h4 a {
+	h3 a {
 		text-decoration: none;
 	}
-	h4 a:hover {
+	h3 a:hover {
 		text-decoration: underline;
 	}
 	.hint {
@@ -389,6 +389,9 @@
 		display: grid;
 		gap: 0 0.75rem;
 		padding: 0.2rem 0;
+	}
+	.sum li,
+	.ledger li + li {
 		border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
 	}
 	.sum li {
@@ -512,7 +515,7 @@
 			padding-block: 0.5rem 0.55rem;
 		}
 		/* The title and its sample note on the left, so the lede costs two lines at most. */
-		h3 {
+		h2 {
 			grid-row: auto;
 			font-size: max(1.75rem, 2.6vw);
 		}
@@ -535,7 +538,7 @@
 		.head {
 			padding-block: 0.25rem 0.2rem;
 		}
-		h4 {
+		h3 {
 			font-size: max(1.0625rem, 1.15vw);
 		}
 		.hint {
