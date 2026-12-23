@@ -1,0 +1,814 @@
+<script lang="ts">
+	// One walk through every stop. The page scrolls as any page does, one screen to a
+	// stop, so Page Down, hash links and the back button all work; the camera follows
+	// the scroll, and Zaur follows the path. Between two stops somebody always comes along
+	// (meetings.ts), and there is weather (air.ts). Without motion (or script) the same
+	// stops stand one under another.
+	import { onMount, type Snippet } from 'svelte';
+	import { t } from '#lib/i18n';
+	import Icon from '#lib/site/Icon.svelte';
+	import { createAir } from './air';
+	import { meetings, mood, type View } from './meetings';
+	import { behindMenu } from './menu';
+	import Place from './Place.svelte';
+	import { pathAt, type Scene } from './scenes';
+	import { recall, turn, wind } from './wind.svelte';
+	import Zaur from './Zaur.svelte';
+
+	type Stop = { id: string; scene: Scene };
+	let { stops, copy }: { stops: Stop[]; copy: Snippet<[number]> } = $props();
+
+	let journey: HTMLDivElement;
+	let breeze: HTMLButtonElement;
+	let stage: HTMLDivElement;
+	let zaur: HTMLDivElement;
+	let veil: HTMLDivElement;
+	let gate: HTMLDivElement;
+	let sky: HTMLCanvasElement;
+	let animated = $state(false);
+	let active = $state(0);
+	/** The one or two scenes in view. */
+	let seen = $state({ west: 0, east: 0 });
+	let step = $state(0);
+	let left = $state(false);
+	/** Night comes in from the right: the menu there turns light before the name on the left. */
+	// Until the camera looks, the bar goes by the first scene.
+	let dark = $state<{ west?: boolean; east?: boolean }>({});
+	/** Scenes whose picture has been asked for: those he has been near, or is on his way to. */
+	// svelte-ignore state_referenced_locally (the itinerary never changes)
+	const wanted = $state(stops.map((_, i) => i < 2));
+	/** The same for whoever comes along after each stop. */
+	const coming = $state(meetings.map((_, i) => i < 1));
+	/** What Zaur makes of whoever is passing. */
+	let feeling = $state<ReturnType<typeof mood>>();
+	/** The raven has left its post, or is not on it yet. */
+	let flown = $state(false);
+	/** Lightning, counted: each stroke is a new flash. */
+	let strokes = $state(0);
+	/** The film's own frame is round the picture, at both ends of the walk. */
+	let framed = $state(true);
+
+	const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
+	const smooth = (n: number) => n * n * (3 - 2 * n);
+
+	onMount(() => {
+		const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
+		const end = stops.length - 1;
+		const parts = [...stage.querySelectorAll<HTMLElement>(':scope > section')].map((section) => ({
+			section,
+			wipe: section.querySelector<HTMLElement>(':scope > .wipe')!,
+			view: section.querySelector<HTMLElement>('.view')!,
+			art: section.querySelector<HTMLElement>('.art')!,
+			shade: section.querySelector<HTMLElement>('.shade')!,
+			pane: section.querySelector<HTMLElement>(':scope > .pane')!,
+			walker: section.querySelector<HTMLElement>(':scope > .walker')
+		}));
+		const crowd = [...stage.querySelectorAll<HTMLElement>(':scope > .meet')];
+		const met = meetings.map((all, link) => all.map((who, n) => ({ who, el: crowd[meetings.slice(0, link).flat().length + n], width: 0 })));
+		const raven = stops.findIndex(({ scene }) => scene.has === 'raven');
+		const air = createAir(sky);
+		let struck = 0;
+		let held = 0;
+		let link = -1;
+
+		// The view, and the pictures as they lie in it at rest.
+		let vw = 0;
+		let unit = 1;
+		// The foot of the page comes up over the last picture, which stays where it is:
+		// how tall it is, and how much of it is up.
+		const page = document.querySelector('footer');
+		let tail = 0;
+		let over = 0;
+		// How far the picture gives way to it: only on a tall screen, where there is sky to spare.
+		let give = 0;
+		let art = { width: 1, height: 1, left: 0, top: 0 };
+		let feather = 0;
+		let reach = 0;
+		let stand = 0;
+
+		let cam: number | undefined;
+		let speed = 0;
+		let leap: { from: number; to: number; since: number } | undefined;
+		let last = 0;
+		let frame = 0;
+		let walked = 0;
+		let world = 0;
+		let settle: ReturnType<typeof setTimeout>;
+
+		function measure() {
+			vw = stage.clientWidth;
+			const pic = parts[0].art;
+			art = { width: pic.offsetWidth, height: pic.offsetHeight, left: pic.offsetLeft, top: pic.offsetTop };
+			unit = animated ? document.getElementById(stops[end].id)!.offsetTop / end : parts[0].section.offsetHeight;
+			tail = page?.offsetHeight ?? 0;
+			journey.style.setProperty('--tail', `${tail}px`);
+			feather = parts[0].wipe.offsetWidth - vw;
+			const tall = vw < innerHeight;
+			// How far apart two scenes stand: as far as their mirrored edges still reach behind the seam.
+			reach = vw * (tall ? 1 : 0.82);
+			while (reach > vw * 0.3 && !covers()) reach -= vw * 0.02;
+			stand = vw * (tall ? 0.24 : 0.27);
+			give = tall && innerHeight > 740 ? 0.3 : 0;
+			air.size(vw, stage.clientHeight);
+			for (const one of met.flat()) {
+				one.width = one.who.wide * art.height;
+				one.el.style.width = `${one.width}px`;
+			}
+		}
+
+		/** Where the soft edge begins, p of the way. It runs a little ahead of the camera. */
+		const edgeAt = (p: number) => vw - (1 - (1 - p) ** 1.6) * (vw + feather);
+		const covers = () =>
+			Array.from({ length: 21 }, (_, i) => i / 20).every((p) => {
+				const seam = edgeAt(p);
+				const east = art.left + art.width * 1.18 - reach * p;
+				const west = art.left - art.width * 0.34 + reach * (1 - p);
+				return east >= Math.min(vw, seam + feather * 0.8) && (seam > vw || west <= Math.max(0, seam + feather * 0.1));
+			});
+
+		const foot = (i: number, at: number, x = 0, y = 0) => art.top + y + pathAt(stops[i].scene, (at - art.left - x) / art.width) * art.height;
+
+		/** Scene a on the left, scene b on the right, and the camera p of the way between them. */
+		function show(a: number, b: number, p: number) {
+			const both = a !== b && p > 0;
+			const mid = (vw / 2 - art.left) / art.width;
+			const half = reach / 2 / art.width;
+			const rise = both ? (pathAt(stops[b].scene, mid - half) - pathAt(stops[a].scene, mid + half)) * art.height : 0;
+			const seam = edgeAt(p);
+			// The path climbs: the country left behind sinks, and the next one meets it at the seam.
+			const sink = rise * 0.85 * smooth(Math.min(1, p * 2));
+			const lift = -rise * 0.3 * (1 - p);
+			seen.west = a;
+			seen.east = both ? b : a;
+			const nightA = !!stops[a].scene.night;
+			const nightB = !!stops[b].scene.night;
+			// The lighter of two scenes darkens towards the night beside it.
+			const dusk = both && nightA !== nightB ? (nightA ? 1 - p : Math.min(1, p * 1.5)) : 0;
+			parts.forEach(({ section, wipe, view, art: pic, shade, pane }, i) => {
+				const ahead = i === b && both;
+				if (i !== a && !ahead) return;
+				const x = ahead ? reach * (1 - p) : -reach * p;
+				const y = (ahead ? lift : sink) - over * give;
+				const edge = ahead ? seam : -feather;
+				section.style.zIndex = ahead ? '2' : '1';
+				wipe.style.transform = `translate3d(${edge}px,0,0)`;
+				view.style.transform = `translate3d(${-edge}px,0,0)`;
+				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
+				shade.style.opacity = String(stops[i].scene.night ? 0 : dusk);
+				pane.style.transform = `translate3d(${x}px,0,0)`;
+				pane.style.opacity = String(ahead ? clamp((p - 0.6) / 0.34) : clamp(1 - p / 0.34));
+				// What stands on the path itself is gone before he walks through it.
+				if (i === 0) pane.style.setProperty('--clear', String(clamp(1 - p / 0.09)));
+			});
+			const ground = (at: number) => {
+				const cover = both ? smooth(clamp((at - seam) / feather)) : 0;
+				return foot(a, at, -reach * p, sink) * (1 - cover) + (both ? foot(b, at, reach * (1 - p), lift) * cover : 0);
+			};
+			const at = stand + (both ? vw * 0.28 * p * (1 - p) : 0);
+			// At the very end he steps up onto the foot of the page.
+			zaur.style.transform = `translate3d(${at}px,${Math.min(ground(at) - over * give, stage.clientHeight - over - 1)}px,0)`;
+			breeze.style.transform = `translate3d(0,${-over}px,0)`;
+			active = both && p > 0.5 ? b : a;
+			meet(both && b === a + 1 ? a : -1, {
+				p,
+				vw,
+				vh: stage.clientHeight,
+				tall: art.height,
+				ground,
+				behind: (u, v) => [art.left - reach * p + u * art.width, art.top + sink + v * art.height],
+				ahead: (u, v) => [art.left + reach * (1 - p) + u * art.width, art.top + lift + v * art.height]
+			});
+			flown = !(both ? (b === raven && b === a + 1 && p > 0.9) || (a === raven && p < 0.04) : a === raven);
+			// The frame opens as he sets off, and closes on the last picture.
+			const open = smooth(clamp(Math.min(a === 0 ? p / 0.4 : 1, a === end ? 0 : 1, b === end && both ? (1 - p) / 0.4 : 1)));
+			gate.style.transform = `scale(${1 + open * 0.1})`;
+			gate.style.visibility = open === 1 ? 'hidden' : '';
+			framed = open < 0.5;
+			air.draw(a + (both ? (b - a) * p : 0), 0);
+			const menu = behindMenu(stops[a].scene, stops[both ? b : a].scene, dusk, (at) => smooth(clamp((at * vw - seam) / feather)));
+			dark.west = menu.west.night;
+			dark.east = menu.east.night;
+			veil.style.setProperty('--west', menu.west.veil);
+			veil.style.setProperty('--east', menu.east.veil);
+			for (const i of [a, b, active - 1, active + 1]) if (wanted[i] === false) wanted[i] = true;
+			for (const i of [active - 1, active]) if (coming[i] === false) coming[i] = true;
+			return (a + (both ? p : 0)) * reach;
+		}
+
+		/** Everybody on this stretch of the path takes their place; those of the last one go. */
+		function meet(now: number, view: View) {
+			if (now !== link) for (const { el } of met[link] ?? []) el.style.visibility = 'hidden';
+			const before = now === link ? held : 0;
+			link = now;
+			held = view.p;
+			feeling = mood(now, view.p);
+			for (const { who, el, width } of met[now] ?? []) {
+				const spot = who.at(view, width);
+				el.style.visibility = spot ? 'visible' : 'hidden';
+				if (!spot) continue;
+				const top = spot.y - width * who.ratio * (who.by === 'feet' ? 1 : 0.5);
+				el.style.transform = `translate3d(${spot.x - width / 2}px,${top}px,0) rotate(${spot.turn ?? 0}deg) scale(${(spot.size ?? 1) * (who.turned ? -1 : 1)},${spot.size ?? 1})`;
+				el.style.opacity = String(spot.fade ?? 1);
+			}
+			// Halfway through the rain: once each way through, and never twice in a hurry.
+			if (now === 2 && before < 0.47 && view.p >= 0.47 && wind.on && performance.now() - struck > 4000) {
+				struck = performance.now();
+				strokes++;
+			}
+		}
+		function walk(to: number) {
+			const moved = to - world;
+			world = to;
+			if (Math.abs(moved) < 0.2) return;
+			left = moved < 0;
+			walked += Math.min(60, Math.abs(moved));
+			step = 1 + (Math.floor(walked / 34) % 2);
+			clearTimeout(settle);
+			settle = setTimeout(() => (step = 0), 130);
+		}
+
+		function tick(now: number) {
+			frame = 0;
+			const box = journey.getBoundingClientRect();
+			const y = -box.top;
+			const target = clamp(y / unit, 0, end);
+			over = animated ? clamp(tail - (box.bottom - stage.clientHeight), 0, tail) : 0;
+			if (!animated) {
+				active = Math.round(clamp((y + unit * 0.4) / unit, 0, end));
+				dark.west = dark.east = !!stops[active].scene.night;
+				return;
+			}
+			const dt = clamp((now - last) / 1000, 0.001, 0.05);
+			last = now;
+			if (cam === undefined) {
+				cam = target;
+				speed = 0;
+			}
+			const from = Math.round(cam);
+			// A link to a far stop: he walks straight there, and not past everything between.
+			if (!leap && Math.abs(target - cam) > 1.25 && Math.abs(cam - from) < 0.12) leap = { from, to: Math.round(target), since: now };
+			if (leap) {
+				const t = clamp((now - leap.since) / 1500);
+				const back = leap.to < leap.from;
+				const p = smooth(t);
+				const before = world;
+				if (back) show(leap.to, leap.from, 1 - p);
+				else show(leap.from, leap.to, p);
+				walk(before + (back ? -1 : 1) * reach * 0.02 * (t < 1 ? 1 : 0));
+				if (t === 1) {
+					cam = leap.to;
+					speed = 0;
+					leap = undefined;
+					world = show(cam, cam, 0);
+				}
+			} else {
+				// A critically damped follow: close behind a wheel, and a stroll after Page Down.
+				const pace = Math.max(1.25, Math.abs(target - cam) * 2.5);
+				const omega = 2 / 0.13;
+				const k = 1 / (1 + omega * dt + 0.48 * (omega * dt) ** 2 + 0.235 * (omega * dt) ** 3);
+				const gap = clamp(cam - target, -pace * 0.13, pace * 0.13);
+				const pull = (speed + omega * gap) * dt;
+				speed = (speed - omega * pull) * k;
+				cam = cam - gap + (gap + pull) * k;
+				if (Math.abs(target - cam) < 0.0004) {
+					cam = target;
+					speed = 0;
+				}
+				const a = Math.min(end, Math.floor(cam));
+				// He stops a moment at every place before the path moves on.
+				walk(show(a, Math.min(end, a + 1), smooth(clamp((cam - a - 0.14) / 0.72))));
+			}
+			if (leap || cam !== target) schedule();
+		}
+		function schedule() {
+			if (!frame) frame = requestAnimationFrame(tick);
+		}
+		recall();
+		// The wind blows on while he stands: thirty times a second is all it takes.
+		let blown = 0;
+		let gust = 0;
+		function blow(now: number) {
+			gust = requestAnimationFrame(blow);
+			if (now - blown < 30) return;
+			if (cam !== undefined) air.draw(leap ? active : cam, Math.min(0.06, (now - blown) / 1000));
+			blown = now;
+		}
+		$effect(() => {
+			if (!animated || !wind.on) return;
+			blown = performance.now();
+			gust = requestAnimationFrame(blow);
+			return () => cancelAnimationFrame(gust);
+		});
+		function configure() {
+			animated = motion.matches;
+			cam = undefined;
+			leap = undefined;
+			// The class that lays the stage out lands with the state.
+			requestAnimationFrame(() => {
+				// Only what the camera wrote: the pictures themselves hang on the same attribute.
+				for (const { wipe, view, art, pane } of parts) {
+					for (const el of [wipe, view, art, pane]) el.style.transform = el.style.opacity = '';
+					pane.style.removeProperty('--clear');
+				}
+				breeze.style.transform = '';
+				measure();
+				if (!animated) flown = false;
+				if (!animated) parts.forEach(({ walker }, i) => walker && (walker.style.top = `${foot(i, stand)}px`));
+				last = performance.now();
+				schedule();
+			});
+		}
+		configure();
+
+		const resize = new ResizeObserver(() => {
+			measure();
+			if (animated) cam = undefined;
+			else parts.forEach(({ walker }, i) => walker && (walker.style.top = `${foot(i, stand)}px`));
+			schedule();
+		});
+		resize.observe(stage);
+		if (page) resize.observe(page);
+		motion.addEventListener('change', configure);
+		addEventListener('scroll', schedule, { passive: true });
+		return () => {
+			removeEventListener('scroll', schedule);
+			motion.removeEventListener('change', configure);
+			resize.disconnect();
+			cancelAnimationFrame(frame);
+			clearTimeout(settle);
+		};
+	});
+
+	/** Tab reaches the links of every stop, and he walks to the one that has the focus. */
+	function arrive(i: number, event: FocusEvent) {
+		if (!animated || i === active || (event.target as Element).closest('dialog')) return;
+		document.getElementById(stops[i].id)?.scrollIntoView({ behavior: 'instant' });
+	}
+</script>
+
+<svelte:head>
+	<!-- The browser's own bar takes the colour of the sky he is under. -->
+	<meta name="theme-color" content={framed ? '#d9402a' : stops[active].scene.sky} />
+</svelte:head>
+
+<div class={['journey', { animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
+	{#each stops as stop, i (stop.id)}
+		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i}></div>
+	{/each}
+	<div class="stage" bind:this={stage}>
+		{#each stops as { id, scene }, i (id)}
+			<section
+				class={{ on: i === seen.west || i === seen.east, night: scene.night, late: scene.late, current: active === i }}
+				style:--sky={scene.sky}
+				style:--foot={scene.road[1]}
+				aria-labelledby="name-{id}"
+				onfocusin={(e) => arrive(i, e)}
+			>
+				<div class="wipe">
+					<div class="view">
+						<div class="art" style:background-image="url({scene.tiny})" style:--art="url({scene.art})">
+							{#if wanted[i] || !animated}
+								<img src={scene.art} alt="" width="1672" height="941" fetchpriority={i ? 'low' : 'high'} loading={i ? 'lazy' : 'eager'} />
+								{#each ['west', 'east', 'above', 'below', 'corner'] as side (side)}
+									<i class={side}></i>
+								{/each}
+								{#if scene.has}
+									<Place has={scene.has} here={!animated || active === i} seen={animated && (i === seen.west || i === seen.east)} flown={animated && flown} />
+								{/if}
+							{/if}
+						</div>
+						<div class="shade"></div>
+					</div>
+				</div>
+				<div class="pane">
+					{@render copy(i)}
+				</div>
+				{#if !animated}
+					<div class="walker"><Zaur rest={scene.rest} /></div>
+				{/if}
+			</section>
+		{/each}
+		{#each meetings as all, i (i)}
+			{#each all as who (who)}
+				<img class={['meet', { front: who.front }]} src={animated && coming[i] ? who.art : undefined} alt="" hidden={!animated} />
+			{/each}
+		{/each}
+		<canvas class="air" bind:this={sky} hidden={!animated} aria-hidden="true"></canvas>
+		{#key strokes}
+			{#if strokes}<div class="bolt"></div>{/if}
+		{/key}
+		<div class="veil" bind:this={veil} hidden={!animated}></div>
+		<div class="walker lead" bind:this={zaur} hidden={!animated}>
+			{#key active}
+				<Zaur {step} facingLeft={left} rest={stops[active].scene.rest} mood={feeling} />
+			{/key}
+		</div>
+		<div class="gate" bind:this={gate} hidden={!animated}></div>
+		<button class="wind" type="button" bind:this={breeze} hidden={!animated} aria-label={t(wind.on ? 'trail.still' : 'trail.blow')} title={t(wind.on ? 'trail.still' : 'trail.blow')} onclick={turn}>
+			<Icon name={wind.on ? 'pause' : 'play'} />
+		</button>
+	</div>
+</div>
+
+<style>
+	.journey {
+		--height: max(100dvh, 34rem);
+		/* The scroll from stop to stop keeps its length while a phone's address bar folds. */
+		--unit: max(100svh, 34rem);
+		--ah: max(var(--height) * 1.06, 46vw);
+		--aw: calc(var(--ah) * 1.7769);
+		--size: clamp(72px, 10svh, 118px);
+		--feather: 34vw;
+		--rim: clamp(9px, 1.1vw, 20px);
+		position: relative;
+		color: var(--forest);
+	}
+	.landmark {
+		position: absolute;
+		top: calc(var(--stop) * var(--height));
+		width: 1px;
+		height: 1px;
+		pointer-events: none;
+		outline: none;
+		scroll-margin: 0;
+	}
+	.stage,
+	section {
+		position: relative;
+	}
+	section {
+		height: var(--height);
+		overflow: clip;
+	}
+	.night {
+		color: var(--cream);
+	}
+	.wipe,
+	.view,
+	.pane {
+		position: absolute;
+		inset: 0;
+	}
+	.wipe {
+		overflow: clip;
+	}
+	.view {
+		background: var(--sky);
+		isolation: isolate;
+	}
+	.art {
+		position: absolute;
+		width: var(--aw);
+		height: var(--ah);
+		/* The place stands at the same point of the screen whatever is cropped. */
+		left: max(100% - var(--aw), min(0px, 79% - 0.77 * var(--aw)));
+		bottom: calc(var(--height) * -0.012);
+		background-size: 100% 100%;
+	}
+	.art img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	/* The picture mirrored past its edges, for the moments the camera looks there. */
+	i {
+		position: absolute;
+		background-image: var(--art);
+		background-size: var(--aw) var(--ah);
+	}
+	/* The page arrives with all ten scenes stacked, and backgrounds are never lazy. Where
+	   the walk is about to start, only the first scene may fetch its picture yet. */
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+		.journey:not(.animated) section:not(:first-of-type) i {
+			background-image: none;
+		}
+	}
+	.west,
+	.east {
+		top: 0;
+		height: 100%;
+		scale: -1 1;
+	}
+	.west {
+		right: calc(100% - 1px);
+		width: 34%;
+	}
+	.east {
+		left: calc(100% - 1px);
+		width: 18%;
+		background-position: right;
+	}
+	.above,
+	.below {
+		left: 0;
+		width: 100%;
+		height: 14%;
+		scale: 1 -1;
+	}
+	.above {
+		bottom: calc(100% - 1px);
+	}
+	.below {
+		top: calc(100% - 1px);
+		background-position: bottom;
+	}
+	.corner {
+		right: calc(100% - 1px);
+		top: calc(100% - 1px);
+		width: 34%;
+		height: 14%;
+		scale: -1 -1;
+		background-position: left bottom;
+	}
+	/* Keep the sky clear behind the menu. */
+	.view::after,
+	.shade {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.view::after {
+		background: linear-gradient(var(--sky) 0%, transparent max(16%, 1.65 * var(--bar)));
+	}
+	.shade {
+		z-index: 1;
+		opacity: 0;
+		background: #b0634f;
+		mix-blend-mode: multiply;
+	}
+	/* Between a day and a night the sky passes a grey no menu reads well on: for that
+	   moment a little of the one or the other sky stands behind the bar. */
+	.veil {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 3;
+		height: calc(2.3 * var(--bar));
+		background: linear-gradient(90deg, var(--west) 38%, var(--east) 58%);
+		mask-image: linear-gradient(black 34%, rgb(0 0 0 / 0.4) 62%, transparent);
+		pointer-events: none;
+		transition:
+			--west 0.3s,
+			--east 0.3s;
+	}
+	@property --west {
+		syntax: '<color>';
+		inherits: false;
+		initial-value: transparent;
+	}
+	@property --east {
+		syntax: '<color>';
+		inherits: false;
+		initial-value: transparent;
+	}
+	.walker {
+		position: absolute;
+		left: 27%;
+		top: calc(var(--height) * 1.012 - var(--ah) * (1 - var(--foot)));
+		width: var(--size);
+		translate: -50% -98%;
+		z-index: 3;
+	}
+	.lead {
+		left: 0;
+		top: 0;
+		transition: filter 0.6s;
+	}
+	.late .walker,
+	[data-late] .lead {
+		filter: brightness(0.8) saturate(0.9);
+	}
+	/* Whoever comes the other way: behind him on the path, or right before the lens. */
+	.meet,
+	.air {
+		position: absolute;
+		left: 0;
+		top: 0;
+		z-index: 2;
+		pointer-events: none;
+	}
+	.meet {
+		max-width: none;
+		visibility: hidden;
+		will-change: transform;
+	}
+	.front {
+		z-index: 4;
+	}
+	/* What the wind carries passes faintly behind the words. */
+	.air {
+		width: 100%;
+		height: 100%;
+		mask-image: radial-gradient(62% 74% at 14% 30%, rgb(0 0 0 / 0.36) 62%, #000);
+	}
+	.bolt {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background: #e9f2ea;
+		opacity: 0;
+		pointer-events: none;
+		animation: bolt 0.9s ease-out;
+	}
+	@keyframes bolt {
+		12% {
+			opacity: 0.42;
+		}
+	}
+	/* The rounded red frame of the film. It never changes size: it grows out of view. */
+	.gate,
+	.journey:not(.animated) section:is(:first-of-type, :last-of-type)::after {
+		content: '';
+		position: absolute;
+		inset: var(--rim);
+		z-index: 5;
+		border-radius: clamp(1.1rem, 2.4vw, 2.4rem);
+		box-shadow:
+			0 0 0 5rem var(--poppy),
+			inset 0 0 0 1px rgb(70 12 6 / 0.45),
+			inset 0 0 5rem rgb(40 14 4 / 0.28);
+		pointer-events: none;
+	}
+	/* Where the pictures are simply stacked, the bar is solid and the frame starts below it. */
+	.journey:not(.animated) section:is(:first-of-type, :last-of-type)::after {
+		top: var(--bar);
+		z-index: 3;
+		box-shadow:
+			0 0 0 7rem var(--poppy),
+			inset 0 0 0 1px rgb(70 12 6 / 0.45);
+	}
+	.wind {
+		position: absolute;
+		right: calc(var(--rim) + 0.8rem);
+		bottom: calc(var(--rim) + 0.8rem);
+		z-index: 6;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgb(11 47 51 / 0.72);
+		color: var(--cream);
+		cursor: pointer;
+		transition: background-color 160ms;
+	}
+	.wind:hover {
+		background: var(--forest);
+	}
+	.wind:focus-visible {
+		outline-color: var(--cream);
+	}
+	.wind[hidden] {
+		display: none;
+	}
+	.walker::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		bottom: 0;
+		left: 16%;
+		width: 68%;
+		height: 9%;
+		border-radius: 50%;
+		background: #241e1988;
+		filter: blur(3px);
+	}
+
+	/* After the last stop the picture stays, first for a rest and then while the foot of
+	   the page comes up over the grass. */
+	.animated {
+		height: calc(var(--unit) * (var(--count) - 1) + var(--height) + 30svh + var(--tail, 0px));
+		margin-bottom: calc(-1 * var(--tail, 0px));
+	}
+	.animated .landmark {
+		top: calc(var(--stop) * var(--unit));
+	}
+	.animated .stage {
+		position: sticky;
+		top: 0;
+		height: var(--height);
+		overflow: clip;
+	}
+	.animated section {
+		position: absolute;
+		inset: 0;
+		height: auto;
+		pointer-events: none;
+	}
+	.animated .current {
+		pointer-events: auto;
+	}
+	.animated section:not(.on) {
+		visibility: hidden;
+	}
+	/* Unseen, but still there for the keyboard and for a screen reader. */
+	.animated section:not(.on) .pane {
+		visibility: visible;
+		opacity: 0;
+	}
+	/* The next country comes in behind a long soft edge that crosses the screen as he
+	   walks. The edge and the pictures only ever move, so nothing is drawn twice. */
+	.animated .wipe {
+		right: calc(-1 * var(--feather));
+		mask-image: linear-gradient(
+			90deg,
+			transparent,
+			rgb(0 0 0 / 0.1) calc(var(--feather) * 0.2),
+			rgb(0 0 0 / 0.5) calc(var(--feather) * 0.5),
+			rgb(0 0 0 / 0.9) calc(var(--feather) * 0.8),
+			black var(--feather)
+		);
+	}
+	.animated .view {
+		right: var(--feather);
+	}
+	.animated :is(.wipe, .view, .art, .pane, .lead) {
+		will-change: transform;
+	}
+	.animated .pane {
+		z-index: 1;
+	}
+
+	@media (max-aspect-ratio: 4/3) {
+		.journey {
+			--ah: min(89svh, 72vw);
+		}
+		/* The picture lies under open sky here, and fades up into it. */
+		.art::after {
+			content: '';
+			position: absolute;
+			inset: -1px -18% 80% -34%;
+			background: linear-gradient(var(--sky), transparent);
+		}
+		.above {
+			display: none;
+		}
+	}
+	@media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
+		.journey {
+			--ah: min(63svh, 126vw);
+			--size: 64px;
+			--feather: 60vw;
+		}
+		.art {
+			left: max(100% - var(--aw), 64% - 0.77 * var(--aw));
+		}
+		.walker {
+			left: 24%;
+		}
+		.lead {
+			left: 0;
+		}
+		.air {
+			mask-image: linear-gradient(rgb(0 0 0 / 0.4) 38%, #000 52%);
+		}
+	}
+	@media (max-height: 740px) and (orientation: portrait) {
+		.journey {
+			--ah: 50svh;
+		}
+	}
+	/* In a short window the last words reach down to the bright mist. */
+	@media (max-height: 740px) and (min-aspect-ratio: 4/3) {
+		section:last-of-type .view::after {
+			background:
+				linear-gradient(var(--sky), transparent max(16%, 1.65 * var(--bar))), linear-gradient(90deg, color-mix(in srgb, var(--sky) 88%, transparent) 16%, transparent 58%);
+			mask-image: linear-gradient(black 62%, transparent 84%);
+		}
+	}
+	@media (max-height: 640px) and (orientation: landscape) {
+		.journey {
+			--height: max(100dvh, 24rem);
+			--unit: max(100svh, 24rem);
+			--size: 60px;
+		}
+	}
+	@media (max-height: 539px) and (orientation: landscape) {
+		.journey {
+			--height: max(100dvh, 20rem);
+		}
+		.view::after {
+			background:
+				linear-gradient(var(--sky), transparent 32%), linear-gradient(90deg, color-mix(in srgb, var(--sky) 90%, transparent) var(--calm, 5%), transparent var(--clear, 66%));
+			mask-image: linear-gradient(black 63%, transparent 90%);
+		}
+		/* The last stop has one more row of links, over the bright mist. */
+		section:last-of-type .view::after {
+			mask-image: linear-gradient(black 76%, transparent 94%);
+		}
+	}
+	@media (max-height: 539px) and (max-width: 720px) and (orientation: landscape) {
+		.journey {
+			--calm: 40%;
+			--clear: 76%;
+		}
+	}
+	@media (max-height: 539px) and (max-width: 600px) and (orientation: landscape) {
+		.journey {
+			/* Taller than the screen: the words need this much sky. */
+			--height: max(100dvh, 26rem);
+			--calm: 44%;
+		}
+	}
+</style>

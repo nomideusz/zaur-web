@@ -21,10 +21,13 @@
 		font-weight: 500;
 		letter-spacing: 0;
 	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.5rem;
+	}
 	@media (pointer: coarse) {
 		a {
-			display: inline-flex;
-			align-items: center;
 			min-height: 2.75rem;
 		}
 	}

@@ -106,6 +106,12 @@ const server = createServer(async (req, res) => {
     }
     // Prerendered pages without a trailing slash are files: /pl is dist/pl.html.
     let resolved = (await tryFile(target)) ?? (await tryFile(`${target}.html`));
+    // Their styles are linked from beside them, so /pl/ would open without any.
+    if (resolved && url.pathname !== "/" && url.pathname.endsWith("/")) {
+      res.writeHead(308, { location: `/${url.pathname.replace(/^\/+|\/+$/g, "")}${url.search}` });
+      res.end();
+      return;
+    }
     let status = 200;
     if (!resolved) {
       status = 404;
@@ -119,7 +125,7 @@ const server = createServer(async (req, res) => {
     const ext = extname(resolved).toLowerCase();
     const type = TYPES[ext] ?? "application/octet-stream";
     // Only Kit's hashed build output is safe to cache forever; __data.json,
-    // og.png and the rest keep their names across deploys. A miss is never kept:
+    // og.jpg and the rest keep their names across deploys. A miss is never kept:
     // during a deploy a new page can ask the old server for a chunk it doesn't
     // have yet, and a 404 cached for a year would leave that browser broken.
     const cache = status === 404

@@ -1,0 +1,422 @@
+/* The ground every page stands on: its type, its colours and its controls. The scenery
+   comes from lib/trail; everything here is what the visitor reads and presses. */
+
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-latin-500.woff2') format('woff2');
+	font-weight: 500;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-latin-ext-500.woff2') format('woff2');
+	font-weight: 500;
+	font-display: swap;
+	unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-latin-700.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-latin-ext-700.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+	unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* The lettering of the film: Roboto Serif at its fattest, slanted, cut for display
+   (SIL Open Font License 1.1). Only for the few words that stand in a sky or head a page. */
+@font-face {
+	font-family: 'Roboto Serif Display';
+	src: url('./fonts/roboto-serif-latin-900-italic.woff2') format('woff2');
+	font-weight: 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+	font-family: 'Roboto Serif Display';
+	src: url('./fonts/roboto-serif-latin-ext-900-italic.woff2') format('woff2');
+	font-weight: 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0100-02AF, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+	font-family: 'Roboto Serif Display';
+	src: url('./fonts/roboto-serif-cyrillic-900-italic.woff2') format('woff2');
+	font-weight: 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116;
+}
+@font-face {
+	font-family: 'Roboto Serif Stand-in';
+	src: local('Georgia Bold Italic'), local('DejaVu Serif Bold Italic'), local('Liberation Serif Bold Italic');
+	font-weight: 900;
+	font-style: italic;
+	size-adjust: 108%;
+	ascent-override: 85.8%;
+	descent-override: 22.6%;
+	line-gap-override: 0%;
+}
+/* Cyrillic for the Ukrainian page: Google's variable cut, one file for every weight.
+   Declared once per weight, never as a 500 700 range: a range face outranks the
+   static Latin faces in Chrome's matching, and since it has no Latin glyphs the
+   whole page fell through to system-ui. Same URL, so it still downloads once. */
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-cyrillic-var.woff2') format('woff2');
+	font-weight: 500;
+	font-display: swap;
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'Inter Tight';
+	src: url('./fonts/inter-tight-cyrillic-var.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'Inter Tight Stand-in';
+	src: local('Arial'), local('Liberation Sans'), local('Arimo');
+	font-weight: 500;
+	size-adjust: 97.61%;
+	ascent-override: 99.25%;
+	descent-override: 24.71%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Inter Tight Stand-in';
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+	font-weight: 700;
+	size-adjust: 94.25%;
+	ascent-override: 102.79%;
+	descent-override: 25.59%;
+	line-gap-override: 0%;
+}
+
+:root {
+	/* Sampled from the film: its teal at the darkest, the worn paper of its postcards, and
+	   the poppies, once for each ground they stand on. */
+	--forest: #0b2f33;
+	--pine: #17525a;
+	--quiet: #4a6062;
+	--cream: #fdf1da;
+	--paper: #fffaf0;
+	--mist: #f3e3c6;
+	--mist-lit: #ead3ab;
+	--dawn: #ffc9a8;
+	/* Poppy on a dark sky; poppy as a surface; poppy as words on paper. */
+	--ember: #ff5a36;
+	--poppy: #d9402a;
+	--rust: #bf2f17;
+	--live: #1f7a4c;
+	--scrim: rgb(6 28 31 / 0.66);
+	--line: rgb(11 47 51 / 0.18);
+	--edge-line: rgb(11 47 51 / 0.45);
+	/* The calendar probes this token for small weekday labels on light surfaces. */
+	--accent: #a8300f;
+
+	/* The bar's height and the page's side margin, on every page. */
+	--bar: clamp(4.5rem, 10svh, 6.5rem);
+	--edge: clamp(1.25rem, 6.5vw, 10rem);
+	/* Between two sections, and round a window. */
+	--space: clamp(4rem, 8vw, 8.5rem);
+	/* Corners: a window, and what stands inside one. */
+	--round: clamp(1rem, 1.6vw, 1.5rem);
+	--nook: 0.7rem;
+	--sans: 'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif;
+	--display: 'Roboto Serif Display', 'Roboto Serif Stand-in', Georgia, serif;
+	color-scheme: light;
+	accent-color: var(--forest);
+}
+@media (max-width: 760px) {
+	:root {
+		--bar: 4rem;
+		--edge: 5.5vw;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	/* Above 1600 the page keeps growing in vw, so the reading text grows with
+	   it: 16px up to 1600, about 21px at 2560, never past 24px. */
+	font-size: clamp(100%, 0.5vw + 0.5rem, 150%);
+	/* Links into a page land below the bar. */
+	scroll-padding-top: calc(var(--bar) + 1rem);
+}
+/* On the trail the bar lies over the scenery, and a stop is the whole screen. */
+html:has(.journey) {
+	scroll-padding-top: 0;
+}
+@media (max-height: 539px) and (orientation: landscape) {
+	html:has(.journey) {
+		--bar: 3.125rem;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--cream);
+	color: var(--forest);
+	font-family: var(--sans);
+	font-weight: 500;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+dd {
+	margin: 0;
+	padding: 0;
+}
+
+ul {
+	list-style: none;
+}
+
+/* Controls speak in the page's face; the browser's default is its own sans at 400,
+   a weight this page never loads. */
+button,
+input,
+select {
+	font: inherit;
+}
+
+/* Inter Tight's word space is narrow, and the display sizes track it tighter
+   still: without a little back, "Side projects" sets as one word. */
+h1,
+h2,
+h3,
+h4 {
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	word-spacing: 0.045em;
+	line-height: 1.1;
+	text-wrap: balance;
+}
+p,
+dd,
+li {
+	text-wrap: pretty;
+}
+/* A page's name, and the names of its parts, are set as the titles of the film. */
+.vista h1,
+.part > h2,
+.part > header h2 {
+	font-family: var(--display);
+	font-style: italic;
+	font-weight: 900;
+	letter-spacing: -0.022em;
+	word-spacing: 0;
+	color: var(--rust);
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+::selection {
+	background: var(--dawn);
+	color: var(--forest);
+}
+
+:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* A part of a page: its name, a line or two on what follows, then the thing itself. */
+.part {
+	margin: var(--space) var(--edge) 0;
+}
+.part > h2,
+.part > header h2 {
+	font-size: clamp(2rem, 4.2vw, 4rem);
+	line-height: 1.04;
+}
+.part > .lede,
+.part > header .lede {
+	max-width: 58ch;
+	margin-top: 1rem;
+	font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+}
+
+/* A window on something that runs: one sheet of paper, ruled inside by hairlines. */
+.window {
+	overflow: clip;
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	background: var(--paper);
+}
+
+/* Pressed to do something: filled, or outlined beside a filled one. */
+.act {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.55em;
+	min-height: 2.5rem;
+	padding: 0 1.15em;
+	border: 1px solid var(--forest);
+	border-radius: 99px;
+	background: var(--forest);
+	color: var(--cream);
+	font: 700 0.9375rem/1.15 var(--sans);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color 160ms,
+		border-color 160ms;
+}
+.act:hover:not(:disabled) {
+	border-color: var(--pine);
+	background: var(--pine);
+}
+.act.quiet {
+	border-color: var(--edge-line);
+	background: none;
+	color: inherit;
+}
+.act.quiet:hover:not(:disabled) {
+	border-color: var(--forest);
+	background: var(--mist);
+}
+.act:focus-visible {
+	outline-color: var(--forest);
+}
+.act:disabled {
+	border-color: var(--line);
+	background: none;
+	color: var(--quiet);
+	cursor: default;
+}
+
+/* Pressed to choose one of a few. */
+.seg {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+	font-weight: 700;
+	font-size: 0.875rem;
+}
+.seg > span {
+	margin-right: 0.4rem;
+}
+.seg button {
+	min-width: 2rem;
+	height: 1.875rem;
+	padding: 0 0.7em;
+	border: 0;
+	border-radius: 99px;
+	background: var(--mist);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.seg button:hover:not(:disabled, [aria-pressed='true']) {
+	background: var(--mist-lit);
+}
+.seg button[aria-pressed='true'] {
+	background: var(--forest);
+	color: var(--cream);
+}
+.seg button:disabled:not([aria-pressed='true']) {
+	color: var(--quiet);
+	cursor: default;
+}
+
+.range {
+	display: grid;
+	gap: 0.15rem;
+	width: 100%;
+	font-weight: 700;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+.range input {
+	width: 100%;
+	min-height: 1.5rem;
+	margin: 0;
+}
+
+.field {
+	min-width: 0;
+	height: 2.5rem;
+	padding: 0 0.9rem;
+	border: 1px solid var(--edge-line);
+	border-radius: var(--nook);
+	background: var(--paper);
+	color: inherit;
+}
+/* The browser's default grey falls short of 4.5:1 on paper. */
+.field::placeholder {
+	color: var(--quiet);
+	opacity: 1;
+}
+/* The browser's clear button is tinted blue; it takes the text's colour here. */
+.field::-webkit-search-cancel-button {
+	filter: grayscale(1) brightness(0.3);
+}
+
+@media (pointer: coarse) {
+	.act,
+	.field {
+		min-height: 2.75rem;
+	}
+	.seg button {
+		min-width: 2.75rem;
+		height: 2.75rem;
+	}
+	.range input {
+		min-height: 2.75rem;
+	}
+}
+
+/* The page as its message keys: dotted keys break anywhere instead of overlapping. */
+.keys-on {
+	overflow-wrap: anywhere;
+}
+
+/* From the trail to a page beside it, and back, one view dissolves into the other. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 320ms;
+}

@@ -85,7 +85,7 @@
 			aria-hidden="true"
 			tabindex="-1"
 			scrolling="no"
-			class:drawn
+			class={{ drawn }}
 			style:width="{WIDTH}px"
 			style:height="{Math.ceil((h + 1) / scale)}px"
 			style:transform="scale({scale})"

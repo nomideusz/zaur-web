@@ -17,7 +17,7 @@
 <div class="tape" role="log" aria-live="off" aria-label={label} tabindex="0">
 	<ol>
 		{#each lines as l (l.id)}
-			<li class:stopped={l.stopped}>
+			<li class={{ stopped: l.stopped }}>
 				<span class="pkg">{l.pkg}</span>
 				<code>{l.call}</code>
 				<b>→ {l.out}</b>
@@ -33,29 +33,41 @@
 		height: 100%;
 		min-height: 12rem;
 		overflow: auto;
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--forest);
+		color: var(--cream);
 		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
-		scrollbar-color: var(--bar-rule) var(--ink);
+		scrollbar-color: rgb(250 249 244 / 0.35) transparent;
 	}
 	.tape:focus-visible {
-		outline-color: var(--orange);
-		outline-offset: -3px;
+		outline-offset: -4px;
 	}
 	ol {
 		margin: 0;
-		padding: 0;
+		padding: 0 0 1.5rem;
 		list-style: none;
 	}
+	/* The older lines sink into the dark, and none is cut through its letters. */
+	.tape::after {
+		content: '';
+		position: sticky;
+		bottom: 0;
+		display: block;
+		height: 3rem;
+		margin-top: -3rem;
+		background: linear-gradient(transparent, var(--forest) 85%);
+		pointer-events: none;
+	}
 	li {
-		padding: 0.5rem 1rem 0.55rem;
-		border-bottom: 1px solid var(--bar-rule);
+		padding: 0.55rem 1.25rem 0.6rem;
 		overflow-wrap: anywhere;
+	}
+	li + li {
+		border-top: 1px solid rgb(250 249 244 / 0.14);
 	}
 	.pkg {
 		display: block;
-		color: color-mix(in srgb, var(--paper) 62%, transparent);
+		color: rgb(250 249 244 / 0.7);
 		font-size: 0.8125rem;
 	}
 	code {
@@ -65,12 +77,11 @@
 		display: block;
 		font-weight: 700;
 	}
-	/* The ledger refusing a replay is the package's whole point: it is the one thing in orange. */
+	/* The ledger refusing a replay is the package's whole point: it is the one thing lit. */
 	.stopped b {
-		color: var(--orange);
+		color: var(--dawn);
 	}
 	.none {
-		border: 0;
-		color: color-mix(in srgb, var(--paper) 62%, transparent);
+		color: rgb(250 249 244 / 0.7);
 	}
 </style>

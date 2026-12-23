@@ -93,9 +93,10 @@
 
 <dialog bind:this={dialog} class="palette" aria-labelledby="palette-label" onclose={() => (palette.open = false)} onclick={(e) => e.target === dialog && (palette.open = false)}>
 	<div class="inner">
-		<label class="field">
+		<label class="ask">
 			<span id="palette-label">{t('palette.label')}</span>
 			<input
+				class="field"
 				bind:this={box}
 				bind:value={q}
 				type="search"
@@ -113,11 +114,11 @@
 			<p class="how" aria-live="polite">normalize → <code>{fold(q)}</code> · {t('palette.meta', { count: found.length, total: entries.length })}</p>
 			<p class="grams">
 				<span>{t('palette.trigrams')}</span>
-				{#each grams as g (g)}<code class:on={shared.has(g)}>{g}</code>{/each}
+				{#each grams as g (g)}<code class={{ on: shared.has(g) }}>{g}</code>{/each}
 			</p>
 			{#if !found.length}<p class="none">{t('palette.none', { q: q.trim() })}</p>{/if}
 		{:else}
-			<div class="tries" role="group" aria-label={t('palette.try')}>
+			<div class="seg" role="group" aria-label={t('palette.try')}>
 				<span aria-hidden="true">{t('palette.try')}</span>
 				{#each tries as x (x)}<button type="button" onclick={() => { q = x; box?.focus(); }}>{x}</button>{/each}
 			</div>
@@ -126,7 +127,7 @@
 
 		<ol id="palette-results" role="listbox" aria-label={t('palette.label')}>
 			{#each shown as r, i (r.href)}
-				<li id="palette-{i}" role="option" aria-selected={i === at} class:at={i === at}>
+				<li id="palette-{i}" role="option" aria-selected={i === at} class={{ at: i === at }}>
 					<span class="kind">{t(`palette.kind.${r.kind}`)}</span>
 					<a href={r.href} tabindex="-1" onclick={(e) => { e.preventDefault(); go(r.href); }} onpointermove={() => (at = i)}>
 						<b>{r.name}</b>
@@ -143,45 +144,39 @@
 
 <style>
 	.palette {
-		width: min(46rem, calc(100vw - 2rem));
+		width: min(44rem, calc(100vw - 2rem));
 		max-width: none;
 		max-height: min(80vh, 44rem);
-		margin: 8vh auto auto;
+		margin: 10vh auto auto;
 		padding: 0;
-		border: var(--rule-heavy) solid var(--ink);
-		background: var(--ground);
-		color: var(--ink);
+		border: 0;
+		border-radius: var(--round);
+		background: var(--cream);
+		color: var(--forest);
+		box-shadow: 0 24px 80px rgb(9 26 32 / 0.35);
 	}
 	.palette::backdrop {
-		background: color-mix(in srgb, var(--ink) 55%, transparent);
+		background: var(--scrim);
 	}
 	.inner {
 		display: grid;
-		gap: 0.7rem;
-		padding: 1rem;
+		gap: 0.9rem;
+		padding: clamp(1.1rem, 3vw, 1.75rem);
 	}
-	.field {
+	.ask {
 		display: grid;
-		gap: 0.3rem;
-		font-weight: 800;
-		font-size: max(1.5rem, 2.2vw);
-		letter-spacing: -0.03em;
+		gap: 0.5rem;
+		font-weight: 700;
+		font-size: 1.375rem;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
 	}
-	input {
+	.ask .field {
 		width: 100%;
-		height: 3rem;
-		padding: 0 0.75rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--paper);
-		color: var(--ink);
-		font: inherit;
+		height: 3.25rem;
+		padding-inline: 1.1rem;
 		font-weight: 500;
 		font-size: 1.25rem;
-		letter-spacing: normal;
-	}
-	input::-webkit-search-cancel-button {
-		filter: grayscale(1) brightness(0);
 	}
 	.how {
 		color: var(--quiet);
@@ -189,30 +184,6 @@
 	}
 	code {
 		font: inherit;
-	}
-	.tries {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 700;
-		font-size: 0.875rem;
-	}
-	.tries span {
-		margin-right: 0.35rem;
-	}
-	.tries button {
-		height: 1.75rem;
-		padding: 0 0.5rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: none;
-		color: var(--ink);
-		font: inherit;
-		cursor: pointer;
-	}
-	.tries button:hover {
-		background: var(--chip);
 	}
 	.grams {
 		display: flex;
@@ -227,16 +198,16 @@
 		font-weight: 700;
 	}
 	.grams code {
-		padding: 0 0.35rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
+		padding: 0 0.5rem;
+		border-radius: 99px;
+		background: var(--mist);
 	}
 	.grams code.on {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--forest);
+		color: var(--cream);
 	}
 	ol {
-		margin: 0;
+		margin: 0 -0.75rem;
 		padding: 0;
 		list-style: none;
 	}
@@ -245,27 +216,22 @@
 		grid-template-columns: 5.5rem minmax(0, 1fr) 2.5rem;
 		gap: 0 0.75rem;
 		align-items: baseline;
-		padding: 0.35rem 0.5rem;
-		border-top: var(--rule) solid var(--ink);
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--nook);
 		font-size: 0.9375rem;
 	}
 	li.at {
-		background: var(--orange);
+		background: var(--mist);
 	}
 	.kind {
 		color: var(--quiet);
 		font-size: 0.875rem;
-	}
-	li.at .kind,
-	li.at small {
-		color: var(--ink);
 	}
 	li a {
 		text-decoration: none;
 	}
 	b {
 		display: block;
-		font-weight: 700;
 		overflow-wrap: anywhere;
 	}
 	small {
@@ -274,6 +240,7 @@
 		font-size: 0.8125rem;
 	}
 	.score {
+		color: var(--quiet);
 		font-variant-numeric: tabular-nums;
 		text-align: right;
 	}
@@ -285,13 +252,17 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 0.25rem 1rem;
-		padding-top: 0.5rem;
-		border-top: var(--rule) solid var(--ink);
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--line);
+		color: var(--quiet);
 		font-size: 0.875rem;
 	}
-	@media (pointer: coarse) {
-		.tries button {
-			min-height: 2.75rem;
+	@media (max-width: 480px) {
+		li {
+			grid-template-columns: minmax(0, 1fr) 2.5rem;
+		}
+		.kind {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

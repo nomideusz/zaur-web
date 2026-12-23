@@ -58,8 +58,8 @@
 		{#if search}
 			<dl>
 				{#each rows as r (r.label)}
-					{@const i = linked.day ? r.days.indexOf(linked.day) : -1}
-					{@const v = linked.day ? (i < 0 ? null : r.values[i]) : r.now}
+					{const i = $derived(linked.day ? r.days.indexOf(linked.day) : -1)}
+					{const v = $derived(linked.day ? (i < 0 ? null : r.values[i]) : r.now)}
 					<div>
 						<dt>{r.label}</dt>
 						<dd><Daily days={r.days} values={r.values} line={r.line} /></dd>
@@ -77,9 +77,8 @@
 
 <style>
 	h4 {
-		margin-block: 1.25rem 0.4rem;
-		font-weight: 700;
-		font-size: 0.875rem;
+		margin-block: 2rem 0.4rem;
+		font-size: 1.1875rem;
 	}
 	/* Capped: on a wide screen ninety bars would stretch past reading. */
 	dl {

@@ -5,6 +5,7 @@ import { intlLocale, localizeHref } from '@nomideusz/svelte-i18n';
 import type { UsedList } from './UsedIn.svelte';
 import { platesFor } from './plates';
 import { i18n, t, list, pairs } from './i18n';
+import usage from './usage.json';
 import { routing } from './i18n-routing';
 
 export const origin = 'https://zaur.app';
@@ -14,8 +15,7 @@ export const linkedin = 'https://www.linkedin.com/in/bartosz-dymet';
 export const hub = 'https://svelte.zaur.app';
 
 // The work, in the order an employer should read it. Every claim is a fact from the
-// product's own repo. `uses` is read from each product's code at build time
-// (usage.ts); the lists here are only the fallback for a build that cannot read the repo.
+// product's own repo; the packages it uses are read from its code (scripts/usage.ts).
 export type Work = {
 	id: string;
 	name: string;
@@ -33,23 +33,24 @@ export type Work = {
 	also?: string;
 	/** Live windows shown instead of a capture, when the product itself sits behind a sign-in. */
 	demos?: { id: string; href: string; name: string; label?: string; note: string }[];
-	/** Back-office screens with their names and captions: a product that has them leads the poster. */
+	/** Back-office screens with their names and captions: shown in its sheet under the live window. */
 	panels?: { src: string; name: string; note: string }[];
+	/** The address above is itself a demo on made-up data. */
+	demo?: boolean;
 	/** The page its small live window shows, when its home is not the product. */
 	view?: string;
 	/** Not launched yet: shown folded under Work in progress, not among the products. */
 	wip?: boolean;
 };
-type WorkFacts = Pick<Work, 'id' | 'name' | 'href' | 'site' | 'source' | 'uses' | 'wip' | 'also' | 'view'> & { demos?: { id: string; href: string; label?: string }[] };
+type WorkFacts = Pick<Work, 'id' | 'name' | 'href' | 'site' | 'source' | 'wip' | 'also' | 'demo' | 'view'> & { demos?: { id: string; href: string; label?: string }[] };
 const facts: WorkFacts[] = [
 	{
 		id: 'szkolyjogi',
 		name: 'Szkoły Jogi',
-		href: 'https://szkolyjogi.pl',
-		uses: ['zaur-world', 'svelte-calendar', 'svelte-search', 'svelte-i18n', 'svelte-geometrize', 'svelte-qr', 'svelte-media', 'svelte-scheduler', 'svelte-payments', 'svelte-notify']
+		href: 'https://szkolyjogi.pl'
 	},
 	// Client work, but a whole product: the one site of a client's shown with its admin.
-	{ id: 'fixtar', name: 'FixTar', href: 'https://fixtar.pl', uses: ['svelte-search'] },
+	{ id: 'fixtar', name: 'FixTar', href: 'https://fixtar.pl' },
 	{
 		id: 'zaur',
 		name: 'Zaur',
@@ -57,24 +58,22 @@ const facts: WorkFacts[] = [
 		site: 'zaur.app',
 		source: 'https://github.com/nomideusz/zaur',
 		also: 'https://register.zaur.app',
-		demos: [{ id: 'mail-demo', href: 'https://demo.zaur.app', label: 'mail.zaur.app' }],
-		uses: ['svelte-calendar']
+		demos: [{ id: 'mail-demo', href: 'https://demo.zaur.app', label: 'mail.zaur.app' }]
 	},
 	{
 		id: 'thebest',
 		name: 'thebest.travel',
 		href: 'https://thebest.travel',
-		wip: true,
-		uses: ['svelte-calendar', 'svelte-scheduler', 'svelte-search', 'svelte-i18n', 'svelte-qr', 'svelte-media', 'svelte-notify', 'svelte-payments']
+		wip: true
 	},
 	// A redesign proposal for a service that is not mine, on invented data: the copy says both.
-	{ id: 'tanialociara', name: 'Tania Lociara', href: 'https://tanialociara.zaur.app', wip: true, uses: [] },
+	{ id: 'tanialociara', name: 'Tania Lociara', href: 'https://tanialociara.zaur.app', wip: true },
 	// The product itself is private, behind a sign-in: this is its open demo, with a made-up person.
-	{ id: 'jobs', name: 'Jobs', href: 'https://jobs-demo.zaur.app', uses: [] },
-	{ id: 'kino', name: 'Kino', href: 'https://kino.net.pl', view: 'https://kino.net.pl/tarnow', uses: ['svelte-i18n', 'svelte-notify'] },
-	{ id: 'kompi', name: 'Kompi', href: 'https://kompi.pl', uses: [] },
-	{ id: 'festivals', name: 'Friendly Festivals', href: 'https://festivals.zaur.app', uses: ['zaur-world', 'svelte-search', 'svelte-i18n', 'svelte-media', 'svelte-notify'] },
-	{ id: 'kruk', name: 'Kruk', href: 'https://kruk.zaur.app', uses: [] }
+	{ id: 'jobs', name: 'Jobs', href: 'https://jobs-demo.zaur.app', demo: true },
+	{ id: 'kompi', name: 'Kompi', href: 'https://kompi.pl' },
+	{ id: 'kruk', name: 'Kruk', href: 'https://kruk.zaur.app' },
+	{ id: 'kino', name: 'Kino', href: 'https://kino.net.pl', view: 'https://kino.net.pl/tarnow' },
+	{ id: 'festivals', name: 'Friendly Festivals', href: 'https://festivals.zaur.app' }
 ];
 const packages = [
 	{
@@ -141,15 +140,15 @@ export type Site = {
 	/** Played live as zaur-world's demo in the packages, not as a card. */
 	live?: boolean;
 };
-const siteFacts: Pick<Site, 'id' | 'name' | 'href' | 'basket' | 'uses' | 'live'>[] = [
+const siteFacts: Pick<Site, 'id' | 'name' | 'href' | 'basket' | 'live'>[] = [
 	{ id: 'pikastro', name: 'pikastro.eu', href: 'https://pikastro.eu', basket: 'client' },
 	{ id: 'wibroakustyka', name: 'wibroakustyka.ai', href: 'https://wibroakustyka.ai', basket: 'client' },
 	{ id: 'tutitutu', name: 'tutitutu.pl', href: 'https://tutitutu.pl', basket: 'client' },
 	{ id: 'arteterapia', name: 'arteterapia.zaur.app', href: 'https://arteterapia.zaur.app', basket: 'client' },
 	{ id: 'intertech', name: 'intertechpoland.pl', href: 'https://intertechpoland.pl', basket: 'client' },
 	{ id: 'polaczenie', name: 'gabinet-polaczenie.pl', href: 'https://gabinet-polaczenie.pl', basket: 'client' },
-	{ id: 'kurcz', name: 'kurcz.pl', href: 'https://kurcz.pl', basket: 'client', uses: ['svelte-i18n'] },
-	{ id: 'radiobartek', name: 'radiobartek.com', href: 'https://radiobartek.com', basket: 'side', live: true, uses: ['zaur-world'] },
+	{ id: 'kurcz', name: 'kurcz.pl', href: 'https://kurcz.pl', basket: 'client' },
+	{ id: 'radiobartek', name: 'radiobartek.com', href: 'https://radiobartek.com', basket: 'side', live: true },
 	// Only its owner can sign in, so it opens at its code; the capture is of invented sites.
 	{ id: 'stats', name: 'Stats', href: 'https://github.com/nomideusz/zaur-stats', basket: 'side' }
 ];
@@ -163,6 +162,8 @@ const shots = import.meta.glob('./windows/*.webp', { eager: true, import: 'defau
 export const shot = (id: string): string | undefined => shots[`./windows/${id}.webp`];
 export const host = (href: string) => new URL(href).host;
 
+const uses: Record<string, string[] | undefined> = usage;
+
 /** A page of this site in the language being read. */
 export const to = (path: string) => localizeHref(path, i18n.locale, routing);
 
@@ -171,16 +172,16 @@ export type Card = { id: string; name: string; href: string; img?: string; full?
 
 /**
  * The lists with their words in, for the language set when it is called: once per
- * page, as the page starts. `uses` is what the build read from each product's code.
+ * page, as the page starts.
  */
-export function catalog(detected: Record<string, string[]> = {}) {
+export function catalog() {
 	const work: Work[] = facts.map((f) => {
 		const built = list(`work.${f.id}.built`);
 		const parts = pairs(`work.${f.id}.parts`);
 		const panels = pairs(`work.${f.id}.panels`).map(([name, note], i) => ({ src: panel(`${f.id}-${i + 1}`), name, note }));
 		return {
 			...f,
-			uses: detected[f.id] ?? f.uses,
+			uses: uses[f.id] ?? [],
 			kind: t(`work.${f.id}.kind`),
 			what: t(`work.${f.id}.what`),
 			built: built.length ? built : undefined,
@@ -190,7 +191,7 @@ export function catalog(detected: Record<string, string[]> = {}) {
 			demos: f.demos?.map((d) => ({ ...d, name: t(`demo.${d.id}.name`), note: t(`demo.${d.id}.note`) }))
 		};
 	});
-	const websites: Site[] = siteFacts.map((s) => ({ ...s, uses: detected[s.id] ?? s.uses, desc: t(`site.${s.id}.desc`), specs: pairs(`site.${s.id}.specs`) }));
+	const websites: Site[] = siteFacts.map((s) => ({ ...s, uses: uses[s.id], desc: t(`site.${s.id}.desc`), specs: pairs(`site.${s.id}.specs`) }));
 	const pkgs = packages.map((p) => {
 		const id = p.name.split('/')[1];
 		const home = id.startsWith('svelte-') ? `${hub}/${id.slice(7)}` : undefined;

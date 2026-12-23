@@ -1,0 +1,7 @@
+{
+  "model": "openai/gpt-image-2.5-sunburst",
+  "prompt": "One single subject cut out on a fully transparent background: no ground, no shadow on the ground, no backdrop, no border. A real photograph from a worn 1960s Technicolor print: saturated but slightly faded colour, warm highlights, slightly green shadows, visible film grain, soft daylight from the upper left. Never an illustration, never a 3D render. No lettering, no logos, no emblems. The reference images are the art direction for colour and film stock only. The whole subject is inside the picture with a little empty room on every side.\nSubject: one rectangular poppy-red cotton flag, laid out completely flat and straight, seen exactly from the front and evenly lit, without folds or waves. The left edge is a straight hem; the right edge is worn and a little frayed. Coarse visible weave, slightly faded patches. Plain red, no emblem, no pole.",
+  "createdAt": "2026-12-23",
+  "source": "Generated through OpenRouter; look taken from the owner’s own Midjourney board.",
+  "edited": "Cut out, cropped and resized."
+}

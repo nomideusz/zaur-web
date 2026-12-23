@@ -1,28 +1,34 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { catalog, github, linkedin, origin, to } from '#lib/catalog';
 	import { i18n, t } from '#lib/i18n';
 	import Head from '#lib/site/Head.svelte';
 	import Details from '#lib/site/Details.svelte';
 	import Icon from '#lib/site/Icon.svelte';
-	import Zaur from '#lib/trail/Zaur.svelte';
-	import valley from '#lib/trail/valley.webp';
-	import studio from '#lib/trail/studio.webp';
-	import shop from '#lib/trail/shop.webp';
-	import mail from '#lib/trail/mail.webp';
+	import Trail from '#lib/trail/Trail.svelte';
+	import { scenes, type Scene } from '#lib/trail/scenes';
+	import { wind } from '#lib/trail/wind.svelte';
 	import me from '#lib/me.webp';
 
 	let { data } = $props();
-	// svelte-ignore state_referenced_locally (the catalog is prerendered)
-	const { products, pkgs, clients } = catalog(data.uses);
-	const itinerary = [
-		{ id: 'top', art: valley, sky: '#e1ecf5' },
-		{ id: 'szkolyjogi', art: studio, sky: '#e7f1f8' },
-		{ id: 'fixtar', art: shop, sky: '#f8e5de' },
-		{ id: 'zaur', art: mail, sky: '#071a37' }
+	const { products, pkgs } = catalog();
+	// Somebody in red went on ahead with a suitcase, and Zaur follows, all the way to the
+	// bench above the clouds. The lines at each stop are what they left behind.
+	const itinerary: [id: string, scene: Scene][] = [
+		['top', scenes.valley],
+		['szkolyjogi', scenes.studio],
+		['fixtar', scenes.shop],
+		['zaur', scenes.mail],
+		['jobs', scenes.jobs],
+		['kompi', scenes.kompi],
+		['kruk', scenes.kruk],
+		['kino', scenes.kino],
+		['festivals', scenes.festivals],
+		['contact', scenes.summit]
 	];
-	const stops = itinerary.map((s) => ({ ...s, work: products.find((w) => w.id === s.id) }));
-	const others = products.filter((w) => !stops.some((s) => w.id === s.id));
+	const stops = itinerary.map(([id, scene]) => {
+		const work = products.find((w) => w.id === id);
+		return { id, scene, work, name: work?.name, href: work && (work.demos?.[0].href ?? work.href) };
+	});
 	const title = t('meta.title');
 	const description = t('meta.description');
 	const url = `${origin}${to('/')}`;
@@ -62,240 +68,159 @@
 			}
 		]
 	};
-
-	let journey: HTMLDivElement;
-	let stage: HTMLDivElement;
-	let animated = $state(false);
-	let moving = $state(false);
-	let active = $state(0);
-	let step = $state(0);
-	let left = $state(false);
-	let past = $state(false);
-
-	// The landmarks keep the same coordinates in both modes. Normal scrolling, hash
-	// links, browser history and Page Down all take the same route through the work.
-	onMount(() => {
-		const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
-		let previous: number | undefined;
-		let frame = 0;
-		let settle: ReturnType<typeof setTimeout>;
-		function paint() {
-			frame = 0;
-			const rect = journey.getBoundingClientRect();
-			const unit = rect.height / stops.length;
-			const y = Math.max(0, -rect.top);
-			const end = stops.length - 1;
-			const at = Math.min(end, y / unit);
-			past = rect.bottom < unit - 2;
-			const next = Math.min(end, Math.floor(at + (animated ? 0.55 : 0.1)));
-			if (next !== active && previous !== undefined) moving = true;
-			active = next;
-			if (!animated) return;
-			stage.style.setProperty('--progress', String(at / end));
-			if (previous !== undefined && previous !== y) {
-				left = previous > y;
-				step = 1 + (Math.floor(y / 26) % 2);
-				clearTimeout(settle);
-				settle = setTimeout(() => (step = 0), 130);
-			}
-			previous = y;
-		}
-		function schedule() {
-			if (!frame) frame = requestAnimationFrame(paint);
-		}
-		function configure() {
-			animated = motion.matches;
-			previous = undefined;
-			if (!animated) {
-				stage.style.removeProperty('--progress');
-				moving = false;
-				step = 0;
-			}
-			paint();
-		}
-		configure();
-
-		const resize = new ResizeObserver(schedule);
-		resize.observe(journey);
-		motion.addEventListener('change', configure);
-		window.addEventListener('scroll', schedule, { passive: true });
-		return () => {
-			window.removeEventListener('scroll', schedule);
-			motion.removeEventListener('change', configure);
-			resize.disconnect();
-
-			cancelAnimationFrame(frame);
-			clearTimeout(settle);
-		};
-	});
 </script>
 
 <Head path="/" {title} {description} {ld} />
 <svelte:head>
-	<link rel="preload" href={valley} as="image" fetchpriority="high" />
+	<link rel="preload" href={scenes.valley.art} as="image" fetchpriority="high" />
 </svelte:head>
 
 <main id="main">
-	<div
-		class={['journey', { animated, moving }]}
-		bind:this={journey}
-		style:--count={stops.length}
-		data-night={stops[active].id === 'zaur' || undefined}
-		data-past={past || undefined}
-	>
-		<div class="landmark" id="work" tabindex="-1" style:--stop={1}></div>
-		{#each stops as stop, i (stop.id)}
-			<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i}></div>
-		{/each}
-		<div class="stage" bind:this={stage}>
-			{#each stops as stop, i (stop.id)}
-				{@const w = stop.work}
-				{@const night = stop.id === 'zaur'}
-				{@const current = active === i}
-				<section
-					class={{ current, night, intro: !w }}
-					style:--sky={stop.sky}
-					style:--index={i}
-					aria-labelledby="name-{stop.id}"
-					inert={animated && !current}
-				>
-					<div class={['scene', { revealed: i <= active }]}>
-						<img class="art" src={stop.art} alt="" width="1672" height="941" fetchpriority={i ? 'low' : 'high'} />
-					</div>
-					<div class="copy">
-						{#if w}
-							<h2 id="name-{stop.id}">{w.name}</h2>
-							<p>{t('trail.' + w.id)}</p>
-							<div class="actions">
-								<a class="primary" href={w.demos?.[0].href ?? w.href}>
-									{t(w.demos ? 'trail.demo' : 'trail.visit')}
-									<Icon name="open" />
-								</a>
-								<Details {w} live={data.live} total={pkgs.length} />
-							</div>
+	<Trail {stops}>
+		{#snippet copy(i)}
+			{const { id, work: w, href } = $derived(stops[i])}
+			<div class={['copy', { intro: id === 'top', end: id === 'contact', night: stops[i].scene.night }]}>
+				{#if w}
+					<!-- The heading keeps its secret; the name is there for whoever listens to the page. -->
+					<h2 id="name-{id}">
+						<span class="sr">{w.name}.</span>
+						{#if id === 'szkolyjogi'}
+							<span class={['breath', { still: !wind.on }]}><span>{t('say.szkolyjogi')}</span><span aria-hidden="true">{t('say.out')}</span></span>
 						{:else}
-							<h1 id="name-top">Bartosz Dymet</h1>
-							<p>{t('trail.who')}</p>
-							<div class="actions">
-								<a class="primary" href="mailto:bartek@zaur.app"><Icon name="letter" />{t('trail.contact')}</a>
-								<a class="social" href={github}>GitHub <Icon name="open" /></a>
-								<a class="social" href={linkedin}>LinkedIn <Icon name="open" /></a>
-							</div>
+							{t('say.' + id)}
 						{/if}
+					</h2>
+					<p>{t('trail.' + id)}</p>
+					<div class="actions">
+						<a class="primary" {href}>{w.name}<span class="sr">, {t(w.demos || w.demo ? 'trail.demo' : 'trail.visit')}</span><Icon name="open" /></a>
+						<Details {w} scene={stops[i].scene} live={data.live} total={pkgs.length} />
 					</div>
-					{#if w}
-						<a class="building" aria-hidden="true" href={w.demos?.[0].href ?? w.href} aria-label={t('work.open', { host: w.name })} tabindex="-1"
-						></a>
-					{/if}
-					{#if !animated || current}
-						<div class="walker">
-							<Zaur step={animated ? step : 0} facingLeft={animated && left} />
-						</div>
-					{/if}
-				</section>
-			{/each}
-		</div>
-	</div>
-
-	<section id="more" aria-labelledby="more-h">
-		<div>
-			<h2 id="more-h">{t('trail.more')}</h2>
-			<ul>
-				{#each others as w (w.id)}
-					<li id={w.id}>
-						<a href={w.href}>{w.name} <Icon name="open" /></a>
-						<span>{w.kind}</span>
-						<Details {w} live={data.live} total={pkgs.length} />
-					</li>
-				{/each}
-			</ul>
-			<nav aria-label={t('nav.sections')}>
-				<a href={to('/packages')}>{t('nav.packages')} ({pkgs.length})</a>
-				<a href={to('/clients')}>{t('nav.clients')} ({clients.length})</a>
-				<a href={to('/templates')}>{t('nav.templates')}</a>
-			</nav>
-		</div>
-		<aside>
-			<img src={me} alt={t('intro.portrait')} width="80" height="80" loading="lazy" />
-			<p>{t('intro.pitch', { products: products.length, packages: pkgs.length })}</p>
-			<a href="#top">{t('trail.top')}</a>
-		</aside>
-	</section>
+				{:else if id === 'top'}
+					<h1 id="name-top"><span class="hi" style:--letters={t('say.top').length}>{t('say.top')}</span> <span class="me">Bartosz Dymet</span></h1>
+					<p>{t('trail.who')}</p>
+					<div class="actions">
+						<a class="primary" href="mailto:bartek@zaur.app"><Icon name="letter" />{t('trail.contact')}</a>
+						{@render elsewhere()}
+					</div>
+				{:else}
+					<h2 id="name-{id}">{t('say.contact')}</h2>
+					<div class="who">
+						<img src={me} alt={t('intro.portrait')} width="80" height="80" loading="lazy" />
+						<p>{t('trail.bench')}</p>
+					</div>
+					<div class="actions">
+						<a class="primary" href="mailto:bartek@zaur.app">{t('trail.yes')}</a>
+						<a class="primary no" href={github}>{t('trail.no')}<span class="sr">, GitHub</span></a>
+					</div>
+					<div class="actions plain">
+						<a class="social" href="mailto:bartek@zaur.app">bartek@zaur.app</a>
+						<a class="social" href={linkedin}>LinkedIn <Icon name="open" /></a>
+					</div>
+				{/if}
+			</div>
+			{#if id === 'top'}
+				<a class="way" href="#{stops[1].id}">{t('trail.way')}<span class="sr">, {stops[1].name}</span><Icon name="chevron" /></a>
+			{/if}
+		{/snippet}
+	</Trail>
 </main>
 
+{#snippet elsewhere()}
+	<a class="social" href={github}>GitHub <Icon name="open" /></a>
+	<a class="social" href={linkedin}>LinkedIn <Icon name="open" /></a>
+{/snippet}
+
 <style>
-	main {
-		color: var(--forest);
-	}
-	.journey {
-		--height: max(100dvh, 34rem);
-		--art-height: var(--height);
-		--size: 80px;
-		position: relative;
-	}
-	.landmark {
-		position: absolute;
-		top: calc(var(--stop) * 100% / var(--count));
-		width: 1px;
-		height: 1px;
-		pointer-events: none;
-		outline: none;
-	}
-	.stage,
-	.stage section {
-		position: relative;
-	}
-	.stage section {
-		height: var(--height);
-		overflow: clip;
-		/* The static scenes use each stop's fixed position on the same rising trail. */
-		--distance: var(--progress, calc(var(--index) / (var(--count) - 1)));
-		--road: calc(var(--art-height) * (0.034 + 0.063 * var(--distance)));
-	}
 	.night {
 		color: var(--cream);
 	}
-	.scene {
-		position: absolute;
-		inset: 0;
-		background: var(--sky);
-		pointer-events: none;
-		overflow: hidden;
-	}
-	.art {
-		position: absolute;
-		height: var(--art-height);
-		width: max(106%, var(--art-height) * 1.777);
-		right: 0;
-		bottom: 0;
-	}
-	/* Keep the sky clear behind the menu, including at the tree line. */
-	.scene::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(var(--sky) 0%, transparent max(16%, 1.65 * var(--bar)));
-	}
+	/* The words hang around one height in the sky, but never climb into the bar. */
 	.copy {
+		--mid: 36%;
+		--from: calc(var(--bar) + 1.5svh);
 		position: absolute;
-		top: 33%;
-		translate: 0 -50%;
+		top: var(--from);
+		height: calc(2 * (var(--mid) - var(--from)));
+		align-content: safe center;
 		left: var(--edge);
 		width: 43%;
 	}
-	.intro .copy {
+	.copy.intro {
+		--mid: 41%;
 		width: 61%;
-		top: 34%;
 	}
-	h1,
-	h2 {
-		font: 700 min(7vw, 11svh, 6rem)/1.04 var(--sans);
-		letter-spacing: -0.025em;
-		word-spacing: 0.045em;
-		margin-left: -0.04em;
+	h2,
+	.hi {
+		font: italic 900 min(7.4vw, 13svh, 7rem)/0.98 var(--display);
+		letter-spacing: -0.022em;
+		word-spacing: 0;
+		color: var(--rust);
+	}
+	.copy h2 {
+		max-width: 6em;
+	}
+	.end h2 {
+		max-width: 5.6em;
+	}
+	.night :is(h2, .hi) {
+		color: var(--ember);
 	}
 	h1 {
 		white-space: nowrap;
+	}
+	.hi,
+	.me {
+		display: block;
+	}
+	.hi {
+		/* As large as the greeting's own length allows, whatever the language. */
+		font-size: min(19vw, 33svh, 20rem, calc(92vw / var(--letters)));
+		line-height: 0.86;
+		letter-spacing: -0.035em;
+		margin-left: -0.02em;
+	}
+	.me {
+		margin-top: 0.62em;
+		font-size: clamp(1.7rem, min(2.9vw, 5svh), 3.2rem);
+		line-height: 1.1;
+	}
+	:global(:lang(uk)) .me {
+		margin-top: 0.95em;
+	}
+	/* The longest words of the five languages. */
+	:global(:lang(uk)) h2 {
+		font-size: min(6vw, 11svh, 5.8rem);
+	}
+	/* The first stop breathes: in for four counts, out for four. */
+	.breath {
+		display: grid;
+		white-space: nowrap;
+	}
+	.breath > span {
+		grid-area: 1 / 1;
+	}
+	.breath > [aria-hidden] {
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.breath:not(.still) > span {
+			animation: breathe 9s ease-in-out infinite;
+		}
+		.breath:not(.still) > [aria-hidden] {
+			animation-delay: -4.5s;
+		}
+	}
+	@keyframes breathe {
+		0%,
+		42% {
+			opacity: 1;
+			letter-spacing: -0.022em;
+		}
+		50%,
+		92% {
+			opacity: 0;
+			letter-spacing: 0.004em;
+		}
 	}
 	.copy p {
 		max-width: min(100%, 36vw, 41ch);
@@ -306,6 +231,22 @@
 	}
 	.intro p {
 		max-width: min(38vw, 43ch);
+	}
+	.copy.end {
+		width: 50%;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: clamp(1rem, 3svh, 2rem);
+	}
+	.who img {
+		border-radius: 50%;
+		flex: none;
+	}
+	.who p {
+		margin: 0;
 	}
 	.actions {
 		display: flex;
@@ -328,14 +269,16 @@
 		gap: 0.26em;
 		font-weight: 500;
 	}
-	.social :global(svg),
-	li :global(svg) {
+	.social :global(svg) {
 		width: 0.96em;
 		height: 0.96em;
 	}
 	.social:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 1px;
+	}
+	.plain {
+		margin-top: 0.4rem;
 	}
 	.primary {
 		color: var(--cream);
@@ -346,14 +289,53 @@
 		transition: background-color 160ms;
 	}
 	.primary:hover {
-		background: #235758;
+		background: var(--pine);
 	}
 	.night .primary {
 		color: var(--forest);
-		background: var(--cream);
+		background: var(--ember);
 	}
 	.night .primary:hover {
-		background: #ffdbc1;
+		background: var(--dawn);
+	}
+	.night .no {
+		color: var(--cream);
+		background: none;
+		box-shadow: inset 0 0 0 1.5px var(--cream);
+	}
+	.night .no:hover {
+		color: var(--forest);
+		background: var(--cream);
+	}
+	/* At the foot of the first picture, between him and the wind: the walk goes on. */
+	.way {
+		position: absolute;
+		left: 50%;
+		bottom: calc(var(--rim) + 0.8rem);
+		translate: -50%;
+		opacity: var(--clear, 1);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-height: 44px;
+		padding: 0 1.15em;
+		border-radius: 2em;
+		background: rgb(11 47 51 / 0.72);
+		color: var(--cream);
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: background-color 160ms;
+	}
+	.way:hover {
+		background: var(--forest);
+	}
+	.way:focus-visible {
+		outline-color: var(--cream);
+	}
+	.way :global(svg) {
+		width: 0.9em;
+		height: 0.9em;
 	}
 	.copy :focus-visible {
 		outline-color: currentColor;
@@ -365,167 +347,15 @@
 	.night .primary:focus-visible {
 		outline-color: var(--cream);
 	}
-	.building {
-		position: absolute;
-		right: 4%;
-		bottom: calc(var(--road) * 1.5);
-		width: 35%;
-		height: calc(var(--art-height) * 0.52);
-	}
-	.walker {
-		position: absolute;
-		bottom: var(--road);
-		left: calc(20% + var(--distance) * 27%);
-		width: var(--size);
-		translate: -50% 0;
-		z-index: 1;
-	}
-	.walker::before {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		bottom: 1%;
-		left: 20%;
-		width: 60%;
-		height: 9%;
-		border-radius: 50%;
-		background: #241e1977;
-		filter: blur(2px);
-	}
-	.animated {
-		height: calc(var(--height) * var(--count));
-	}
-	.animated .stage {
-		position: sticky;
-		top: 0;
-		height: var(--height);
-		overflow: clip;
-	}
-	.animated .stage section {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-	}
-	.animated .stage .current {
-		pointer-events: auto;
-	}
-	/* The next view dissolves over the previous one as the walking direction changes. */
-	.animated .scene {
-		opacity: 0;
-	}
-	.animated .scene.revealed {
-		opacity: 1;
-	}
-	.animated.moving .scene {
-		transition: opacity 0.48s ease-in-out;
-	}
-	.animated .art {
-		transform: translateX(clamp(0%, calc((var(--index) + 1 - var(--distance) * (var(--count) - 1)) * 2.5%), 5%));
-	}
-	.animated .current .building {
-		z-index: 1;
-	}
-	.animated .copy {
-		z-index: 1;
-		opacity: 0;
-		visibility: hidden;
-	}
-	.animated .current .copy {
-		opacity: 1;
-		visibility: visible;
-	}
-	.animated .current .walker {
-		z-index: 2;
-	}
-	.animated.moving .current .copy {
-		animation: read 0.38s ease-out;
-	}
-	@keyframes read {
-		0%,
-		55% {
-			opacity: 0;
-			transform: translateY(0.5rem);
-		}
-	}
-
-	#more {
-		position: relative;
-		display: grid;
-		grid-template-columns: 2fr 1fr;
-		gap: 8vw;
-		padding: max(var(--bar), 7vw) var(--edge);
-		background: var(--forest);
-		color: var(--cream);
-		scroll-margin-top: var(--bar);
-	}
-	#more :focus-visible {
-		outline-color: currentColor;
-	}
-	#more h2 {
-		font-size: clamp(2.5rem, 5vw, 5rem);
-		margin-bottom: 0.45em;
-	}
-	li {
-		display: grid;
-		grid-template-columns: 1.2fr 1fr auto;
-		align-items: center;
-		gap: 1rem;
-		padding: 0.7rem 0;
-		border-top: 1px solid #faf9f43d;
-		scroll-margin-top: var(--bar);
-	}
-	li:target {
-		color: #ffaf69;
-	}
-	li a {
-		display: flex;
-		align-items: center;
-		gap: 0.45em;
-		font-size: clamp(1.2rem, 1.65vw, 1.8rem);
-		min-height: 44px;
-		text-decoration: none;
-		font-weight: 700;
-	}
-	li a:hover {
-		text-decoration: underline;
-	}
-	li span {
-		font-size: 1rem;
-	}
-	#more nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1.5rem;
-		padding-top: 1.5rem;
-		border-top: 1px solid #faf9f43d;
-	}
-	#more nav a,
-	aside a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		font-weight: 700;
-	}
-	aside {
-		align-self: center;
-	}
-	aside p {
-		margin: 1rem 0;
-		font-size: clamp(1.15rem, 1.55vw, 2rem);
-		line-height: 1.35;
-	}
-
 	@media (max-aspect-ratio: 4/3) {
-		.journey {
-			--art-height: min(89svh, 72vw);
-		}
-		.art {
-			mask-image: linear-gradient(transparent, black 18%);
-		}
 		.copy,
-		.intro .copy {
-			top: 30%;
+		.copy.intro {
+			top: calc(var(--bar) + 2.5svh);
+			height: auto;
 			width: 57%;
+		}
+		.copy h2 {
+			font-size: min(6.4vw, 6rem);
 		}
 		.copy p {
 			max-width: 45vw;
@@ -536,40 +366,47 @@
 		}
 	}
 	@media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
-		.journey {
-			--art-height: min(63svh, 126vw);
-			--size: 60px;
-		}
-		.stage section {
-			--road: calc(var(--art-height) * (0.13 + 0.024 * var(--distance)) - 6vw);
-		}
-		.art,
-		.animated .art {
-			width: calc(var(--art-height) * 1.777);
-			transform: translateX(3%);
-			mask-image: linear-gradient(transparent, black 23%);
-		}
-		.animated .art {
-			transform: translateX(calc(5% - var(--distance) * 4%));
-		}
-		.intro .art,
-		.animated .intro .art {
-			transform: translateX(calc(8% - var(--distance) * 4%));
-		}
 		.copy,
-		.intro .copy {
+		.copy.intro {
 			top: calc(var(--bar) + 7svh);
-			translate: 0;
+			height: auto;
 			width: calc(100% - 2 * var(--edge));
 		}
-		h1,
 		.copy h2 {
-			font-size: min(12.6vw, 8.5svh, 5rem);
+			font-size: min(13.6vw, 8.6svh, 6rem);
+			max-width: none;
+		}
+		:global(:lang(uk)) .copy h2 {
+			font-size: min(10.4vw, 7svh, 5rem);
+		}
+		.hi {
+			font-size: min(37vw, 20svh, 15rem, calc(136vw / var(--letters)));
+		}
+		.me {
+			margin-top: 0.4em;
+			font-size: clamp(1.5rem, 7vw, 2.6rem);
 		}
 		.copy p,
 		.intro p {
 			max-width: 36ch;
 			font-size: clamp(1.05rem, 4.4vw, 1.4rem);
+		}
+		.copy.end {
+			top: calc(var(--bar) + 2.5svh);
+			width: calc(100% - 2 * var(--edge));
+		}
+		.end p {
+			font-size: clamp(1rem, 4vw, 1.3rem);
+			line-height: 1.34;
+		}
+		.who {
+			align-items: start;
+			gap: 0.9rem;
+			margin-top: 0.9rem;
+		}
+		.who img {
+			width: 3.5rem;
+			height: 3.5rem;
 		}
 		.actions {
 			margin-top: 1.25rem;
@@ -578,46 +415,19 @@
 		.primary {
 			padding: 0.82em 1.05em;
 		}
-		.walker {
-			left: calc(24% + 13% * var(--distance));
-		}
-		.building {
-			width: 60%;
-			height: calc(var(--art-height) * 0.62);
-		}
-		#more {
-			grid-template-columns: 1fr;
-		}
 	}
 	@media (max-width: 760px) {
 		.actions {
 			font-size: 0.94rem;
 			gap: 1rem;
 		}
-		li {
-			grid-template-columns: 1fr auto;
-			row-gap: 0;
-		}
-		li span {
-			grid-row: 2;
-		}
-		li :global(button.read) {
-			grid-column: 2;
-			grid-row: 1/3;
-		}
-		#more nav {
-			gap: 1rem;
-		}
 	}
 	@media (min-aspect-ratio: 2/1) {
-		.journey {
-			--art-height: min(54vw, 108dvh);
-		}
 		.copy {
-			top: 33%;
+			--mid: 33%;
 		}
-		.intro .copy {
-			top: 32%;
+		.copy.intro {
+			--mid: 32%;
 		}
 		.intro p,
 		.copy p {
@@ -626,7 +436,7 @@
 	}
 	@media (orientation: landscape) and (max-width: 930px) {
 		.copy {
-			top: 34%;
+			--mid: 34%;
 		}
 		.copy p {
 			font-size: 1rem;
@@ -634,7 +444,7 @@
 		.actions {
 			gap: 1rem;
 		}
-		.intro .copy {
+		.copy.intro {
 			width: 65%;
 		}
 	}
@@ -648,27 +458,38 @@
 		}
 	}
 	@media (max-height: 740px) and (orientation: portrait) {
-		.journey {
-			--art-height: 50svh;
-		}
 		.copy,
-		.intro .copy {
+		.copy.intro {
 			top: calc(var(--bar) + 3svh);
 		}
 		.copy p {
 			font-size: 1rem;
 		}
 	}
-	@media (max-height: 640px) and (orientation: landscape) {
-		.journey {
-			--height: max(100dvh, 24rem);
-			--art-height: var(--height);
-			--size: 60px;
+	/* A short laptop window: less sky, so the longest texts tighten. */
+	@media (max-height: 740px) and (min-aspect-ratio: 4/3) {
+		.hi {
+			font-size: min(19vw, 27svh, calc(92vw / var(--letters)));
 		}
+		.copy h2 {
+			font-size: min(6.4vw, 11svh);
+		}
+		.end h2 {
+			font-size: min(5.4vw, 9.6svh);
+		}
+		.who,
+		.end .actions {
+			margin-top: 2svh;
+		}
+		.end .plain {
+			margin-top: 0;
+		}
+	}
+	@media (max-height: 640px) and (orientation: landscape) {
 		.copy,
-		.intro .copy {
+		.copy.intro {
 			top: var(--bar);
-			translate: 0;
+			height: auto;
 			width: 65%;
 		}
 		.copy p,
@@ -682,26 +503,38 @@
 			gap: 1rem;
 			margin-top: 0.85rem;
 		}
-		h1,
 		.copy h2 {
 			font-size: min(7vw, 4rem);
 		}
-		.walker {
-			left: 30%;
+		.hi {
+			font-size: min(15vw, 25svh);
+		}
+		.me {
+			margin-top: 0.3em;
+			font-size: 1.5rem;
+		}
+	}
+	/* A small window, wider than it is tall: the closing words must end above the path. */
+	@media (max-height: 660px) and (max-width: 930px) and (orientation: landscape) {
+		.copy.end {
+			top: calc(var(--bar) + 1svh);
+			height: auto;
+			width: calc(100% - 2 * var(--edge));
+		}
+		.who {
+			margin-top: 0.8rem;
+		}
+		.end .who p {
+			max-width: 47vw;
+			font-size: 0.95rem;
+		}
+		.end .actions {
+			margin-top: 0.8rem;
 		}
 	}
 	@media (max-height: 539px) and (orientation: landscape) {
-		.journey {
-			--height: max(100dvh, 20rem);
-			--size: 60px;
-		}
-		.scene::after {
-			background:
-				linear-gradient(var(--sky), transparent 32%), linear-gradient(90deg, color-mix(in srgb, var(--sky) 90%, transparent) 5%, transparent 64%);
-			mask-image: linear-gradient(black 63%, transparent 90%);
-		}
 		.copy,
-		.intro .copy {
+		.copy.intro {
 			top: calc(var(--bar) + 1.8svh);
 		}
 		.copy p,
@@ -711,20 +544,55 @@
 			font-size: 0.96rem;
 			line-height: 1.32;
 		}
-		h1,
 		.copy h2 {
-			font-size: min(7vw, 11svh);
+			font-size: min(7vw, 13svh);
+		}
+		.hi {
+			font-size: min(13vw, 24svh);
+		}
+		.me {
+			font-size: 1.25rem;
 		}
 		.actions {
 			margin-top: 0.65rem;
 		}
-	}
-	@media (max-height: 420px) and (orientation: landscape) {
-		.walker {
-			left: 19%;
+		/* All of it stands in the sky, over the grass and over his head. */
+		.copy.end {
+			top: calc(var(--bar) + 1svh);
+			width: calc(100% - 2 * var(--edge));
 		}
-		.stage section {
-			--road: calc(var(--art-height) * (0.045 + 0.015 * var(--distance)));
+		.who {
+			gap: 0.8rem;
+			margin-top: 0.4rem;
+		}
+		.who img {
+			width: 2.75rem;
+			height: 2.75rem;
+		}
+		.end .who p {
+			max-width: 50vw;
+			margin: 0;
+			font-size: 0.875rem;
+		}
+		.end .actions {
+			margin-top: 0.4rem;
+		}
+		.end .primary {
+			padding-block: 0.5em;
+		}
+	}
+	/* The smallest phones on their side: longer lines, so the links stay up in the sky. */
+	@media (max-height: 539px) and (max-width: 720px) and (orientation: landscape) {
+		.copy:not(.end) p {
+			max-width: 55vw;
+			margin-top: 0.3rem;
+			font-size: 0.9rem;
+		}
+		.actions {
+			margin-top: 0.45rem;
+		}
+		.primary {
+			padding-block: 0.5em;
 		}
 	}
 </style>

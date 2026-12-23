@@ -1,10 +1,12 @@
 <script lang="ts">
+	// The way into a place on the trail: a sheet with everything on one product.
 	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
+	import type { Scene } from '#lib/trail/scenes';
 	import Icon from './Icon.svelte';
 	import Study from './Study.svelte';
 
-	let { w, live, total }: { w: Work; live: string[]; total: number } = $props();
+	let { w, scene, live, total }: { w: Work; scene: Scene; live: string[]; total: number } = $props();
 	let sheet: HTMLDialogElement;
 </script>
 
@@ -22,8 +24,8 @@
 </button>
 <dialog id="how-{w.id}" bind:this={sheet} aria-labelledby="built-{w.id}" closedby="any" onclick={(e) => e.target === sheet && sheet.close()}>
 	<div class="shut">
-		<strong>{w.name}</strong>
 		<button
+			class="act"
 			type="button"
 			command="close"
 			commandfor="how-{w.id}"
@@ -35,73 +37,88 @@
 			<Icon name="close" />
 		</button>
 	</div>
+	<div class="place" style:--sky={scene.sky} style:background-image="url({scene.art})"></div>
 	<Study {w} {live} {total} />
 </dialog>
 
 <style>
-	button {
-		background: none;
-		border: none;
-		padding: 0;
-		cursor: pointer;
-		font-weight: 700;
-		color: inherit;
-		min-height: 44px;
-	}
 	.read {
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font-weight: 700;
 		text-decoration: underline;
-		text-underline-offset: 0.25em;
 		text-decoration-thickness: 1px;
+		text-underline-offset: 0.25em;
+		cursor: pointer;
 	}
 	.read:hover {
 		text-decoration-thickness: 2px;
 	}
 	dialog {
-		width: min(70rem, 96vw);
+		/* What stands in the sheet keeps this far from its sides. */
+		--inset: clamp(1.25rem, 5cqw, 3.5rem);
+		width: min(64rem, 100vw);
 		max-width: none;
 		height: 100dvh;
 		max-height: none;
 		margin: 0 0 0 auto;
 		padding: 0;
 		border: 0;
-		background: var(--ground);
-		color: var(--ink);
+		background: var(--cream);
+		color: var(--forest);
 		font-size: 1rem;
 		font-weight: 500;
 		overscroll-behavior: contain;
 	}
+	@media (min-width: 66rem) {
+		dialog {
+			border-radius: var(--round) 0 0 var(--round);
+		}
+	}
 	dialog::backdrop {
-		background: #061319aa;
+		background: var(--scrim);
 	}
 	:global(html:has(dialog[open])) {
 		overflow: hidden;
 	}
+	/* It takes no room of its own: the button floats over the place, then over the text. */
 	.shut {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 		position: sticky;
 		top: 0;
 		z-index: 2;
-		padding: 0.3rem 1rem;
-		color: var(--cream);
-		background: var(--forest);
-	}
-	.shut strong {
-		font: 700 1.325rem/1.1 var(--sans);
-		letter-spacing: -0.02em;
+		display: flex;
+		justify-content: flex-end;
+		height: 0;
 	}
 	.shut button {
-		display: flex;
-		align-items: center;
-		gap: 0.75em;
+		margin: 1rem 1rem 0 0;
+		border-color: var(--edge-line);
+		background: var(--cream);
+		color: var(--forest);
 	}
-	button:focus-visible {
-		outline-color: currentColor;
+	.shut button:hover {
+		border-color: var(--forest);
+		background: var(--mist);
+	}
+	/* The place he stopped at, seen from closer. */
+	.place {
+		height: clamp(9rem, 30svh, 19rem);
+		background-color: var(--sky);
+		background-position: 88% 62%;
+		background-size: max(118%, 40rem) auto;
+	}
+	/* Lettered like the place it opens from. */
+	dialog :global(.body > h3) {
+		font: italic 900 clamp(2rem, 7cqw, 3.6rem) / 1 var(--display);
+		letter-spacing: -0.022em;
+		color: var(--rust);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {
-			animation: slide 220ms cubic-bezier(0.15, 0.7, 0.25, 1);
+			animation: slide 280ms cubic-bezier(0.15, 0.7, 0.25, 1);
 		}
 		@keyframes slide {
 			from {

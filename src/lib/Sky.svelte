@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { t } from '#lib/i18n';
+	import Icon from '#lib/site/Icon.svelte';
 	import { places, skyTitle, whereAmI, type Place } from '#lib/places';
 	import type { WorldHandle } from '@nomideusz/zaur-world';
 
-	// The first thing on the page to play with: tonight's real sky in the poster's
-	// column, with Radio Bartek and the 24-hour weather tour. It opens over Kraków, whose weather the DJ talks about; its title is
-	// a menu of other places, the visitor's own among them.
+	// Tonight's real sky in a window of its own, with Radio Bartek and the 24-hour weather
+	// tour. It opens over Kraków, whose weather the DJ talks about; its title is a menu of
+	// other places, the visitor's own among them.
 	let { href, place = $bindable('krakow') }: { href: string; place?: Place } = $props();
 
 	const api = $derived(new URL('/api/now-playing', href).href);
@@ -250,7 +251,7 @@
 	{#if radio}
 		<div class="panel">
 			<div class="brand">
-				<a {href} target="_blank" rel="noreferrer">Radio Bartek ↗</a>
+				<a {href} target="_blank" rel="noreferrer">Radio Bartek <Icon name="open" /></a>
 				<span>{status === 'loading' ? t('radio.tuning') : dj ? t('radio.dj', { name: dj }) : ''}</span>
 			</div>
 			<div class="song">
@@ -269,7 +270,7 @@
 							<path d="M0 22Q150 -10 300 22" fill="none" stroke="currentColor" opacity=".45" stroke-dasharray="2 3"/>
 							<path d="M0 22Q150 -10 300 22" fill="none" stroke="currentColor" stroke-width="1.6" pathLength="1" stroke-dasharray="1" stroke-dashoffset={1 - progress}/>
 						</svg>
-						<i aria-hidden="true" style:left={progress * 100 + '%'} style:top={22 - 64 * progress * (1 - progress) + 'px'}>{daylight ? '☀' : '☾'}</i>
+						<i aria-hidden="true" class={{ moon: !daylight }} style:left={progress * 100 + '%'} style:top={22 - 64 * progress * (1 - progress) + 'px'}></i>
 					</div>
 					<span>{stamp(now.duration)}</span>
 				</div>
@@ -313,12 +314,13 @@
 		flex-direction: column;
 		gap: 12px;
 		min-width: 0;
-		min-height: 360px;
+		min-height: clamp(26rem, 74svh, 46rem);
 		padding: 14px 14px 68px;
-		border-top: var(--rule) solid var(--ink);
-		background: var(--lilac);
+		overflow: clip;
+		border-radius: var(--round);
+		background: var(--mist);
 		color: #faf8ff;
-		font: 14px/1.35 "Segoe UI", system-ui, sans-serif;
+		font: 500 0.9375rem/1.35 var(--sans);
 		font-variant-numeric: tabular-nums;
 	}
 	.world:global([data-zw-mood="day"]) { --accent: #ffe066; --shade: 18, 46, 104; }
@@ -332,7 +334,7 @@
 	header, .brand { justify-content: space-between; flex-wrap: wrap; }
 	.place, .views, .find, .mini { background: rgba(var(--shade), .84); border-radius: 24px; padding: 3px; }
 	.place { position: relative; padding: 0 12px; min-height: 40px; }
-	h2 { font: 500 14px/1.3 "Segoe UI", system-ui, sans-serif; }
+	h2 { font: 700 0.9375rem/1.3 var(--sans); letter-spacing: 0; }
 	.place svg { flex: none; }
 	.place h2, .brand, .seg button { overflow-wrap: anywhere; }
 	select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
@@ -345,45 +347,46 @@
 	.find { padding: 6px 12px; }
 	.panel {
 		width: min(100%, 520px); margin: auto; padding: clamp(14px, 4cqw, 24px);
-		border-radius: 24px; background: linear-gradient(125deg, rgba(var(--shade), .91), rgba(var(--shade), .73));
-		border: 1px solid #ffffff36; backdrop-filter: blur(20px);
-		box-shadow: 0 14px 45px #08082838;
+		border-radius: 24px; background: rgba(var(--shade), .9);
 	}
-	.brand a { font-size: 19px; font-weight: 600; letter-spacing: -.035em; }
+	.brand a { font-size: 19px; font-weight: 700; letter-spacing: -.035em; }
 	a { color: inherit; text-decoration: none; }
 	a:hover { text-decoration: underline; }
 	.brand span, .bottom a, .progress { font-size: 12px; opacity: .9; }
+	.bottom a, .panel a[href^="#"] { display: inline-flex; align-items: center; min-height: 24px; }
+	.brand :global(svg), header :global(a svg) { width: .8em; height: .8em; }
 	.song { gap: clamp(18px, 5cqw, 28px); margin: 20px 0 16px 6px; }
 	.play {
 		position: relative; display: grid; place-items: center; flex: none; width: clamp(54px, 16cqw, 90px);
 		aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: rgba(var(--shade), .82);
-		outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+		outline: 2px solid var(--accent); outline-offset: 4px;
 	}
 	.play img { position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%; }
 	.play svg { position: relative; width: 34px; padding: 4px; fill: #14142e; background: var(--accent); border-radius: 50%; }
 	.play:hover svg { background: white; }
 	.song div { min-width: 0; }
-	.title { font: 300 clamp(23px, 7cqw, 38px)/1.12 "Segoe UI Light", "Segoe UI", system-ui, sans-serif; letter-spacing: -.035em;
+	.title { font: 700 clamp(23px, 7cqw, 36px)/1.12 var(--sans); letter-spacing: -.025em;
 		overflow-wrap: anywhere; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 	.artist, .mini span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.artist { margin-top: 5px; opacity: .85; }
 	.progress { gap: 14px; }
 	.arc { position: relative; flex: 1; height: 36px; color: var(--accent); }
 	.arc svg { width: 100%; height: 100%; }
-	.arc i { position: absolute; transform: translate(-50%, -50%); font: 18px/1 system-ui; text-shadow: 0 0 7px currentColor; }
+	.arc i { position: absolute; transform: translate(-50%, -50%); width: 13px; height: 13px; border-radius: 50%; background: currentColor; }
+	.arc i.moon { background: none; box-shadow: inset -4px -2px 0 0 currentColor; }
 	.bottom svg { width: 18px; }
 	.bottom a { margin-left: auto; }
 	input { margin: 0; height: 36px; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 	.bottom input { width: 32%; }
 	.sky { margin: 0 auto; }
 	.clock input { flex: 1; }
-	output { font-size: 26px; font-weight: 300; }
+	output { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
 	.seg { margin-top: 8px; gap: 4px; flex-wrap: wrap; }
 	.seg button { background: #ffffff16; font-size: 13px; padding-inline: 9px; }
 	.seg button[aria-pressed=true] { background: var(--accent); }
 	.mini { margin-top: auto; align-self: flex-start; padding: 8px 14px 8px 9px; gap: 14px; max-width: 100%; }
 	.mini .play { width: 36px; outline-offset: 2px; }
 	.mini .play svg { width: 22px; }
-	@media (max-width: 900px) { .world { flex: none; min-height: max(440px, 60svh); border-top: 0; } }
+	@media (max-width: 900px) { .world { flex: none; min-height: max(440px, 60svh); } }
 	@media (pointer: coarse) { .views button, .place, .seg button, input, .mini .play { min-height: 44px; } }
 </style>

@@ -18,6 +18,8 @@
 	let { children }: { children: Snippet } = $props();
 
 	const path = $derived(page.route.id ?? '/');
+	// A wrong address has no route, and is not the start either.
+	const home = $derived(path === '/' && !page.error);
 	// Words only: which packages a product uses is read by the pages that show it.
 	const { work, products, pkgs, websites } = catalog();
 
@@ -88,8 +90,8 @@
 	afterNavigate(() => follow());
 </script>
 
-<Bar {path} {products} />
+<Bar {path} {home} {products} />
 {@render children()}
 <Palette {entries} locale={intlLocale(i18n.locale)} />
 {#if ticket}<TicketView {ticket} locale={intlLocale(i18n.locale)} onclose={closeTicket} />{/if}
-<Foot {path} />
+<Foot {path} {home} />

@@ -1,341 +1,359 @@
 ---
 name: zaur.app
-description: One maker's estate as a Swiss programme poster; the product names are the poster, and the real sky beside them is the first thing to play with.
+description: A faded Technicolor film. Somebody in red went on ahead; follow Zaur, a small pixel dinosaur, past real products until you catch up.
 colors:
-  orange: "#e75926"
-  orange-lit: "#d54819"
-  orange-rule: "#1e0a05"
-  lilac: "#b8aff3"
-  ground: "#e8e4de"
-  ink: "#0b0a09"
-  bar-rule: "#3a3836"
-  paper: "#f8f6f1"
-  chip: "#f7f7f7"
-  live: "#1f9d55"
-  quiet: "#4a4842"
+  forest: "#0b2f33"
+  pine: "#17525a"
+  quiet: "#4a6062"
+  cream: "#fdf1da"
+  paper: "#fffaf0"
+  mist: "#f3e3c6"
+  mist-lit: "#ead3ab"
+  dawn: "#ffc9a8"
+  ember: "#ff5a36"
+  poppy: "#d9402a"
+  rust: "#bf2f17"
+  live: "#1f7a4c"
+  accent: "#a8300f"
+  scrim: "rgb(6 28 31 / 0.66)"
+  line: "rgb(11 47 51 / 0.18)"
+  edge-line: "rgb(11 47 51 / 0.45)"
 typography:
+  greeting:
+    fontFamily: "'Roboto Serif Display', 'Roboto Serif Stand-in', Georgia, serif"
+    fontSize: "min(19vw, 33svh, 20rem)"
+    fontWeight: 900
+    fontStyle: italic
+    lineHeight: 0.86
+    letterSpacing: "-0.035em"
   display:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "4.87vw"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.03em"
-  band:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "max(2.5rem, 5.4vw)"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.04em"
+    fontFamily: "'Roboto Serif Display', 'Roboto Serif Stand-in', Georgia, serif"
+    fontSize: "min(7.4vw, 13svh, 7rem)"
+    fontWeight: 900
+    fontStyle: italic
+    lineHeight: 0.98
+    letterSpacing: "-0.022em"
+  page-title:
+    fontFamily: "'Roboto Serif Display', 'Roboto Serif Stand-in', Georgia, serif"
+    fontSize: "min(6.2vw, 9.8svh, 5.6rem)"
+    fontWeight: 900
+    fontStyle: italic
+    lineHeight: 0.98
+    letterSpacing: "-0.022em"
   headline:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "max(1.75rem, 3.07vw)"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.03em"
-  case-title:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "max(2rem, 3.6vw)"
-    fontWeight: 800
-    lineHeight: 1.1
-    letterSpacing: "-0.035em"
-  wordmark:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "2.24vw"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.01em"
+    fontFamily: "'Roboto Serif Display', 'Roboto Serif Stand-in', Georgia, serif"
+    fontSize: "clamp(2rem, 4.2vw, 4rem)"
+    fontWeight: 900
+    fontStyle: italic
+    lineHeight: 1.04
+    letterSpacing: "-0.022em"
   title:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "max(1.5rem, 2.4vw)"
-    fontWeight: 800
+    fontFamily: "'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.025em"
+  scene-text:
+    fontFamily: "'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif"
+    fontSize: "clamp(1.05rem, min(1.55vw, 2.7svh), 1.65rem)"
+    fontWeight: 500
+    lineHeight: 1.42
+  lede:
+    fontFamily: "'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif"
+    fontSize: "clamp(1.0625rem, 1.3vw, 1.25rem)"
+    fontWeight: 500
+    lineHeight: 1.5
   body:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
+    fontFamily: "'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 500
-    lineHeight: 1.45
+    lineHeight: 1.5
   label:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
-    fontSize: "max(13px, 0.95vw)"
-    fontWeight: 500
-    fontFeature: "'tnum'"
-  caption:
-    fontFamily: "'Inter Tight', system-ui, sans-serif"
+    fontFamily: "'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 500
-    lineHeight: 1.45
+    lineHeight: 1.5
 rounded:
-  none: "0px"
-  chip: "3px"
+  round: "clamp(1rem, 1.6vw, 1.5rem)"
+  nook: "0.7rem"
+  pill: "99px"
+  frame: "clamp(1.1rem, 2.4vw, 2.4rem)"
 spacing:
-  rule: "2px"
-  rule-heavy: "4px"
-  gutter: "1.39vw"
-  gutter-mobile: "1rem"
+  bar: "clamp(4.5rem, 10svh, 6.5rem)"
+  edge: "clamp(1.25rem, 6.5vw, 10rem)"
+  space: "clamp(4rem, 8vw, 8.5rem)"
+  rim: "clamp(9px, 1.1vw, 20px)"
 components:
-  bar:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    typography: "{typography.body}"
-    height: "3.66vw"
-  programme-row:
-    backgroundColor: "{colors.orange}"
-    textColor: "{colors.ink}"
-    typography: "{typography.display}"
-    padding: "0 1.64vw 0.35vw 1.39vw"
-  programme-row-lit:
-    backgroundColor: "{colors.orange-lit}"
-    textColor: "{colors.paper}"
-  chip:
-    backgroundColor: "{colors.lilac}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.chip}"
-    height: "2.2vw"
-  chip-lit:
-    backgroundColor: "{colors.chip}"
-    textColor: "{colors.ink}"
-  section-band:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    typography: "{typography.band}"
-    padding: "1.6vw 1.29vw 1.1vw 1.39vw"
-  live-window:
+  scene-action:
+    backgroundColor: "{colors.forest}"
+    textColor: "{colors.cream}"
+    rounded: "2em"
+    padding: "0.95em 1.42em"
+  scene-action-hover:
+    backgroundColor: "{colors.pine}"
+  scene-action-night:
+    backgroundColor: "{colors.ember}"
+    textColor: "{colors.forest}"
+  scene-action-night-hover:
+    backgroundColor: "{colors.dawn}"
+  scene-action-other:
+    textColor: "{colors.cream}"
+    rounded: "2em"
+    padding: "0.95em 1.42em"
+  scene-action-other-hover:
+    backgroundColor: "{colors.cream}"
+    textColor: "{colors.forest}"
+  wind-button:
+    backgroundColor: "rgb(11 47 51 / 0.72)"
+    textColor: "{colors.cream}"
+    rounded: "50%"
+    size: "44px"
+  wind-button-hover:
+    backgroundColor: "{colors.forest}"
+  act:
+    backgroundColor: "{colors.forest}"
+    textColor: "{colors.cream}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.15em"
+    height: "2.5rem"
+  act-hover:
+    backgroundColor: "{colors.pine}"
+  act-quiet:
+    textColor: "{colors.forest}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.15em"
+    height: "2.5rem"
+  act-quiet-hover:
+    backgroundColor: "{colors.mist}"
+  seg-button:
+    backgroundColor: "{colors.mist}"
+    textColor: "{colors.forest}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.7em"
+    height: "1.875rem"
+  seg-button-hover:
+    backgroundColor: "{colors.mist-lit}"
+  seg-button-pressed:
+    backgroundColor: "{colors.forest}"
+    textColor: "{colors.cream}"
+  field:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.none}"
-  fold-summary:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.ink}"
-    typography: "{typography.headline}"
-    height: "3.7vw"
-    padding: "0 1.29vw 0 1.39vw"
-  closing-row:
-    backgroundColor: "{colors.orange}"
-    textColor: "{colors.ink}"
-    padding: "2.4vw 1.39vw 0"
-  closing-row-lit:
-    backgroundColor: "{colors.orange-lit}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.forest}"
+    rounded: "{rounded.nook}"
+    padding: "0 0.9rem"
+    height: "2.5rem"
+  window:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.round}"
 ---
 
 # Design System: zaur.app
 
 ## Overview
 
-**Creative North Star: "The Product Programme"**
+**Creative North Star: "Somebody went on ahead"**
 
-The page is a single Swiss concert poster in the International Typographic Style, pushed hard. The programme of the evening is the maker's products: a flat signal-orange field carries their names in giant black neo-grotesk, each with what it is set beside it like a venue. Two of them headline, Szkoły Jogi and FixTar, at about three times the size of the rest. Beside it, a flat lilac column introduces the maker, and under that stands a window on the real sky with its clock, slider and radio: the first thing to play with, on the first screen. Below the poster the page runs as a sequence of sections, each opened by a black band carrying its name at poster scale: the products as case studies with the real sites running inside them, the packages as running demos, the client sites as ruled rows, then the folded catalogs. It closes on one more orange row: the address.
+The home page is one walk through a lost, faded Technicolor film. Somebody in a red shirt has gone on ahead with a suitcase. Zaur, a small pixel dinosaur, knows the way. You follow him past eight places where they have just been, each with a real product in it, and catch up with them on a bench above the clouds.
 
-The first viewport scales as one object: every measure in it is in vw (or the poster unit, below), derived from a 2512px-wide comp, so the poster keeps its proportions at any width above 900px. Below 900px the sheet stops scaling and becomes a stack. The poster answers back in two ways: a pointed-at product row lights instantly, and the sky moves when you drag its day.
+The look comes from the owner's own Midjourney board: deep teal skies, sculpted cream clouds, poppy red, film grain, dusk, and things slightly larger or stranger than they should be. Large slanted lettering stands on the sky like the titles of a film. Whatever has to be read or used is set in one plain sans. Only Zaur is made of pixels.
 
-Everything shown is real. Windows run the live site for the flagships (a capture underneath until it loads); every smaller project shows a capture. The two headliners also show their back office: real screens of a local copy filled with invented people, schools and orders, never a customer's data, and labelled so. Packages show themselves running (below), never as a table of thumbnails; the calendar's `<day-calendar>` widget loads when the machine nears view, its auto theme probing the page (`--accent` on `:root` names Signal Orange for it). Version numbers are read from npm, not typed. The search-traffic readout comes from Google Search Console and disappears when the source is unavailable; it covers Szkoły Jogi alone, and the server fetches no other site's figures. The system refuses the SaaS hero and the wired node graph, and keeps the portfolio's case studies honest by filling them with running sites instead of mock-ups.
-
-**The Once Rule.** A thing is stated once. Each package appears in one place, where it runs, with its head, its install line and its "Used in" names; no list of packages stands anywhere else. Facts behind a product or a site wait in its fold; a headliner's stand open, because its readers have a minute. A reader in a hurry gets names, one line each and something to play with; a reader who stays can open everything.
+The lines on the walk do not explain. They are notes for whoever follows: "Knock twice." "Ask the raven." The plain facts wait behind "Look inside". The site never presents itself as a portfolio (see PRODUCT.md).
 
 **Key Characteristics:**
-- Three flat fields (orange programme, lilac column and media, warm-grey ground) plus ink bands, separated by ink rules; no fourth field colour.
-- One family, Inter Tight, self-hosted at 500 / 700 / 800.
-- Type is the image: product names at poster scale, descenders crossing the rules below them; section names at the same scale on ink.
-- No shadows, gradients or rounding, except the 3px corner on chips and small controls, and the round live dot.
-- Instant hover swaps; the authored motion is the fold's short height reveal, the booking signal stepping through the machine's cell heads, and the darkroom's picture sharpening shape by shape (plus a status dot blinking while something loads). Reduced motion lands each on its end state.
-- Live data or nothing: versions, traffic and windows come from live sources.
+- Ten stills from one film, edge to edge, joined by one footpath.
+- One recurring red: the shirt, the flag, the letterbox, the chairs, the frame.
+- Fat slanted serif titles in ember on teal; quiet sans for everything else.
+- Something happens between any two stops, and at every stop something moves.
+- One pixel sprite in a world with no other pixel art.
+
+## The Story
+
+Keep these in order when changing a stop. The lines are in `say.*` and `trail.*` of `src/lib/messages`.
+
+| Stop | The title | What goes on there | On the way to the next |
+|---|---|---|---|
+| Opening | Hi. | They walk off past a red flag; the red frame stands round the picture | Poppies pass before the lens; the frame opens |
+| Szkoły Jogi | Breathe in. / Breathe out. | A sail over mats; the title itself breathes; their shoes stand there | A knight on a white horse comes the other way |
+| FixTar | Knock twice. | A shed in the dusk; a lamp comes on; they are just leaving | Rain, and one stroke of lightning |
+| Zaur | Somebody's up. | A house at night, a figure in the lit window, a letterbox | Letters fly out of the box |
+| Jobs | Which way now? | They stand before too many signposts | Three sheep; Zaur jumps |
+| Kompi | Nothing is lost. | Old televisions: snow, Zaur himself on one, colour bars | A raven overtakes him |
+| Kruk | Ask the raven. | The one pale sky. The raven sits on its post | It flies off; a striped balloon goes over |
+| Kino | The lights go down. | They sit before an open-air screen: a countdown, then a film with Zaur in it | Fireflies, dusk |
+| Friendly Festivals | Listen. | Lanterns go up over a tent | A sea of mist |
+| The end | Shall we talk? | They sit on a bench with room for one more; the red frame closes | |
+
+### Named Rules
+**The Left-Behind Rule.** A line at a stop is short, a little odd, and true. It never says what was built, by whom or with what. Every fact in it must hold: 30,000 places are 30,000 places.
+
+**The Red Thread Rule.** The person in red is always seen from behind and never explained. They are the "I" of the page. Do not show their face.
+
+**The Way Back Rule.** Everything that happens between stops follows the scroll, so going back sends it back. Nothing blocks, waits or has to be found.
+
+**The Plain Name Rule.** The button at a stop carries the product's name, and the heading begins with it for screen readers. A visitor in a hurry reads name, role, contact and Projects on the first screen.
 
 ## Colors
 
-A signal-orange and lilac poster on warm grey, held together by near-black ink.
+Sampled from the film: its teal at the darkest, the worn paper of its postcards, and its poppies. The tokens live in `src/lib/site.css`.
 
 ### Primary
-- **Signal Orange** (orange): the programme field and closing row. Also used for bar links on hover, section counts and the current month in growth charts.
-- **Burnt Orange** (orange-lit): the lit programme row and the hovered closing row, always paired with Paper text.
-- **Ember Rule** (orange-rule): the 2px rules between rows on orange; near-black with an orange cast so it reads as ink on orange without going dead grey.
+- **Forest** (`forest`): text on paper, filled buttons, the footer and the call tape. **Pine** (`pine`) is its hover.
 
-### Secondary
-- **Programme Lilac** (lilac): the intro column beside the programme and the media column of the darkroom and the demos.
+### Secondary: one poppy, three grounds
+- **Ember** (`ember`): poppy on a dark sky. Titles and the one filled button of a stop; also the heart, today's point in a chart, the dot of work in progress.
+- **Poppy** (`poppy`): poppy as a surface. The film's frame, and the browser's own bar while the frame is there.
+- **Rust** (`rust`): poppy as words on paper. Page titles, headlines and the sheet's title on cream, and the raven's title on its pale sky.
+- **Dawn** (`dawn`): ember as light. Hover of an ember button, selection, a package's head while the booking passes, a cancelled ticket, a stopped payment on the dark tape.
+
+### Tertiary
+- **Live** (`live`): the dot of a site that is running inside a window. Nothing else.
+- **Accent** (`accent`): read only by the calendar widget, for small day labels.
 
 ### Neutral
-- **Ink** (ink): text, frames, rules, the top bar, section bands, focus outline, selection background. Also the `theme-color`.
-- **Warm Ground** (ground): page background, case bodies, site rows and folds. Fold summary hover is ground with 6% ink.
-- **Paper** (paper): text on ink, the lit row name, the inset rule under a lit row, window toolbars and backing.
-- **Chip White** (chip): fill of a hovered chip, and of a package head reached by its anchor.
-- **Bar Rule** (bar-rule): the dividers between tabs inside the black bar.
-- **Quiet** (quiet): secondary text on the ground (spec labels, "Used in" lines, chart months) and a live window's not-yet-live status dot.
-- **Live Green** (live): a live window's status dot, once the site has loaded. A signal, never a fill.
+- **Cream** (`cream`): the ground of every page, the sheet, the search and the menu; text on dark skies.
+- **Paper** (`paper`): inside windows and fields.
+- **Mist** (`mist`, `mist-lit` on hover): unpressed choices, row hover, quiet fills.
+- **Quiet** (`quiet`): secondary text on cream, paper or mist.
+- **Lines** (`line`, `edge-line`): hairlines inside things; the stronger one round controls.
+- **Scrim** (`scrim`): behind the sheet and the search.
+
+Each scene has its own `sky` in `src/lib/trail/scenes.ts`: the colour at the very top of its picture. It stands behind the menu, fills the space above the picture on upright screens and colours the browser's bar. Colours inside a scene (lamp light, television snow, lanterns) belong to that picture, in `Place.svelte`, and are used nowhere else.
 
 ### Named Rules
-**The Three Fields Rule.** Orange is the programme, lilac is what sits beside or under it (the intro, the windows), warm grey is the reading ground. Ink bands open sections. A new surface takes one of these; it does not invent a fourth field colour.
+**The One Poppy Rule.** Ember on dark skies, rust on paper, poppy as a surface. Never swap them: ember on cream reaches only about 2.8:1.
 
-**The Ink Divides Rule.** Fields meet at an ink rule (2px, or 4px between the poster's major fields and to close a section), never at a soft edge or tonal step. Hairlines inside a spec list are ink at 25%.
+**The Text on Sky Rule.** Words stand on sky. Text must reach 4.5:1 there and titles 3:1, in all five languages; the longest translation reaches further down and to the right. If a picture is too bright behind the words, grade the picture, not the type.
 
 ## Typography
 
-**Display Font:** Inter Tight (with system-ui, sans-serif)
-**Body Font:** Inter Tight
-**Label Font:** Inter Tight with tabular numerals
+**Lettering:** Roboto Serif at its blackest, slanted, cut to display use (900 italic, self-hosted, SIL Open Font License 1.1). **Text:** Inter Tight (500 and 700, self-hosted). Both have size-matched stand-ins while they load.
 
-**Character:** One tight neo-grotesk does everything, from poster-scale product names to window toolbars. Hierarchy is carried by size and weight alone.
+The lettering is for titles: what you would see written over a film. Names, buttons, figures, code and every sentence are Inter Tight. Numbers that change or line up use tabular figures.
 
 ### Hierarchy
-- **Headliner** (800, min(11.2vw, 72% of its row), -0.03em): the two lead names in the programme, standing on the rule with their descenders crossing it. The second row's top line hangs lower, so a descender never meets it.
-- **Display** (700, min(3.3vw, 72% of its row), line-height 1, -0.03em): the other product names. Nudged down so descenders cross the row rule below. 8.4vw on mobile.
-- **Band** (800, max(2.5rem, 5.4vw), -0.04em): section names on their ink band, nudged down 0.1em, the count after a middle dot in Signal Orange.
-- **Case title** (800, max(2rem, 3.6vw), -0.035em): the host or name heading a case study.
-- **Headline** (800, max(1.75rem, 3.07vw), line-height 1, -0.03em): fold summaries ("Railway templates · 178").
-- **Title** (800, max(1.5rem, 2.2vw), -0.035em; 1.375rem on mobile): site row names; package names in the table run 700 at max(1.25rem, 1.8vw).
-- **Wordmark** (800, 2.24vw, -0.01em): the name in the bar, above 900px only.
-- **Body** (500, 1rem / 1.45): descriptions, capped at 52–66ch; a case's lead line runs at max(1rem, 1.1vw), section ledes at max(1.125rem, 1.45vw).
-- **Label** (500, max(13px, 0.95 poster units), tabular numerals): chips, versions, tabs (1.2vw), programme "kind" (1.53vw).
-- **Caption** (500, 0.8125–0.875rem): the small text below the poster: meta lines, spec lists, window toolbars, figure captions, chart values, install lines. 0.8125rem for chart figures, 0.9375rem for spec lists and the footer, 0.875rem for the rest.
+- **Greeting** (`greeting`): "Hi." and nothing else. It is as large as the word's own length allows in each language.
+- **Display** (`display`): the title at a stop, at most 6em wide. Upright screens use `min(13.6vw, 8.6svh, 6rem)`. Ukrainian runs smaller, because its words are longer.
+- **Page title** (`page-title`): packages, clients, templates, the missing page.
+- **Headline** (`headline`): a part of a page. The sheet's title has the same lettering, `clamp(2rem, 7cqw, 3.6rem)`.
+- **Title** (`title`): a package, a group inside the sheet, in Inter Tight. Site names and folds run larger, up to about 2rem.
+- **Scene text** (`scene-text`): the one or two lines under a title, at most 41ch.
+- **Lede** (`lede`): the line under a headline, at most 58ch.
+- **Body** (`body`): 52 to 66ch.
+- **Label** (`label`): controls, versions, notes; 0.8125rem at the smallest outside the sky player.
+
+The root size grows above 1600px wide (`clamp(100%, 0.5vw + 0.5rem, 150%)`), and everything in rem grows with it.
 
 ### Named Rules
-**The Type Is The Image Rule.** The poster's picture is its type. Product names stay at display scale in the programme and section names at band scale; never shrink them to make room for decoration.
+**The Three Files Rule.** Inter Tight 500 and 700, and the lettering at 900 italic. No other weight is loaded, so none may be asked for.
 
-**The Tabular Versions Rule.** Every version number uses tabular numerals and sits flush right in its row or chip.
+**The Titles Only Rule.** Never set a sentence, a button or a figure in the lettering.
 
-**The Caption Floor Rule.** Small text never goes below 0.8125rem (13px on the poster); anything smaller is cut, not shrunk.
+**The Cyrillic Rule.** Declare a Cyrillic file once per weight, never as a `500 700` range: a range makes Chrome drop the Latin letters to the system font.
 
 ## Layout
 
-Desktop opens on one vw-scaled sheet built from a 2512px comp. A sticky black bar (3.66vw tall) runs across the top: the name in the first 28vw, three tabs in page order (Products, Packages, Clients) in fixed tracks, the address at the right. The poster below is a two-column grid: the programme at 63.42vw, the intro column filling the rest. The programme fills the screen under the bar: the two headliners take 58% of it, the other rows share the rest, and the poster unit `--u` (1vw, defined page-wide) shrinks with them on short screens so the names and the column still fit. The bar's name is the only one on the sheet: the intro's heading is visually hidden above 900px and the column opens on the role. It stacks role and portrait, the pitch (first person: the maker's own line about the human heart inside the products, then counts read from the page's own data, never typed; it does not mention AI) and links (GitHub, LinkedIn; no CV, no availability banner), then the sky fills the rest of the column, flush to its edges.
+**The trail.** Ten stops, one screen each. The words hang around one height in the sky on the left and never climb into the bar; the place stands on the right; the path crosses the foot. The stage is sticky and the camera follows the scroll. The last picture never leaves: after a rest of 30svh the foot of the page comes up over the grass, the words stay, on a tall phone the picture gives way a little so the bench is seen, and Zaur steps up onto the foot. Neighbouring scenes meet behind a soft edge 34vw wide (60vw on upright screens).
 
-Below the poster every section is full width. A case study is a two-track grid (media 1.35fr, body 1fr on ground) with a 1.39vw gutter. Products come straight after the poster, then Packages, then Clients, then every fold in one block (Skills, Work in progress, Side projects, and last the Railway templates, marginal work that has no tab and no place in the intro). Smaller work runs as ruled rows: capture (10vw), name and one line, a fold flush right. Tables (the catalogs) are multi-track grids with flush-right actions. On desktop a case body rides sticky beside a taller window, so anything full width under a case (the back office) stands outside its grid, or the text would slide over it. Section gutters are 1.39vw; content inside uses rem.
+**Upright screens** (`max-aspect-ratio: 1/1`): the words come first, under the bar, and the picture lies below them, fading up into its sky colour.
 
-At 900px and below the sheet becomes a stack: the bar is one row of three equal tabs, and search (the name and address live in the intro, and the intro's links end on the language menu), the name, role, pitch and links come first, then the programme, then the sky, so the products sit on a phone's first screen and the sky is the next thing a thumb reaches; the programme goes full width with 13vw rows, every grid collapses to one `minmax(0, 1fr)` track, and side gutters become 1rem. A skip link leads to the content.
+**Still layout.** With reduced motion, without script, or under 540px of height, the same stops stand one under another as still scenes. Every change to the trail must work there too.
 
-The stack adapts by width class, not by scaling:
-- **Phones (600px and below):** a programme row sets its address at the top left and its kind at the top right, and gives the name the full width beneath them, still on the rule, so a long name never meets either (rows max(4.25rem, 18vw)). Site rows float a 7.5rem capture with the text running round it, the fold under them. A tab label too wide for its tab hyphenates or breaks rather than overlapping its neighbour.
-- **Tablets (601–900px):** site rows run as two columns, the capture in the first (a quarter of the row) and text and fold in the second.
-- **The bar above 900px** keeps the comp's vw tracks but never lets one shrink below its content, and its text never drops below 13px, so it neither overflows by the scrollbar's width nor squeezes the tabs on small laptops.
-- **Standalone actions** (Open and Source, Deploy on Railway) are at least 24px tall for a mouse.
-- **Touch (`pointer: coarse`):** links that stand alone as actions (intro links, Open and Source, a package's Docs and Source, Deploy on Railway, footer and language links), a fold's summary, the install line and the demos' sliders grow to 44px. A programme row's address grows its target 0.5rem each way, without growing its type. Links inside running text stay as they are.
-- **Large screens:** the root size grows above 1600px (`clamp(100%, 0.5vw + 0.5rem, 150%)`: 16px up to 1600, about 21px at 2560, 24px at most), so the rem-set reading text keeps pace with the vw-scaled poster.
+**Other pages.** A scene (`Vista`), then parts on cream. A part (`.part`) has the `space` margin above it and the `edge` margin at its sides. On phones (760px and under) `bar` is 4rem and `edge` is 5.5vw. Grids fold to one column at 900px, the client sites at 700px. The sheet's contents follow the width of the sheet, not of the screen.
 
-Anchors land just under the bar: 3.25rem scroll padding at 900px and below, max(4rem, 3.66vw + 0.75rem) above.
+### Named Rules
+**The Native Scroll Rule.** Scrolling stays the browser's own, one screen to a stop, so hash links, Page Down and Back work. Never intercept the wheel or keys.
+
+**The Scene Rule.** Every scene is 1672x941, with calm sky on the left, its place on the right and one footpath crossing the foot.
 
 ## Elevation & Depth
 
-Flat. There is no shadow, blur or gradient anywhere. Depth comes from field colour and ink rules: a 4px rule closes the poster, divides programme from intro and closes each section; 2px rules do everything else. The lit programme row draws a 2px Paper rule along its bottom edge using an inset box-shadow; that is a rule drawn on the row, not elevation.
+Depth comes from the pictures and from whoever passes before the lens. Page surfaces are flat and separated by hairlines and by cream, paper and mist. Only two things that open over a page cast a shadow.
 
-### Named Rules
-**The Flat Sheet Rule.** Nothing lifts off the poster. State is shown by colour swaps (orange-lit, chip white), never by shadow or movement.
+### Shadow Vocabulary
+- **Menu** (`box-shadow: 0 10px 40px rgb(11 34 39 / 18%)`): the Projects list.
+- **Search** (`box-shadow: 0 24px 80px rgb(9 26 32 / 0.35)`): the search dialog, over the scrim.
+
+The film's frame is drawn as a spread shadow in poppy with a thin dark inner line; that is a border, not elevation. Zaur stands on a small blurred ellipse, so he touches the path.
 
 ## Shapes
 
-Square everything: fields, bands, windows, cards and the fold toggle are sharp-cornered, outlined in 2px ink where they need an edge. Two exceptions are part of the world: small outlined things (chips, the install line, the window's Desktop/Mobile switch and Done button) have a 3px corner, and the live status dot is a circle. The fold toggle is a square 2px ink box with a drawn SVG plus that becomes a minus when open.
+The frame has the largest corners (`frame`). Windows have large soft corners (`round`), things inside them smaller ones (`nook`), and buttons and choices are pills. The round toggle, the wind button, the status dots and the portrait are circles. Borders are 1px; the outlined button on a scene has 1.5px. Icons are drawn in a 24-unit box with 2-unit rounded strokes in the text's colour; the heart alone is filled.
 
 ## Components
 
-### Navigation (top bar)
-- **Style:** sticky black bar, Paper text, tabs separated by 2px Bar Rule dividers. Tabs name the sections they jump to; a fold reached by its tab opens. After the address sits the page's own search, with its `/` key.
-- **States:** links turn Signal Orange on hover; focus ring turns orange and sits inside the link (-3px offset).
-- **Mobile:** one row of three equal tabs, and search; the name, address and language links live in the intro. Above 900px the bar ends on the language menu (LocaleSwitcher, square, ink on ink).
+### Zaur
+Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original `@nomideusz/zaur-world` frames, 20x18 pixels with crisp edges, in their own colours.
+- He is 72 to 118px wide on the trail, 68 to 106px on other pages, 64px on upright screens.
+- He walks as the page scrolls. At a stop he looks up at 1.6s, blinks at 2.8s and settles at 5.2s into the scene's `rest`: `sit`, `sleep` or `look_up`.
+- He looks up at whatever flies and jumps at thunder and sheep (`mood` in `meetings.ts`).
+- Pressed, he hops for 450ms with the surprised frame.
+- With reduced motion he stands still. In `late` scenes he is slightly dimmed.
 
-### Programme Row (signature)
-- **Style:** full-width orange row, 2px Ember Rule between rows. A headliner sets what it is and its address on one line across the top, and its name beneath them across the sheet. The other rows run name, what it is, address on one line. The address is bold and underlined with an arrow ("kino.net.pl ↗"). The row jumps to the case study; the address opens the product itself, so every product is one click from the first view.
-- **No previews:** pointing at a name lights its row and nothing else. Screenshots on hover were tried in December 2026 and taken out: the names are the picture.
-- **Lit (hover or focus):** background Burnt Orange, name, kind and address in Paper, 2px Paper rule along the bottom. Instant swap, no transition; the swap is also the focus indicator. A hovered address fills Ink with Paper text.
+### Trail
+`Trail.svelte` moves the camera; the words are in `src/routes/+page.svelte`.
+- **Meetings** (`meetings.ts`): cut-outs that cross the view with the scroll, by the stop they come after.
+- **Air** (`air.ts`): petals, rain, fireflies and dust on one canvas, thirty times a second, faint behind the words.
+- **Places** (`Place.svelte`, `Flag.svelte`): what moves at a stop, laid exactly over its picture.
+- **The frame** stands round the first and the last picture and grows out of view as the walk begins.
+- **The scenery is not a link.** Only a button with a name on it leaves the site; pressing the picture does nothing.
+- **"This way"** stands at the foot of the first picture only, a dark pill like the wind button, and leads to the first stop.
+- **The wind button** at the lower right stops everything that moves by itself, and is remembered. Anything new that moves on its own must read `wind.on`.
+- A distant link takes him straight there in 1.5s, not past every stop between.
+- The pale scene darkens towards the night beside it. The menu changes ink over the sky, each end on its own (`menu.ts`). Where neither ink reads well, a veil of plain sky comes in behind it.
+- Pictures are fetched as he nears them; the first scene alone is eager.
 
-### Chips
-- **Style:** 2px ink outline, 3px corner, transparent, package name and version separated by 1em; sized in poster units (2.2 high, 0.55 padding), 2.25rem high on mobile.
-- **Use:** in the templates fold, one chip per group (name and count, narrowed with the search) links to the group's heading. Never under a product: The Once Rule. A product's Details fold counts the packages it runs ("9 / 10"), linking to the section.
-- **Lit / hover:** fill turns Chip White.
+**To add a stop:**
+1. A picture that keeps the Scene Rule and the film look, as `src/lib/trail/<name>.webp`, with its origin beside it in `<name>.webp.json` (prompt, source, createdAt).
+2. An entry in `scenes.ts`: the colour at the very top, a 24px preview, the road's height at 0, 1/4, 1/2, 3/4 and the full width, and `night`, `late`, `has` or `rest` where needed.
+3. A line in `itinerary` in `src/routes/+page.svelte`, with the id of a product in `catalog.ts`, and somebody to meet on the way in `meetings.ts`.
+4. `say.<id>` and `trail.<id>` in all five files of `src/lib/messages`.
 
-### Section Band
-- **Style:** an open section starts on a full-width Ink band: name in Paper at band scale, nudged down 0.1em; the count after a middle dot in Signal Orange. Folds keep the Warm Ground summary, so ink means open and ground means folded.
+### Buttons
+- **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
+- **On a page** (`.act`): a filled pill. `.act.quiet` is the outlined one beside it.
+- **States:** colour changes in 160ms. Focus is a 2px outline, 3px away (5px on scenes). A disabled button loses its fill and turns quiet.
+- **Touch:** controls grow to 2.75rem on coarse pointers.
 
-### Case Study
-- **Style:** media (a live window with an optional caption, or a capture), body on ground: case title, a meta line, the lead, Szkoły Jogi's search charts, "What I built" as a square-bulleted list, bold action links, then a Details fold (open and unfolded for a headliner) holding the spec list with Quiet labels and 25% ink hairlines. At 900px and below the title, meta line and lead come above the media, so no window shows before its name.
+### Choices, ranges and fields
+`.seg` is a row of small pills, the pressed one filled with forest. `.range` is the browser's slider in forest under its label. `.field` is a paper box with an `edge-line` border and a quiet placeholder.
 
-### Back Office (`.panels`)
-- **Use:** under the two headliners only. A Programme Lilac block, full width: "The panel behind it" at case-title scale with "Real screens, invented people and orders." flush right, then one large screen in the programme's own track (63.42vw) and two small ones stacked beside it, divided by 2px rules. Each has a 2px ink frame, a name in 700 and one or two lines on what the screen decides. A client's screens carry the name alone, and never how the client's business runs (the maker's call, December 2026). A screen opens full size.
-- **Pictures:** taken from a local copy with no production data or keys. The large one is 6:5 at 1920 wide, the small ones 16:10 at 1440, shot closer up so their text reads. Never show a feature that is switched off in production.
-- **At 900px and below:** one column; under 600px the large screen drops its sidebar to a square crop.
+### Navigation
+The heart and zaur.app on the left; Projects, Packages, Clients, search and language on the right. Over scenery it has no background. On a page it turns cream with a hairline as soon as text can pass under it. In the Projects menu a name leads to its place on the trail and the arrow beside it straight to the running product. On phones the links move into one menu. Templates are linked only from the foot of the home page.
 
-### Live Window
-- **Style:** 2px ink frame, a Paper toolbar (host, Desktop / Mobile switch, Open ↗), then a 16:10 screen (4:5 under 600px). Desktop renders the site at 1280 wide scaled to fit, or at the window's own width when that is wider, so it always fills it; Mobile at a real 390 wide, centred on lilac. A capture shows until the site loads; meanwhile a Quiet status dot before the host blinks (two steps, no easing; still under reduced motion) and a corner label reads "Loading the live site…". Loaded, the dot turns Live Green. The site is framed only when the window comes within half a screen of view, so windows never race each other.
-- **Use:** the cover button hands the site the pointer ("Click" or, without hover, "Tap" to use it here); while it is in use an ink Done button, set between the host and the width switch so nothing slides under the pointer, gives the page its scroll back, and a mouse leaving the whole window does too (the toolbar counts as inside). An inactive site is inert, out of the tab order, and if it focuses itself as it loads the page takes the keyboard back. Focus moves to Done on hand-off and back to the cover after. The width switch is labelled with the site's name. Never sticky.
-- **Touch:** toolbar controls are at least 2.25rem high.
+### Window
+`.window` holds anything that runs or a capture of it: one sheet of paper with a hairline border, divided inside by hairlines. A live site has a bar with its state dot, address, Desktop/Mobile choice and a link out.
 
-### Site Row
-- **Style:** a 2px-framed picture, then title and a short description, then a Details fold flush right in its own column, holding the spec list. One ruled row each. The picture opens the site, as the name does; where only its owner can sign in (Stats), it opens itself at 1920 wide instead, with the zoom cursor and the orange edge the panel screens have.
+### Sheet
+"Look inside" opens a cream sheet from the right (at most 64rem wide, 280ms), headed by a closer view of the same place. Here the copy is plain and exact. A link to `#how-<id>` opens it.
 
-- **Products:** the picture is the site itself, running at 1280 wide scaled into a column of 22vw (14rem at least), to look at and not to use: no toolbar, no hand-off, the whole picture links out. The capture shows until the site has drawn, and stays for good on phones, with data saving on, and for a site that refuses framing. The sites start one at a time, as their rows come near.
+### Signature demos
+- **Booking machine:** five packages in one window. Each head lights in dawn as the booking passes, then fades in 0.5s.
+- **Tape** (`Tape.svelte`): the real calls, light on forest. Only a refused payment is coloured.
+- **Sky** (`Sky.svelte`): the radio and sky player is a world of its own, with its own colours by hour and weather. Do not take its colours elsewhere.
 
-### Details Fold
-- **Style:** a native `<details>`: "Details" in 700 with a small square plus and minus (1.5rem), opened instantly. Under a case it sits on a 2px rule, its label left and the toggle at the far right; in a row both stand flush right.
-
-### Packages Section
-Each package once, where it runs. Under the lede: the darkroom, the booking machine, then "Running on this page", the three whose demo is the page itself. A package's `#pkg-<id>` anchor lands in its own cell. Every cell has the same head (name to npm, Docs and Source, the version flush right) and ends in its install line and its "Used in" names, each name linking to that product or site on this page (Radio Bartek links out). Stats stay out: no download or search charts here. Everything marked as a call really ran in the visitor's tab. Whatever a demo fills in after load (a date, a weight, its tape, its files) has its space from the first paint, as do Szkoły Jogi's search charts, so the page never jumps as a visitor scrolls past.
-
-At 900px and below the section folds what is secondary, by CSS alone so the first paint never jumps: svelte-scheduler, svelte-payments and svelte-notify shut to their head and one line (the total, the payment status, the email's subject), svelte-media to its head. The cell heads still light as the booking passes. A square plus and minus opens each; a link to a package opens its part. The calendar and the QR ticket stay open, as the booking's two ends. Above 900px nothing folds.
-
-### Booking Machine (`BookingMachine.svelte`, `booking.svelte.ts`)
-- **Style:** one sample booking through five ruled cells, in columns that read as it runs: svelte-calendar (paper) over the tape, then svelte-scheduler over svelte-payments (ground), then svelte-notify over svelte-qr (lilac). Each cell opens on a head: package name linking to npm, version flush right, 2px ink rule.
-- **One screen:** above 1180px the whole machine fits the window under the bar, because a chain seen in pieces is no chain: its height is the window's, between 36rem and 54rem, and only a long language or a shorter window makes it taller. The calendar, the email and the tape take what the columns leave. Between 901 and 1180px the email and the ticket drop to a row under the first two columns.
-- **The signal:** the booking passes through by turning each head Signal Orange in turn, an instant swap about 420ms apart. It runs once when the machine comes into view, so nobody meets it empty. Light, never a drawn line.
-- **Behaviour:** clicking any calendar event (an imported `.ics` included) books it; guests rerun the chain; dragging the booked class updates the email and ticket without rebooking; Pay and Refund go through `executeKeyedOperation`, so a second press comes back a duplicate, marked by a Signal Orange result line. A refund switches the email to the cancellation. It always says it is sample data.
-- **Calendar:** above a phone it stays the planner, forced to desktop however narrow its column. The sample shows five days from today and only the evening hours that fit, so the booked class (the next Vinyasa, at most four days off) stands in view with no scrolling, and class names fit whole; the view pills show only where the column has 900px. An import returns the full week and day. A click books; importing or subscribing to a calendar, and downloading one, wait behind an "Import .ics" fold under the grid, with the page's square plus and minus, which opens by itself to report a result.
-- **Tape:** the ink log (`Tape.svelte`) of each real call and its return value, newest first, scrolling inside the row. Orange marks only a stopped replay. Also used in the darkroom.
-- **Scratch QR (`ScratchQr.svelte`):** the ticket's real code (Ink on Paper, 2px frame), L/M/Q/H switch. Above 1180px the code stands beside its switch with the words under both, sized by the window's height, and the email scrolls inside what the column leaves, shown small as a whole page. A pointer scratches it in lilac; the meter counts modules touched beside where a test decoder gave out (L 8%, M 11%, Q 17%, H 21%, measured with jsQR). Never claim the standard's 7–30% against modules: that counts codewords. It never says whether the code still reads; the visitor's phone does.
-
-### Ticket View (`TicketView.svelte`, `ticket.ts`)
-- **Style:** the phone's reward for scanning: a full-screen Signal Orange sheet with the class name at poster scale, ruled facts, add-to-calendar links. Labelled a sample. The booking lives only in the address (`#ticket=`), validated on read. "Open the ticket here" reaches it without a second device.
-
-### Darkroom (`Darkroom.svelte`, `fit.worker.ts`)
-- **Style:** the case grid: picture on lilac, readings on ground. The default picture is a cat in a sink, the maker's own photo, its fit prebuilt (`cat.webp?shapes=100&geometrize`), replaying slowly then in a rush. Pointing at the picture opens a square loupe on the photo beneath, framed in 2px ink, the same size from any direction; a button shows the whole photo for a keyboard. Captures never appear here.
-- **Bring your own:** drop, paste or choose a photo, kept in the tab. `validateImageFile` checks it, `fitShapes` runs in a worker loaded on first need, presets refit. The weight in kB is the one large number. The svelte-media list shows the package's sizes, qualities and keys, encoded by the browser and saved by clicking; the copy says the server does this with sharp, because `processAndStore` cannot run here.
-
-### Sky (`Sky.svelte`)
-- The sky fills the intro column. Radio and Sky share one stream and one world. The compact Radio Bartek skin uses the demo’s system type, translucent surfaces and an accent taken from the sky. Radio shows the sleeve, song, volume and the track’s path over the hills. The station name links to the full player for requests. Sky keeps a small play control beside the 24-hour tour, time slider and weather previews.
-- When the listener starts playback, the local audio analyser drives the light curtains, sparks and Zaur’s jumps. Reduced motion keeps the sprite still and disables the music effects. iOS keeps native audio playback.
-- **Behaviour:** loads after first paint (the column's lilac stands in the window until then), pauses off-screen, and the now-playing line stops polling with it. It opens over Kraków, whose weather the station's DJ talks about. The title is a menu (a small chevron; the system's own list, so no picker of ours): the visitor's location first, then ten places picked for how much their skies differ. The location is asked for only on that choice, rounded to about 10 km, sent to the weather service alone and never stored; a refusal says so in one line and the sky stays where it was.
-
-### Running On This Page
-- **Style:** a heading at case-title scale over three ruled cells (one column at 900px and below): zaur-world, svelte-search, svelte-i18n. Head, description, one ink button that shows the package at work (back up to the sky, open the palette, flip the page to its message keys), install line, "Used in". A cell reached by its anchor fills its head Chip White.
-
-### Search Palette (`Palette.svelte`)
-- **Style:** a native `<dialog>` from the bar, `/` or Ctrl+K: 4px ink frame on ground, ink at 55% behind. Shows each matching step of `src/lib/find.ts` (Polish-locale folding, then exact, edit distance and trigrams): the folded query, trigrams as 3px-corner chips filled Ink where the top result shares them, then up to eight ruled results (kind · name with why it matched · score), the current one Signal Orange. Four Try buttons when empty. A result inside a fold opens it. The Template Finder runs on the same matching. At 900px and below the bar shows it as a drawn icon.
-
-### Install Line
-- **Style (`Install.svelte`):** the command and a bold "Copy" button in one 2px outline in the text's colour (Ink, Paper on the sky's board) with a 3px corner, split by a 2px rule; 0.875rem. The command still selects in one click where the clipboard is refused. The button reads "Copied" for two seconds, announced politely. Used for `npm i …` and the skill's `npx skills add …`.
-
-### Fold (catalog disclosure)
-- **Style:** native `<details>` on Warm Ground, headline-size summary with count, square plus/minus toggle at the right, 2px ink rule below; when open, a 2px rule also closes the summary.
-- **Hover:** ground with 6% ink.
-- **Motion:** height reveal of 220ms cubic-bezier(0.2, 0, 0, 1) via `::details-content` where supported; instant elsewhere and under reduced motion. A URL hash naming a fold, or anything inside one (a template row, a group), opens it and lands on the target.
-
-### Catalog Row
-- **Style:** 2px ink top rule, name in 800 at 1.125rem (a template's name links to its own row, `#tpl-<repo>`), description up to 62ch, actions flush right. A template row names its actions: "Deploy on Railway" and "Source". A row reached by its anchor fills Chip White.
-
-### Template Finder
-- **Style:** under the templates lede (the guarantees, then the referral disclosed in one Quiet line): a bold label and a native search box (2px ink outline, 3px corner, Paper fill, 2.25rem), then the group chips. Typing narrows the rows by name, blurb and repo, through svelte-search's matching, so a typo still finds its template; a group with no match goes, and with nothing left one ruled line says what matched nothing.
-
-### Backstage (`.backstage`)
-- **Use:** in the templates fold, between the lede and the finder: the private tool behind the templates. On the ground, between two 2px rules: the name at Title scale, what it does, then what it is made of, on three equal tracks; under them three 16:10 screens in one row, framed like the back office's, each with a name and one line. One row keeps the finder within a screen; a screen opens full size. At 900px and below it is one column.
-- **Pictures:** 1440x900, from a local build answered by generated data only.
-
-### Closing Row
-- **Style:** the page ends on one more Signal Orange row: one short first-person line in 700 ("I'm open to frontend work. Write to me."), then the address at max(2.5rem, 8.4vw), 700, Ember Rule below, Burnt Orange with Paper text on hover; the small footer links sit under it on the same orange, the five languages among them as plain links in their own names (the current one bold, not underlined).
+### Outside the page
+- **Share picture** (`static/og.jpg`, 1200x630): a shot of the real first scene. Shoot it again when that scene, the greeting or the lettering changes.
+- **Icon** (`static/favicon.svg` and its sizes): the raven, the owner's own mark, in its own colours.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every first-viewport measure in vw or poster units above 900px so the poster scales as one sheet; switch to rem and a stack at 900px and below.
-- **Do** separate fields with ink rules: 4px between the poster's major fields and to close a section, 2px everywhere else.
-- **Do** show the real thing: live site windows with a capture underneath, npm versions read live, the Search Console readout hidden when unavailable.
-- **Do** state each thing once, and keep a product's or site's secondary facts in its fold.
-- **Do** put something to play with on the first screen, and swap state instantly.
-- **Do** open every section on an ink band and add long catalogs inside a fold.
-- **Do** name an action by what it does ("Deploy on Railway", "Open kino.net.pl", "On npm").
-- **Do** use `minmax(0, 1fr)` for any track that holds windows or long words, so phones never pan sideways.
+- **Do** make every stretch of the path an event: someone passes, the weather turns, a light goes on.
+- **Do** keep the lines short and a little mysterious, and the facts one press away.
+- **Do** let one red run through everything.
+- **Do** keep Zaur fully pixelated, in his original frames and colours.
+- **Do** keep secondary discovery links minimal and slightly ambiguous.
+- **Do** keep text on sky at 4.5:1 and titles at 3:1 or better in every language.
+- **Do** keep the still layout complete, with every stop, link and sheet.
+- **Do** use the tokens in `site.css`, not copies of their values.
 
 ### Don't:
-- **Don't** add shadows, gradients or blur; the only inset box-shadow allowed draws the lit row's Paper rule.
-- **Don't** round corners beyond 3px, and only on small outlined things (the live dot's circle is the one other exception).
-- **Don't** list the packages anywhere but the demos they run in: no kit on the poster, no chips under products, no index.
-- **Don't** show a picture when a programme row is pointed at.
-- **Don't** put numbers before product names, or type a usage figure that does not come from a live source.
-- **Don't** introduce a second typeface or a fourth field colour.
-- **Don't** set text below the caption floor (0.8125rem, 13px on the poster).
+- **Don't** write "I built", "I run" or "I made" on the walk, or explain a product there.
+- **Don't** make pixel-art scenes, use pixel fonts or turn Zaur into a game-style dinosaur.
+- **Don't** give Zaur a heart, a smile, a speech bubble or any hint above him.
+- **Don't** call or shape the site as a portfolio.
+- **Don't** set ember on cream or rust on teal.
+- **Don't** set text in the lettering, or add another weight.
+- **Don't** put words over the place, the trees or the path.
+- **Don't** let anything move for long that the wind button cannot stop.
+- **Don't** take over scrolling.

@@ -6,22 +6,37 @@
 <style>
 	.toggle {
 		flex: none;
-		width: max(2.25rem, 2.6vw);
-		height: max(2rem, 2.4vw);
-		padding: 0.35vw;
-		border: var(--rule) solid var(--ink);
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0.6rem;
+		border-radius: 50%;
+		background: var(--mist);
 		fill: none;
-		stroke: var(--ink);
-		stroke-width: 1.6;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		transition: background-color 160ms;
+	}
+	:global(summary:hover) > .toggle {
+		background: var(--mist-lit);
+	}
+	.v {
+		transform-origin: center;
+		transition: scale 160ms;
 	}
 	:global(details[open] > summary) > .toggle .v {
-		display: none;
+		scale: 1 0;
 	}
 	/* Beside running text it is smaller. */
 	:global(.how > summary) > .toggle {
-		width: 1.5rem;
-		height: 1.5rem;
-		padding: 0.15rem;
-		stroke-width: 2.5;
+		width: 1.625rem;
+		height: 1.625rem;
+		padding: 0.4rem;
+		stroke-width: 3;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.v {
+			transition: none;
+		}
 	}
 </style>

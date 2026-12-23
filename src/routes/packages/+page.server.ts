@@ -1,6 +1,4 @@
-import { gather } from '#lib/server/gather';
+import type { PageServerLoad } from './$types';
+import { versions } from '#lib/server/gather';
 
-export async function load({ fetch }) {
-	const { versions, uses } = await gather(fetch);
-	return { versions, uses };
-}
+export const load = (async ({ fetch }) => ({ versions: await versions(fetch) })) satisfies PageServerLoad;

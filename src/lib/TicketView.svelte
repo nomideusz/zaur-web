@@ -1,8 +1,9 @@
 <script lang="ts">
 	// What a phone opens after scanning the machine's QR code: the sample booking,
-	// read back from the address alone. Fills the screen as the poster's orange row.
+	// read back from the address alone. Fills the screen, under the studio the class is held in.
 	import { googleCalendarUrl, outlookCalendarUrl, toIcs, type TimelineEvent } from '@nomideusz/svelte-calendar';
 	import { t } from '#lib/i18n';
+	import { scenes } from '#lib/trail/scenes';
 	import type { Ticket } from './ticket';
 
 	let { ticket, locale, onclose }: { ticket: Ticket; locale: string; onclose: () => void } = $props();
@@ -21,7 +22,7 @@
 </script>
 
 <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="ticket-name">
-	<p class="sample">{t('ticket.sample')}</p>
+	<div class="place" style:background-image="url({scenes.studio.art})"></div>
 	<h2 id="ticket-name">{ticket.title}</h2>
 	<p class="when">{when}</p>
 	<dl>
@@ -35,8 +36,8 @@
 		<a href={outlookCalendarUrl(event)} target="_blank" rel="noopener">Outlook</a>
 		<button type="button" onclick={save}>{t('ticket.ics')}</button>
 	</p>
-	<p class="how">{t('ticket.how')}</p>
-	<button type="button" class="close" onclick={onclose}>{t('ticket.close')}</button>
+	<p class="how">{t('ticket.sample')}. {t('ticket.how')}</p>
+	<button type="button" class="act close" onclick={onclose}>{t('ticket.close')}</button>
 </div>
 
 <style>
@@ -47,50 +48,57 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.25rem max(1rem, 1.39vw);
+		padding: 0 var(--edge) 1.5rem;
 		overflow: auto;
-		background: var(--orange);
-		color: var(--ink);
+		background: var(--cream);
+		color: var(--forest);
 	}
-	.sample {
-		font-weight: 700;
+	/* The studio on the trail, where the class is held. */
+	.place {
+		flex: 1 0 9rem;
+		max-height: 24rem;
+		margin-inline: calc(-1 * var(--edge));
+		background-position: 88% 62%;
+		background-size: max(118%, 40rem) auto;
 	}
 	h2 {
-		margin: auto 0 0;
-		font-weight: 800;
-		font-size: clamp(3rem, 15vw, 11rem);
-		line-height: 0.95;
-		letter-spacing: -0.04em;
+		font-family: var(--display);
+		font-style: italic;
+		font-weight: 900;
+		letter-spacing: -0.022em;
+		color: var(--rust);
+		font-size: clamp(3rem, 15vw, 6rem);
+		line-height: 1;
 		overflow-wrap: anywhere;
 	}
 	.when {
 		font-weight: 700;
-		font-size: max(1.25rem, 2vw);
-		line-height: 1.15;
+		font-size: clamp(1.25rem, 2vw, 1.75rem);
+		line-height: 1.2;
 	}
 	dl {
-		margin: 0;
 		font-variant-numeric: tabular-nums;
 	}
 	dl div {
 		display: flex;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.5rem 0;
-		border-top: var(--rule) solid var(--orange-rule);
+		padding: 0.6rem 0;
+		border-top: 1px solid var(--line);
 	}
 	dd {
 		font-weight: 700;
 	}
 	.void {
-		background: var(--ink);
-		color: var(--paper);
-		padding-inline: 0.6rem;
+		margin-inline: -0.75rem;
+		padding-inline: 0.75rem;
+		border-radius: var(--nook);
+		background: var(--dawn);
 	}
 	.add {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
+		gap: 0.25rem 1.5rem;
 		align-items: center;
 	}
 	.add a,
@@ -105,26 +113,15 @@
 		font: inherit;
 		font-weight: 700;
 		text-decoration: underline;
-		text-decoration-thickness: var(--rule);
-		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.25em;
 		cursor: pointer;
 	}
 	.how {
 		max-width: 52ch;
+		color: var(--quiet);
 	}
 	.close {
 		align-self: flex-start;
-		min-height: 2.75rem;
-		padding: 0 1rem;
-		border: 0;
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.close:focus-visible {
-		outline-offset: 3px;
 	}
 </style>

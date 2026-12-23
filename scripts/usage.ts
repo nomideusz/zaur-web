@@ -1,17 +1,26 @@
-// Which of my packages each product is built from, read at prerender from the
-// products' own code. Each repo is downloaded once as a tarball and streamed: only
-// source files inside the product's folders are kept. A product's `@nomideusz/*`
-// imports say which packages it uses (imports, not package.json: the asini apps
-// import svelte-i18n through the workspace without declaring it).
+// Which of my packages each product is built from, read from the products' own code
+// and written to src/lib/usage.json, which the site builds from: `pnpm usage`.
 //
-// A product whose repo cannot be read (no token for a private repo, GitHub
-// down) is left out of the result, and the page keeps its hand-written list.
+// It runs on my machine, not in the build. Most of these repos are private and one is
+// a client's, so reading them takes my own GitHub login; a deploy needs no such token,
+// and starting the site needs no download. Run it when a product takes up a package.
+//
+// Each repo is downloaded once as a tarball and streamed: only source files inside the
+// product's folders are kept. A product's `@nomideusz/*` imports say which packages it
+// uses, private ones left out (imports, not package.json: the asini apps import svelte-i18n through the
+// workspace without declaring it). A repo that cannot be read keeps what it had.
 
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { published } from '../src/lib/published.ts';
 import { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
 
+const token = process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
+const file = new URL('../src/lib/usage.json', import.meta.url);
+
 /** Where each product's code lives: the repo, and the folders that are the product ('' for the whole repo). */
-export const sources: Record<string, { repo: string; dirs: string[] }> = {
+const sources: Record<string, { repo: string; dirs: string[] }> = {
 	zaur: { repo: 'nomideusz/zaur', dirs: ['apps/mail2', 'apps/music', 'apps/register'] },
 	szkolyjogi: { repo: 'nomideusz/asini', dirs: ['apps/yoga'] },
 	thebest: { repo: 'nomideusz/asini', dirs: ['apps/thebest'] },
@@ -33,31 +42,34 @@ const SKIP = /(^|\/)(node_modules|\.svelte-kit|build|dist|tests?|e2e|__tests__)\
 // `from '@nomideusz/x'`, `import '@nomideusz/x/y.css'`, `import('@nomideusz/x')`, CSS `@import '@nomideusz/x'`.
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]@nomideusz\/([a-z0-9-]+)/g;
 
-/** Package ids each product imports, limited to `published` and in its order. */
-export async function loadUsage(published: string[]): Promise<Record<string, string[]>> {
-	const byRepo = new Map<string, string[]>();
-	for (const [id, s] of Object.entries(sources)) byRepo.set(s.repo, [...(byRepo.get(s.repo) ?? []), id]);
+const before: Record<string, string[]> = JSON.parse(readFileSync(file, 'utf8'));
+const byRepo = new Map<string, string[]>();
+for (const [id, s] of Object.entries(sources)) byRepo.set(s.repo, [...(byRepo.get(s.repo) ?? []), id]);
 
-	const out: Record<string, string[]> = {};
-	await Promise.all(
-		[...byRepo].map(async ([repo, ids]) => {
-			try {
-				const found = await scanRepo(repo, Object.fromEntries(ids.map((id) => [id, sources[id].dirs])));
-				for (const id of ids) out[id] = published.filter((p) => found[id].has(p));
-			} catch (err) {
-				console.warn(`[usage] ${repo}: ${(err as Error).message}; ${ids.join(', ')} keep their hand-written package lists`);
-			}
-		})
-	);
-	return out;
+const out: Record<string, string[]> = {};
+await Promise.all(
+	[...byRepo].map(async ([repo, ids]) => {
+		try {
+			const found = await scanRepo(repo, Object.fromEntries(ids.map((id) => [id, sources[id].dirs])));
+			for (const id of ids) out[id] = published.filter((p) => found[id].has(p));
+		} catch (err) {
+			console.warn(`${repo}: ${(err as Error).message}; ${ids.join(', ')} keep what they had`);
+			for (const id of ids) out[id] = before[id] ?? [];
+			process.exitCode = 1;
+		}
+	})
+);
+for (const id of Object.keys(sources)) {
+	const now = out[id].join(', ');
+	if (now !== (before[id] ?? []).join(', ')) console.log(`${id}: ${now || 'none'}`);
 }
+writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.keys(sources).map((id) => [id, out[id]])), null, '\t')}\n`);
 
 async function scanRepo(repo: string, products: Record<string, string[]>) {
-	const headers: Record<string, string> = { accept: 'application/vnd.github+json' };
-	if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+	const headers = { accept: 'application/vnd.github+json', authorization: `Bearer ${token}` };
 	const res = await fetch(`https://api.github.com/repos/${repo}/tarball`, { headers, signal: AbortSignal.timeout(180_000) });
 	// A private repo answers 404, not 403, to a request without access.
-	if (!res.ok || !res.body) throw new Error(`tarball ${res.status}${res.status === 404 && !process.env.GITHUB_TOKEN ? ' (private repo, no GITHUB_TOKEN)' : ''}`);
+	if (!res.ok || !res.body) throw new Error(`tarball ${res.status}${res.status === 404 ? ' (no access with this login)' : ''}`);
 
 	const found = Object.fromEntries(Object.keys(products).map((id) => [id, new Set<string>()]));
 	const owners = (path: string) =>
@@ -65,7 +77,7 @@ async function scanRepo(repo: string, products: Record<string, string[]>) {
 			.filter(([, dirs]) => dirs.some((d) => d === '' || path.startsWith(`${d}/`)))
 			.map(([id]) => id);
 
-	const gz =Readable.fromWeb(res.body as import('node:stream/web').ReadableStream).pipe(createGunzip());
+	const gz = Readable.fromWeb(res.body as import('node:stream/web').ReadableStream).pipe(createGunzip());
 	const want = (path: string) => !SKIP.test(path) && SOURCE.test(path) && owners(path).length > 0;
 	for await (const file of untar(gz, want)) {
 		// A patch's removed lines are code the product no longer has.

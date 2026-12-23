@@ -2,7 +2,7 @@
 	// Five packages as one running product. It books once when it comes into view
 	// (lib/booking), so nobody meets it empty; after that every control reruns the
 	// real calls, and the tape shows them. The signal is the head of a cell turning
-	// orange as the booking passes through it: light, never a drawn line.
+	// the colour of dawn as the booking passes through it: light, never a drawn line.
 	import { onMount, type Snippet } from 'svelte';
 	import CalendarDemo from '#lib/CalendarDemo.svelte';
 	import ScratchQr from '#lib/ScratchQr.svelte';
@@ -61,9 +61,9 @@
 
 <!-- With a gist, the cell folds on a phone to its head and that one line. -->
 {#snippet cell(id: Pkg, cls: string, body: Snippet, gist?: Snippet)}
-	{@const used = usedIn(id)}
+	{const used = $derived(usedIn(id))}
 	<section class={['cell', cls, { shut: gist && !opened[id] }]} id="pkg-{id}">
-		<header class="head" class:hot={booking.hot === id}>
+		<header class={['head', { hot: booking.hot === id }]}>
 			<h3><a href={npmOf(id)}>{id}</a></h3>
 			<PkgLinks {...linksOf(id)} />
 			<span>{version(id)}</span>
@@ -80,14 +80,14 @@
 	</section>
 {/snippet}
 
-<div class="machine" id="machine" bind:this={root}>
-	<div class="intro">
-		<h2>{t('machine.title')}</h2>
-		<p>{t('machine.lede')}</p>
+<section class="part" id="machine" aria-labelledby="machine-h" bind:this={root}>
+	<header>
+		<h2 id="machine-h">{t('machine.title')}</h2>
+		<p class="lede">{t('machine.lede')}</p>
 		<p class="sample">{t('machine.sample')} <button type="button" onclick={() => run()}>{t('machine.again')}</button></p>
-	</div>
+	</header>
 
-	<div class="grid">
+	<div class="grid window">
 		{#snippet calendar()}
 			<CalendarDemo locale={locale} bookedId={booking.eventId} bookedAt={booking.start} onpick={(e) => pick(String(e.id), e.title, new Date(e.start), new Date(e.end))} onmove={(e) => moveClass(String(e.id), new Date(e.start), new Date(e.end))} />
 			<p class="hint">{t('machine.calendar.hint')}</p>
@@ -143,7 +143,7 @@
 					<button type="button" class="act" onclick={payAgain}>{t(booking.paid ? 'machine.pay.again' : 'machine.pay.pay')} {pln.format(q.price.totalAmount)}</button>
 					<button type="button" class="act" disabled={!canRefund(q)} onclick={sendRefund}>{t('machine.pay.refund')} {pln.format(q.refund.refundAmount)}</button>
 				</p>
-				<p class="result" class:stopped={booking.stopped} aria-live="polite">{t(booking.stopped ? 'machine.pay.stopped' : 'machine.pay.hint')}</p>
+				<p class={['result', { stopped: booking.stopped }]} aria-live="polite">{t(booking.stopped ? 'machine.pay.stopped' : 'machine.pay.hint')}</p>
 			</div>
 		{/snippet}
 		{#snippet paymentsGist()}derivePaymentStatus → {q.status}{/snippet}
@@ -176,48 +176,39 @@
 			<Tape lines={booking.tape} label={t('machine.tape')} empty={t('machine.tapeEmpty')} />
 		</div>
 	</div>
-</div>
+</section>
 
 <style>
-	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: 0.4rem 1.39vw;
-		align-items: baseline;
-		padding: 1.4vw 1.39vw 1.3vw;
-		border-bottom: var(--rule) solid var(--ink);
-	}
-	h2 {
-		grid-row: span 2;
-		font-weight: 800;
-		font-size: max(2rem, 3.6vw);
-		line-height: 1.05;
-		letter-spacing: -0.035em;
-	}
 	.sample {
+		margin-top: 0.75rem;
 		color: var(--quiet);
-		font-size: 0.875rem;
 	}
 	.sample button {
-		margin-left: 0.4rem;
-		padding: 0.1rem 0.5rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--forest);
 		font: inherit;
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.25em;
 		cursor: pointer;
+	}
+	.sample button:hover {
+		text-decoration-thickness: 2px;
 	}
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.15fr) minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr) auto;
-		border-bottom: var(--rule) solid var(--ink);
+		margin-top: 2rem;
 	}
 	.cell {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		scroll-margin-top: calc(var(--bar) + 1rem);
 	}
 	/* A phone's alone: above 900px every cell stands open. */
 	.gist {
@@ -230,7 +221,7 @@
 		min-width: 0;
 	}
 	.cell:target .head:not(.hot) {
-		background: var(--chip);
+		background: var(--mist);
 	}
 	/* The cells read as the booking runs: left to right, each column downwards. */
 	.col {
@@ -241,12 +232,11 @@
 	.cal {
 		grid-column: 1;
 		grid-row: 1;
-		background: var(--paper);
 	}
 	.settle,
 	.deliver {
 		grid-row: 1 / span 2;
-		border-left: var(--rule) solid var(--ink);
+		border-left: 1px solid var(--line);
 	}
 	.settle {
 		grid-column: 2;
@@ -260,18 +250,13 @@
 	}
 	.pay,
 	.ticket {
-		border-top: var(--rule) solid var(--ink);
-	}
-	.notify,
-	.ticket {
-		background: var(--lilac);
+		border-top: 1px solid var(--line);
 	}
 	.trace {
 		grid-column: 1;
 		grid-row: 2;
 		position: relative;
-		border-top: var(--rule) solid var(--ink);
-		background: var(--ink);
+		background: var(--forest);
 	}
 	/* The tape scrolls inside the row the email and the ticket set, never growing it. */
 	.trace :global(.tape) {
@@ -284,20 +269,21 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.5rem 1rem 0.45rem 1.39vw;
-		border-bottom: var(--rule) solid var(--ink);
-		background: var(--ground);
+		padding: 0.9rem 1.25rem 0.4rem;
 		font-variant-numeric: tabular-nums;
+		transition: background-color 0.5s;
 	}
-	/* The signal: an instant swap, like every other light on this poster. */
+	/* The signal runs through the packages: each lights at once, and fades. */
 	.head.hot {
-		background: var(--orange);
+		background: var(--dawn);
+		transition: none;
+	}
+	.head > span {
+		color: var(--quiet);
+		font-size: 0.875rem;
 	}
 	h3 {
-		margin: 0;
-		font-weight: 700;
-		font-size: max(1.125rem, 1.45vw);
-		letter-spacing: -0.02em;
+		font-size: 1.1875rem;
 	}
 	h3 a {
 		text-decoration: none;
@@ -306,7 +292,8 @@
 		text-decoration: underline;
 	}
 	.hint {
-		padding: 0.5rem 1rem 0.6rem 1.39vw;
+		padding: 0.6rem 1.25rem;
+		border-top: 1px solid var(--line);
 		color: var(--quiet);
 		font-size: 0.875rem;
 	}
@@ -316,25 +303,19 @@
 		align-items: center;
 		gap: 0.4rem 1rem;
 		margin-top: auto;
-		padding: 0.5rem 1rem 0.6rem 1.39vw;
+		padding: 0.5rem 1.25rem 1rem;
 	}
 	.used {
 		color: var(--quiet);
-		font-size: 0.875rem;
-	}
-	.cal .hint {
-		border-top: var(--rule) solid var(--ink);
-	}
-	.ticket .used,
-	.notify .used {
-		color: var(--ink);
+		font-size: 0.8125rem;
+		line-height: 1.35;
 	}
 	.pad {
 		display: grid;
-		gap: 0.7rem;
+		gap: 0.75rem;
 		align-content: start;
 		justify-items: start;
-		padding: 0.85rem 1rem 0.85rem 1.39vw;
+		padding: 0.6rem 1.25rem 0.85rem;
 		font-size: 0.9375rem;
 	}
 	.class {
@@ -344,39 +325,9 @@
 		gap: 0.1rem 0.75rem;
 	}
 	.class b {
-		font-weight: 800;
-		font-size: max(1.5rem, 2.2vw);
+		font-size: clamp(1.5rem, 1.9vw, 2rem);
 		line-height: 1.1;
-		letter-spacing: -0.03em;
-	}
-	.seg {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 700;
-		font-size: 0.875rem;
-	}
-	.seg span {
-		margin-right: 0.35rem;
-	}
-	.seg button {
-		min-width: 2rem;
-		height: 1.75rem;
-		padding: 0 0.45rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: none;
-		color: var(--ink);
-		font: inherit;
-		cursor: pointer;
-	}
-	.seg button:hover {
-		background: var(--chip);
-	}
-	.seg button[aria-pressed='true'] {
-		background: var(--ink);
-		color: var(--paper);
+		letter-spacing: -0.025em;
 	}
 	.sum,
 	.ledger {
@@ -390,17 +341,17 @@
 		gap: 0 0.75rem;
 		padding: 0.2rem 0;
 	}
-	.sum li,
+	.sum li + li,
 	.ledger li + li {
-		border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+		border-top: 1px solid var(--line);
 	}
 	.sum li {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
 	.sum .total {
-		border-top: var(--rule) solid var(--ink);
-		font-weight: 800;
-		font-size: max(1.125rem, 1.45vw);
+		border-top-color: var(--edge-line);
+		font-weight: 700;
+		font-size: 1.1875rem;
 	}
 	.ledger li {
 		grid-template-columns: minmax(0, 1fr) 3.25rem 5.5rem;
@@ -418,60 +369,26 @@
 		display: block;
 		color: var(--quiet);
 	}
-	.range {
-		display: grid;
-		gap: 0.15rem;
-		width: 100%;
-		font-weight: 700;
-		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.range input {
-		width: 100%;
-		margin: 0;
-		accent-color: var(--ink);
-	}
 	.status {
 		font-size: 0.875rem;
-	}
-	.status b {
-		font-weight: 800;
 	}
 	.result {
 		font-weight: 700;
 		font-size: 0.875rem;
 	}
 	.result.stopped {
-		padding: 0.1rem 0.5rem;
-		background: var(--orange);
+		padding: 0.3rem 0.75rem;
+		border-radius: var(--nook);
+		background: var(--dawn);
 	}
 	.row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
-	.act {
+	.row .act {
 		min-height: 2.25rem;
-		padding: 0 0.75rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
-		font: inherit;
-		font-weight: 700;
 		font-size: 0.875rem;
-		font-variant-numeric: tabular-nums;
-		cursor: pointer;
-	}
-	.act:hover:not(:disabled) {
-		background: var(--orange);
-		color: var(--ink);
-	}
-	.act:disabled {
-		border-color: color-mix(in srgb, var(--ink) 35%, transparent);
-		background: none;
-		color: var(--quiet);
-		cursor: default;
 	}
 	.notify .pad {
 		flex: 1;
@@ -490,8 +407,10 @@
 		width: 100%;
 		height: 100%;
 		min-height: 24rem;
-		border: var(--rule) solid var(--ink);
-		background: var(--paper);
+		overflow: clip;
+		border: 1px solid var(--line);
+		border-radius: var(--nook);
+		background: var(--cream);
 	}
 	.mail iframe {
 		display: block;
@@ -503,97 +422,44 @@
 	/* Everything at once: the machine is one screen under the bar, so the signal is
 	   seen the whole way. Only a long language or a short window makes it taller. */
 	@media (min-width: 1181px) {
-		.machine {
-			display: flex;
-			flex-direction: column;
-			min-height: clamp(36rem, 100svh - 3.66vw, 54rem);
-		}
-		.intro {
-			grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.15fr);
-			gap: 0.1rem 1.39vw;
-			align-items: start;
-			padding-block: 0.5rem 0.55rem;
-		}
-		/* The title and its sample note on the left, so the lede costs two lines at most. */
-		h2 {
-			grid-row: auto;
-			font-size: max(1.75rem, 2.6vw);
-		}
-		.intro p:not(.sample) {
-			grid-area: 1 / 2 / span 2;
-			align-self: center;
-		}
-		.intro p {
-			font-size: 0.9375rem;
-		}
-		.intro .sample {
-			font-size: 0.8125rem;
-		}
 		.grid {
-			flex: 1;
+			min-height: clamp(38rem, 100svh - var(--bar) - 3rem, 54rem);
 		}
 		.trace {
-			height: clamp(6rem, 14svh, 11rem);
-		}
-		.head {
-			padding-block: 0.25rem 0.2rem;
-		}
-		h3 {
-			font-size: max(1.0625rem, 1.15vw);
+			height: clamp(7rem, 16svh, 12rem);
 		}
 		.hint {
-			padding-block: 0.3rem;
 			font-size: 0.8125rem;
-		}
-		.foot {
-			gap: 0.15rem 0.75rem;
-			padding-block: 0.3rem 0.35rem;
-		}
-		.foot :global(.p-install) {
-			font-size: 0.8125rem;
-		}
-		.used {
-			font-size: 0.8125rem;
-			line-height: 1.3;
 		}
 		.pad {
-			gap: 0.45rem;
-			padding-block: 0.5rem;
-		}
-		.class b {
-			font-size: max(1.25rem, 1.7vw);
+			gap: 0.55rem;
+			padding-block: 0.4rem 0.6rem;
 		}
 		.class span {
 			font-size: 0.8125rem;
 		}
-		.seg button {
-			height: 1.5rem;
-		}
 		.sum li,
 		.ledger li {
-			padding: 0.1rem 0;
-		}
-		.sum .total {
-			font-size: max(1.0625rem, 1.2vw);
+			padding: 0.12rem 0;
 		}
 		/* A rerun adds lines; the ledger scrolls instead of pushing the column. */
 		.ledger {
-			max-height: 3.25rem;
+			max-height: 3.4rem;
 			overflow: auto;
 		}
 		.refund {
 			grid-template-columns: minmax(0, 1fr) auto;
 			gap: 0 0.75rem;
 		}
-		.range {
+		.refund .range {
 			grid-area: 1 / 1 / 1 / -1;
 		}
 		.refund .result {
 			grid-area: 1 / 2;
 			pointer-events: none;
 		}
-		.act {
-			min-height: 1.875rem;
+		.row .act {
+			min-height: 2rem;
 		}
 		.result {
 			font-size: 0.8125rem;
@@ -620,16 +486,6 @@
 			transform-origin: 0 0;
 		}
 	}
-	/* A short laptop: the same cells with less air. */
-	@media (min-width: 1181px) and (max-height: 760px) {
-		.pad {
-			gap: 0.3rem;
-			padding-block: 0.35rem;
-		}
-		.foot {
-			padding-block: 0.2rem 0.25rem;
-		}
-	}
 	@media (max-width: 1180px) and (min-width: 901px) {
 		.grid {
 			grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -641,7 +497,7 @@
 			grid-column: 1 / -1;
 			grid-row: 3;
 			flex-direction: row;
-			border-top: var(--rule) solid var(--ink);
+			border-top: 1px solid var(--line);
 			border-left: 0;
 		}
 		.notify {
@@ -652,20 +508,17 @@
 			flex: 1;
 			min-width: 0;
 			border-top: 0;
-			border-left: var(--rule) solid var(--ink);
+			border-left: 1px solid var(--line);
 		}
 	}
 	@media (max-width: 900px) {
-		.intro {
-			grid-template-columns: minmax(0, 1fr);
-			padding: 1.25rem 1rem;
-		}
 		.class span {
 			flex-basis: 100%;
 		}
 		.grid {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: none;
+			margin-inline: calc(var(--edge) * -0.4);
 		}
 		.col {
 			display: contents;
@@ -677,7 +530,7 @@
 		}
 		.price,
 		.notify {
-			border-top: var(--rule) solid var(--ink);
+			border-top: 1px solid var(--line);
 		}
 		.head,
 		.pad,
@@ -694,8 +547,7 @@
 		.shut .gist {
 			display: block;
 			overflow: hidden;
-			padding: 0.5rem 1rem;
-			font-weight: 700;
+			padding: 0 1rem 0.8rem;
 			font-size: 0.875rem;
 			font-variant-numeric: tabular-nums;
 			white-space: nowrap;
@@ -706,14 +558,18 @@
 		}
 	}
 	@media (pointer: coarse) {
-		.seg button,
-		.act {
-			min-width: 2.75rem;
+		.row .act,
+		.sample button {
 			min-height: 2.75rem;
 		}
-		.sample button,
-		.range input {
-			min-height: 2.75rem;
+		/* A finger's height, without pushing the lines of the sentence apart. */
+		.sample button {
+			margin-block: -0.7rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.head {
+			transition: none;
 		}
 	}
 </style>

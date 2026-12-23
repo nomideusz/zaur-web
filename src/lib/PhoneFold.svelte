@@ -23,29 +23,23 @@
 			display: grid;
 			flex: none;
 			place-items: center;
-			width: 2rem;
-			height: 2rem;
+			width: 2.75rem;
+			height: 2.75rem;
+			margin-block: -0.4rem;
 			padding: 0;
-			border: var(--rule) solid currentColor;
-			background: none;
+			border: 0;
+			border-radius: 50%;
+			background: var(--mist);
 			color: inherit;
 			cursor: pointer;
-		}
-		button:hover {
-			background: var(--chip);
 		}
 		svg {
 			width: 1rem;
 			height: 1rem;
 			fill: none;
 			stroke: currentColor;
-			stroke-width: 3;
-		}
-	}
-	@media (max-width: 900px) and (pointer: coarse) {
-		button {
-			width: 2.75rem;
-			height: 2.75rem;
+			stroke-width: 2.6;
+			stroke-linecap: round;
 		}
 	}
 </style>

@@ -6,17 +6,23 @@
 	import { palette } from '#lib/Palette.svelte';
 	import Icon from './Icon.svelte';
 
-	let { path, products }: { path: string; products: Work[] } = $props();
-	const home = $derived(path === '/');
+	let { path, home, products }: { path: string; home: boolean; products: Work[] } = $props();
 	let menu: HTMLDivElement;
+	// Over the scenery the bar is only its words; on the page below it stands on cream.
+	let scrolled = $state(0);
+	let height = $state(0);
+	// Solid as soon as words can pass beneath it. On the trail none do: its pictures stay.
+	const past = $derived(!home && scrolled > height * 0.1);
 	const pages = [
 		['/packages', 'nav.packages'],
 		['/clients', 'nav.clients']
 	];
 </script>
 
+<svelte:window bind:scrollY={scrolled} bind:innerHeight={height} />
+
 <a class="skip" href="#main">{t('nav.skip')}</a>
-<header class={{ home }}>
+<header class={{ home, past }}>
 	<a class="mark" href={home ? '#top' : to('/')}><Icon name="heart" />zaur.app</a>
 	<nav aria-label={t('nav.sections')}>
 		<button class="projects" type="button" popovertarget="projects" aria-label={t('trail.projects')}>
@@ -28,7 +34,11 @@
 		{/each}
 		<div id="projects" popover bind:this={menu}>
 			{#each products as w (w.id)}
-				<a href="{to('/')}#{w.id}" onclick={() => menu.hidePopover()}>{w.name} <small>{w.kind}</small></a>
+				<!-- The name leads to its place on the trail, the arrow straight to the thing itself. -->
+				<div class="row">
+					<a href="{to('/')}#{w.id}" onclick={() => menu.hidePopover()}>{w.name} <small>{w.kind}</small></a>
+					<a class="out" href={w.demos?.[0].href ?? w.href} aria-label="{w.name}, {t(w.demos || w.demo ? 'trail.demo' : 'trail.visit')}"><Icon name="open" /></a>
+				</div>
 			{/each}
 			<div class="mobile">
 				{#each pages as [href, label] (href)}
@@ -58,29 +68,38 @@
 		display: flex;
 		align-items: center;
 		gap: clamp(1rem, 2.4vw, 3rem);
-		position: sticky;
+		position: fixed;
 		top: 0;
+		width: 100%;
 		z-index: 4;
 		height: var(--bar);
 		padding-inline: var(--edge);
-		background: var(--cream);
 		color: var(--forest);
 		font-size: clamp(1rem, 1.12vw, 1.2rem);
 		font-weight: 500;
 	}
-	.home {
-		position: fixed;
-		width: 100%;
-		background: transparent;
-		transition:
-			background-color 0.2s,
-			color 0.2s;
+	/* The cream slides in behind the words, never over them. */
+	header::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-bottom: 1px solid var(--line);
+		background: var(--cream);
+		opacity: 0;
+		transition: opacity 0.25s;
 	}
-	:global(body:has([data-night])) .home {
-		color: var(--cream);
+	.past::before {
+		opacity: 1;
 	}
-	:global(body:has([data-past])) .home {
-		background: var(--forest);
+	header,
+	.home > * {
+		transition: color 0.35s;
+	}
+	/* Every page beside the trail begins under a dark sky too. */
+	header:not(.home, .past),
+	:global(body:has([data-night])) .home .mark,
+	:global(body:has([data-night-east])) .home > :not(.mark) {
 		color: var(--cream);
 	}
 	.mark {
@@ -184,7 +203,7 @@
 		color: var(--forest);
 		padding: 0.6rem;
 		border: none;
-		border-radius: 1rem;
+		border-radius: var(--round);
 		box-shadow: 0 10px 40px rgb(11 34 39 / 18%);
 		margin: 0;
 		width: min(26rem, 100vw - 2 * var(--edge));
@@ -196,10 +215,28 @@
 		justify-content: space-between;
 		line-height: 1.12;
 		padding: 0.65rem 0.8rem;
-		border-radius: 0.6rem;
+		border-radius: var(--nook);
+	}
+	.row {
+		display: flex;
+	}
+	#projects .row > :first-child {
+		flex: 1;
+		gap: 0.75em;
+		padding-right: 0.3rem;
+		white-space: nowrap;
+	}
+	.row small {
+		white-space: normal;
+		text-wrap: balance;
+	}
+	#projects .out {
+		justify-content: center;
+		min-width: 44px;
+		padding: 0;
 	}
 	#projects a:hover {
-		background: #e6ede7;
+		background: var(--mist);
 	}
 	small {
 		font-size: 0.85rem;
@@ -251,16 +288,28 @@
 		}
 		.mobile {
 			display: block;
-			border-top: 1px solid #112e3020;
+			border-top: 1px solid var(--line);
 			margin-top: 0.4rem;
 		}
 		header {
 			gap: 0.9rem;
 		}
 	}
+	@media (scripting: none) {
+		header:not(.home) {
+			position: absolute;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		header::before {
+			transition: none;
+		}
+	}
 	@media (prefers-reduced-motion: reduce), (max-height: 539px), (scripting: none) {
 		.home {
 			background: var(--cream);
+		}
+		.home > * {
 			transition: none;
 		}
 		:global(body:has([data-night])) .home {

@@ -230,7 +230,7 @@ export function email(language: string, verifyUrl: string) {
 		providerName: 'Szkoły Jogi',
 		language,
 		brand: 'zaur.app',
-		theme: { accent: '#e75926', radius: '3px', text: '#0b0a09', muted: '#4a4842', canvas: '#f8f6f1' },
+		theme: { accent: '#0b2f33', radius: '22px', text: '#0b2f33', muted: '#4a6062', canvas: '#fdf1da' },
 		verifyUrl
 	};
 	return booking.mail === 'cancellation' ? cancellationTemplate({ ...data, cancelledBy: 'guest', refundAmount: booking.refunded || q.refundMinor }) : bookingConfirmationTemplate(data);

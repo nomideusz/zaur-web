@@ -35,21 +35,21 @@
 </span>
 
 <style>
-	/* The command and its copy button in one outline, split by a rule. Currentcolor,
-	   as it also stands on the sky's ink board. */
+	/* The command and its copy button in one outline. */
 	.p-install {
 		display: inline-grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		max-width: 100%;
-		min-height: 1.75rem;
-		border: var(--rule) solid currentColor;
-		border-radius: 3px;
+		min-height: 2.125rem;
+		overflow: clip;
+		border: 1px solid var(--edge-line);
+		border-radius: var(--nook);
 		font-size: 0.875rem;
 	}
 	/* The command takes any spare width, so Copy always closes the outline. */
 	code {
 		align-self: center;
-		padding: 0.1rem 0.45rem;
+		padding: 0.2rem 0.75rem;
 		font: inherit;
 		user-select: all;
 		overflow-wrap: anywhere;
@@ -57,37 +57,35 @@
 	button {
 		display: grid;
 		place-items: center;
-		padding: 0 0.6rem;
+		padding: 0 0.75rem;
 		border: 0;
-		border-left: var(--rule) solid currentColor;
-		background: none;
+		border-left: 1px solid var(--line);
+		background: var(--mist);
 		color: inherit;
 		font: inherit;
 		font-weight: 700;
 		cursor: pointer;
 	}
-	button span { grid-area: 1 / 1; }
-	.size { visibility: hidden; }
+	button span {
+		grid-area: 1 / 1;
+	}
+	.size {
+		visibility: hidden;
+	}
 	.manual {
 		grid-column: 1 / -1;
-		padding: 0.35rem 0.45rem;
-		border-top: var(--rule) solid currentColor;
+		padding: 0.35rem 0.75rem;
+		border-top: 1px solid var(--line);
 	}
 	button:hover {
-		background: var(--chip);
-		color: var(--ink);
+		background: var(--mist-lit);
 	}
 	button:focus-visible {
-		outline-color: currentColor;
 		outline-offset: -4px;
 	}
 	@media (pointer: coarse) {
 		.p-install {
 			min-height: 2.75rem;
-		}
-		/* Over the outline's own rules, so the whole 44px is the button. */
-		button {
-			margin-block: calc(-1 * var(--rule));
 		}
 	}
 </style>

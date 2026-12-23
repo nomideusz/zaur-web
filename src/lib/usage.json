@@ -1,0 +1,50 @@
+{
+	"zaur": [
+		"svelte-calendar"
+	],
+	"szkolyjogi": [
+		"zaur-world",
+		"svelte-calendar",
+		"svelte-search",
+		"svelte-i18n",
+		"svelte-geometrize",
+		"svelte-qr",
+		"svelte-media",
+		"svelte-scheduler",
+		"svelte-payments",
+		"svelte-notify"
+	],
+	"thebest": [
+		"svelte-calendar",
+		"svelte-search",
+		"svelte-i18n",
+		"svelte-qr",
+		"svelte-media",
+		"svelte-scheduler",
+		"svelte-payments",
+		"svelte-notify"
+	],
+	"kino": [
+		"svelte-i18n",
+		"svelte-notify"
+	],
+	"kompi": [],
+	"festivals": [
+		"zaur-world",
+		"svelte-search",
+		"svelte-i18n",
+		"svelte-media",
+		"svelte-notify"
+	],
+	"kruk": [],
+	"fixtar": [
+		"svelte-search"
+	],
+	"radiobartek": [
+		"zaur-world"
+	],
+	"kurcz": [
+		"svelte-i18n",
+		"svelte-geometrize"
+	]
+}

@@ -17,7 +17,7 @@
 		const used = new TextEncoder().encode(text).length;
 		try {
 			const m = getQrMatrix(text, { errorCorrection: level });
-			return { n: m.length, v: (m.length - 17) / 4, used, svg: matrixToSvg(m, { foreground: '#0b0a09', background: '#f8f6f1' }) };
+			return { n: m.length, v: (m.length - 17) / 4, used, svg: matrixToSvg(m, { foreground: '#0b2f33', background: '#ffffff' }) };
 		} catch {
 			return { used, cap: getQrCapacity(level) };
 		}
@@ -50,7 +50,7 @@
 		const y = ((e.clientY - box.top) / box.height) * size;
 		const unit = size / (code.n + quiet * 2);
 		const ctx = canvas.getContext('2d')!;
-		ctx.strokeStyle = '#b8aff3';
+		ctx.strokeStyle = '#ffc9a8';
 		ctx.lineWidth = unit * 1.6;
 		ctx.lineCap = 'round';
 		ctx.beginPath();
@@ -100,7 +100,7 @@
 	</div>
 	{#if code.svg}
 		<p class="meta">{t('machine.qr.meta', { v: code.v ?? 0, n: code.n ?? 0, used: code.used })}</p>
-		<p class="meter" class:over={pct > limit[level]} aria-live="polite">
+		<p class={['meter', { over: pct > limit[level] }]} aria-live="polite">
 			{#if hasScratches}
 				{t('machine.qr.damage', { pct, level, cap: limit[level] })}
 			{:else}
@@ -110,8 +110,8 @@
 		<p class="actions">
 			<!-- For a visitor already on a phone, or without a second device: same ticket, same page. -->
 			<a href={text.slice(text.indexOf('#'))}>{t('machine.qr.open')}</a>
-			{#if hasScratches}<button type="button" onclick={repair}>{t('machine.qr.repair')}</button>{/if}
-			<button type="button" onclick={() => downloadQrPng(text, 'ticket-qr.png', { errorCorrection: level })}>{t('machine.qr.save')}</button>
+			{#if hasScratches}<button type="button" class="act quiet" onclick={repair}>{t('machine.qr.repair')}</button>{/if}
+			<button type="button" class="act quiet" onclick={() => downloadQrPng(text, 'ticket-qr.png', { errorCorrection: level })}>{t('machine.qr.save')}</button>
 		</p>
 	{/if}
 </div>
@@ -127,7 +127,9 @@
 		position: relative;
 		width: 100%;
 		max-width: 20rem;
-		border: var(--rule) solid var(--ink);
+		overflow: clip;
+		border: 1px solid var(--line);
+		border-radius: var(--nook);
 		background: var(--paper);
 		line-height: 0;
 	}
@@ -145,64 +147,31 @@
 		/* The code can be scratched with a finger; the page scrolls everywhere else. */
 		touch-action: none;
 	}
-	.seg {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		font-weight: 700;
-	}
-	.seg span {
-		margin-right: 0.35rem;
-	}
-	.seg button,
-	.actions button {
-		min-width: 2rem;
-		height: 1.75rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: none;
-		color: var(--ink);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.seg button:hover,
-	.actions button:hover {
-		background: var(--chip);
-	}
-	.seg button[aria-pressed='true'] {
-		background: var(--ink);
-		color: var(--paper);
-	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	.actions a {
 		display: inline-flex;
 		align-items: center;
-		min-height: 1.75rem;
+		min-height: 2rem;
 		margin-right: 0.4rem;
 		font-weight: 700;
 	}
-	.actions button {
-		padding: 0 0.6rem;
+	.actions .act {
+		min-height: 2rem;
+		font-size: 0.875rem;
 	}
 	.meta {
 		font-variant-numeric: tabular-nums;
 	}
 	.meter {
-		max-width: 34ch;
-		font-weight: 700;
+		max-width: 44ch;
 	}
 	.meter.over {
-		text-decoration: underline;
-		text-decoration-color: var(--orange);
-		text-decoration-thickness: 3px;
-		text-underline-offset: 0.2em;
+		font-weight: 700;
 	}
 	/* The machine's narrow column: the code beside its switch, the words under both.
 	   It grows with the window, as a bigger code is easier to scan and to scratch. */
@@ -210,10 +179,10 @@
 		.qr {
 			grid-template-columns: auto minmax(0, 1fr);
 			grid-template-rows: auto 1fr;
-			gap: 0.4rem 0.75rem;
+			gap: 0.5rem 0.9rem;
 			width: 100%;
 			font-size: 0.8125rem;
-			line-height: 1.3;
+			line-height: 1.35;
 		}
 		.code {
 			grid-row: 1 / span 2;
@@ -232,17 +201,9 @@
 		.seg span {
 			flex-basis: 100%;
 		}
-		.seg button {
-			height: 1.5rem;
-		}
 	}
 	@media (pointer: coarse) {
-		.seg button,
-		.actions button {
-			min-width: 2.75rem;
-			height: 2.75rem;
-		}
-		.actions a {
+		.actions :is(a, .act) {
 			min-height: 2.75rem;
 		}
 	}

@@ -1,6 +1,6 @@
 import { rhythm } from './rhythm';
 // mountZaur owns a fixed, viewport-sized canvas. Use the same 2.1.1 frames
-// here so the walker is clipped to the poster, even when the page scrolls.
+// here so the walker is clipped to its window, even when the page scrolls.
 import { pixelColor, SPRITE_GRID_H, SPRITE_GRID_W, type FrameId } from '../../node_modules/@nomideusz/zaur-world/dist/sprite-frames.js';
 import type { WorldHandle } from '@nomideusz/zaur-world';
 

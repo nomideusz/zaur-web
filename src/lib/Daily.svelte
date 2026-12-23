@@ -6,7 +6,7 @@
 
 <script lang="ts">
 	// One bar a day, scaled to its own largest, the newest (or the day pointed
-	// at) in orange. `line` draws an average position instead: a gap where a day
+	// at) in the heart's colour. `line` draws an average position instead: a gap where a day
 	// had none, and up is better, since position 1 is the top of Google.
 	let { days, values, line = false }: { days: string[]; values: (number | null)[]; line?: boolean } = $props();
 
@@ -42,7 +42,7 @@
 		<line class="now" x1={mark + 0.5} x2={mark + 0.5} y1="0" y2={H} />
 	{:else}
 		{#each values as v, i (i)}
-			{#if v}<rect class:now={i === mark} x={i + 0.15} y={H - Math.max(1, (v / top) * H)} width="0.7" height={Math.max(1, (v / top) * H)} />{/if}
+			{#if v}<rect class={{ now: i === mark }} x={i + 0.15} y={H - Math.max(1, (v / top) * H)} width="0.7" height={Math.max(1, (v / top) * H)} />{/if}
 		{/each}
 		{#if !values[mark]}<line class="now" x1={mark + 0.5} x2={mark + 0.5} y1={H - 3} y2={H} />{/if}
 	{/if}
@@ -54,25 +54,25 @@
 		width: 100%;
 		height: 1.25rem;
 		overflow: visible;
-		border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+		border-bottom: 1px solid var(--line);
 		/* a finger drags across the days; the page still scrolls up and down */
 		touch-action: pan-y;
 		cursor: crosshair;
 	}
 	rect {
-		fill: var(--ink);
+		fill: var(--forest);
 	}
 	path {
 		fill: none;
-		stroke: var(--ink);
+		stroke: var(--forest);
 		stroke-width: 1.25;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		vector-effect: non-scaling-stroke;
 	}
 	.now {
-		fill: var(--orange);
-		stroke: var(--orange);
+		fill: var(--ember);
+		stroke: var(--ember);
 		stroke-width: 2;
 		vector-effect: non-scaling-stroke;
 	}

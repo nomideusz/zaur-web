@@ -10,6 +10,7 @@
 	// Download writes what it shows as an .ics.
 	import { parseIcs, toIcs, type TimelineEvent } from '@nomideusz/svelte-calendar';
 	import { t } from '#lib/i18n';
+	import Toggle from '#lib/site/Toggle.svelte';
 
 	let {
 		locale,
@@ -19,7 +20,7 @@
 		onmove
 	}: {
 		locale: string;
-		/** The event in the booking, filled in Signal Orange: by id once one is picked, by its start until then. */
+		/** The event in the booking, filled in the heart's colour: by id once one is picked, by its start until then. */
 		bookedId?: string;
 		bookedAt?: number;
 		onpick?: (ev: TimelineEvent) => void;
@@ -44,7 +45,7 @@
 	// The sample's evening classes all stand in view, with no scrolling to find the
 	// booked one: as many hours back from 21:00 as fit. An import shows the whole day.
 	const hours = $derived(desktop && !name ? `${21 - Math.min(14, Math.max(4, Math.floor((height - CHROME) / HOUR)))}-21` : '0-24');
-	let events = $derived(shown.length ? JSON.stringify(shown.map((x) => (isBooked(x) ? { ...x, color: '#e75926' } : x))) : '');
+	let events = $derived(shown.length ? JSON.stringify(shown.map((x) => (isBooked(x) ? { ...x, color: 'var(--ember)' } : x))) : '');
 
 	// A yoga studio's week (the names read the same in every language), repeated
 	// over the weeks around this one so ‹ › never lands on an empty grid.
@@ -128,6 +129,16 @@
 		URL.revokeObjectURL(a.href);
 	}
 
+	// The widget keeps the page's styles out, and has no setting for its controls: they get
+	// this site's pills and hairlines through a sheet of their own.
+	function dress(calendar: HTMLElement) {
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync(`
+			.cal-hd-today, .cal-hd-btn { border: 1px solid ${getComputedStyle(calendar).getPropertyValue('--edge-line')} !important; border-radius: 99px !important; }
+		`);
+		customElements.whenDefined('day-calendar').then(() => calendar.shadowRoot?.adoptedStyleSheets.push(sheet));
+	}
+
 	$effect(() => {
 		const near = new IntersectionObserver(
 			([e]) => {
@@ -157,21 +168,21 @@
 </script>
 
 <div class="cal" bind:this={box}>
-	{#if events}<day-calendar {events} {locale} view="week-planner" {height} {hours} mobile={desktop ? 'false' : 'auto'} pills={!desktop || boxWidth >= 900 ? 'true' : 'false'} days={desktop && !name ? '5' : '7'} readonly="false" mincolumnwidth={desktop ? '60' : '100'} oneventclick={pick} oneventmove={move}></day-calendar>{/if}
+	{#if events}<day-calendar {@attach dress} {events} {locale} view="week-planner" {height} {hours} mobile={desktop ? 'false' : 'auto'} pills={!desktop || boxWidth >= 900 ? 'true' : 'false'} days={desktop && !name ? '5' : '7'} readonly="false" mincolumnwidth={desktop ? '60' : '100'} oneventclick={pick} oneventmove={move}></day-calendar>{/if}
 </div>
 <!-- The class to click is the point; a calendar of your own waits behind this. -->
-<details class="ics" open={!!note}>
+<details class="ics how" open={!!note}>
 	<summary>
 		{t('packages.calendar.import')}
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /><path class="v" d="M12 4v16" /></svg>
+		<Toggle />
 	</summary>
 	<div>
-		<label class="btn">{t('packages.calendar.import')}<input type="file" accept=".ics,.ical,.ifb,text/calendar" onchange={load} /></label>
+		<label class="act quiet">{t('packages.calendar.import')}<input type="file" accept=".ics,.ical,.ifb,text/calendar" onchange={load} /></label>
 		<form onsubmit={subscribe}>
-			<input type="url" bind:value={feed} required pattern="(https|webcals?)://.+" placeholder="webcal://…" aria-label={t('packages.calendar.feed')} autocomplete="off" spellcheck="false" />
-			<button type="submit" class="btn" disabled={busy}>{t('packages.calendar.subscribe')}</button>
+			<input class="field" type="url" bind:value={feed} required pattern="(https|webcals?)://.+" placeholder="webcal://…" aria-label={t('packages.calendar.feed')} autocomplete="off" spellcheck="false" />
+			<button type="submit" class="act quiet" disabled={busy}>{t('packages.calendar.subscribe')}</button>
 		</form>
-		<button type="button" class="btn" disabled={!events} onclick={save}>{t('packages.calendar.export')}</button>
+		<button type="button" class="act quiet" disabled={!events} onclick={save}>{t('packages.calendar.export')}</button>
 		<span aria-live="polite">{note}</span>
 	</div>
 </details>
@@ -199,16 +210,16 @@
 		}
 	}
 	.ics {
-		padding: 0.5rem 1.39vw;
-		border-top: var(--rule) solid var(--ink);
+		padding: 0.35rem 1.25rem;
+		border-top: 1px solid var(--line);
 		font-size: 0.875rem;
 	}
-	/* The page's own fold: a square plus and minus, not the browser's triangle. */
 	summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
+		min-height: 2rem;
 		font-weight: 700;
 		cursor: pointer;
 		list-style: none;
@@ -218,78 +229,54 @@
 	}
 	summary:hover {
 		text-decoration: underline;
-	}
-	svg {
-		flex: none;
-		width: 1.5rem;
-		height: 1.5rem;
-		padding: 0.15rem;
-		border: var(--rule) solid var(--ink);
-		fill: none;
-		stroke: var(--ink);
-		stroke-width: 2.5;
-	}
-	.ics[open] svg .v {
-		display: none;
+		text-underline-offset: 0.25em;
 	}
 	.ics > div {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem;
-		margin-top: 0.5rem;
+		gap: 0.5rem;
+		padding-block: 0.5rem 0.6rem;
 	}
-	@media (pointer: coarse) {
-		summary {
-			min-height: 2.75rem;
-		}
-	}
-	/* The page's .p-keys, which is scoped there. */
-	.ics form {
+	form {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		max-width: 100%;
 	}
-	input[type='url'] {
+	.ics .act,
+	.ics .field {
+		min-height: 2.125rem;
+		height: 2.125rem;
+		font-size: 0.875rem;
+	}
+	.field {
 		width: 14rem;
-		min-width: 0;
 		max-width: 100%;
-		padding: 0.1rem 0.4rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--paper);
-		color: var(--ink);
-		font: inherit;
 	}
-	/* The browser's default grey falls short of 4.5:1 on Paper. */
-	input[type='url']::placeholder {
-		color: var(--quiet);
-		opacity: 1;
-	}
-	.btn {
+	label.act {
 		position: relative;
-		text-decoration: none;
-		padding: 0.1rem 0.5rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
-		font: inherit;
-		cursor: pointer;
 	}
-	.btn:disabled {
-		opacity: 0.4;
-		cursor: default;
+	label.act:focus-within {
+		outline: 2px solid var(--forest);
+		outline-offset: 3px;
 	}
-	.btn:focus-within {
-		outline: 2px solid var(--ink);
-		outline-offset: 2px;
-	}
-	.btn input {
+	label input {
 		position: absolute;
 		width: 1px;
 		height: 1px;
 		opacity: 0;
+	}
+	@media (max-width: 900px) {
+		.ics {
+			padding-inline: 1rem;
+		}
+	}
+	@media (pointer: coarse) {
+		summary,
+		.ics .act,
+		.ics .field {
+			min-height: 2.75rem;
+		}
 	}
 </style>

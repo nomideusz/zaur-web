@@ -13,15 +13,14 @@
 
 <style>
 	dl {
-		margin: 1rem 0 0;
 		font-size: 0.9375rem;
 	}
 	div {
 		display: grid;
 		grid-template-columns: 6.5rem 1fr;
 		gap: 0.75rem;
-		padding: 0.25rem 0;
-		border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+		padding: 0.45rem 0;
+		border-top: 1px solid var(--line);
 	}
 	dt {
 		color: var(--quiet);

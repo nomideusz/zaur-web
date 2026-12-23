@@ -15,6 +15,8 @@
 	import Sky from '#lib/Sky.svelte';
 	import { skyTitle } from '#lib/places';
 	import Head from '#lib/site/Head.svelte';
+	import { scenes } from '#lib/trail/scenes';
+	import Vista from '#lib/trail/Vista.svelte';
 	import UsedIn from '#lib/UsedIn.svelte';
 	import { npmVersions } from '#lib/versions.svelte';
 
@@ -22,8 +24,7 @@
 
 	const locale = i18n.locale;
 	const intl = intlLocale(locale);
-	// svelte-ignore state_referenced_locally (prerendered: data never changes)
-	const { pkgs, skills, usedLine, npmOf, linksOf } = catalog(data.uses);
+	const { pkgs, skills, usedLine, npmOf, linksOf } = catalog();
 	// svelte-ignore state_referenced_locally (prerendered: data never changes)
 	const version = npmVersions(data.versions, pkgs.map((p) => p.id));
 	// The three whose demo is this site itself: its sky, its search, its languages.
@@ -66,19 +67,21 @@
 <Head path="/packages" title="{t('packages.heading')} · Bartosz Dymet" description={t('packages.lede')} />
 
 <main id="main">
-	<section class="packages" id="packages" aria-labelledby="packages-h">
-		<div class="strip"><h1 id="packages-h">{t('packages.heading')} <span>· {pkgs.length}</span></h1></div>
-		<p class="lede">{t('packages.lede')} {t('packages.hub')} <a href={hub}>svelte.zaur.app</a></p>
+	<section id="packages" aria-labelledby="packages-h">
+		<Vista scene={scenes.packages}>
+			<h1 id="packages-h">{t('packages.heading')}</h1>
+			<p>{t('packages.lede')} {t('packages.hub')} <a href={hub}>svelte.zaur.app</a></p>
+		</Vista>
 
 		<BookingMachine locale={intl} language={locale} site="{origin}{to('/packages')}" {version} {npmOf} {linksOf} usedIn={usedLine} />
 
 		<Darkroom locale={intl} {version} {npmOf} {linksOf} usedIn={usedLine} />
 
-		<div class="here">
+		<div class="part here">
 			<h2>{t('packages.here')}</h2>
 			<ul>
 				{#each running as p (p.id)}
-					{@const used = usedLine(p.id)}
+					{const used = $derived(usedLine(p.id))}
 					<li id="pkg-{p.id}">
 						<header>
 							<h3><a href={p.npm}>{p.id}</a></h3>
@@ -88,17 +91,17 @@
 						<p>{p.desc}</p>
 						<p>
 							{#if p.id === 'svelte-search'}
-								<button type="button" class="p-keys" onclick={() => (palette.open = true)}>{t('nav.search')}</button>
+								<button type="button" class="act" onclick={() => (palette.open = true)}>{t('nav.search')}</button>
 							{:else if p.id === 'svelte-i18n'}
 								<!-- i18n.t, not t: the switch stays readable while the page shows keys. -->
-								<button type="button" class="p-keys" aria-pressed={keys.on} onclick={flipKeys}>{i18n.t(keys.on ? 'packages.i18n.text' : 'packages.i18n.keys')}</button>
+								<button type="button" class="act" aria-pressed={keys.on} onclick={flipKeys}>{i18n.t(keys.on ? 'packages.i18n.text' : 'packages.i18n.keys')}</button>
 							{:else}
-								<a class="p-keys" href="#sky">{skyTitle('krakow')}</a>
+								<a class="act" href="#sky">{skyTitle('krakow')}</a>
 							{/if}
 						</p>
-						<div class="p-foot">
+						<div class="install">
 							<Install cmd="npm i {p.name}" />
-							{#if used}<p class="p-used"><UsedIn list={used} /></p>{/if}
+							{#if used}<p class="used"><UsedIn list={used} /></p>{/if}
 						</div>
 					</li>
 				{/each}
@@ -106,19 +109,19 @@
 		</div>
 	</section>
 
-	<div id="radiobartek"><Sky href="https://radiobartek.com" /></div>
+	<div class="part sky" id="radiobartek"><Sky href="https://radiobartek.com" /></div>
 
-	<section class="skills" id="skills" aria-labelledby="skills-h">
+	<section class="part skills" id="skills" aria-labelledby="skills-h">
 		<h2 id="skills-h">{t('skills.heading')}</h2>
-		<ul class="table">
+		<ul>
 			{#each skills as s (s.name)}
 				<li>
-					<a class="t-name" href={s.source}>{s.name}</a>
+					<a class="name" href={s.source}>{s.name}</a>
 					<div>
 						<p>{s.desc}</p>
 						<Install cmd="npx skills add nomideusz/{s.name}" />
 					</div>
-					<a class="t-src" href={s.source}>{t('skills.source')}</a>
+					<a class="source" href={s.source}>{t('skills.source')}</a>
 				</li>
 			{/each}
 		</ul>
@@ -126,161 +129,93 @@
 </main>
 
 <style>
-	/* The three whose demo is this page: head, one line, a way to try it, the install. */
-	.here h2 {
-		padding: 1.4vw 1.39vw 0.8vw;
-		border-bottom: var(--rule) solid var(--ink);
-		font-weight: 800;
-		font-size: max(2rem, 3.6vw);
-		line-height: 1.05;
-		letter-spacing: -0.035em;
-	}
+	/* The three whose demo is this page: name, one line, a way to try it, the install. */
 	.here ul {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2.5rem clamp(2rem, 4vw, 4.5rem);
+		margin-top: 2rem;
 	}
 	.here li {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.9rem;
+		align-items: start;
 		min-width: 0;
-		padding-bottom: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--edge-line);
+		scroll-margin-top: calc(var(--bar) + 1rem);
 	}
-	.here li + li {
-		border-left: var(--rule) solid var(--ink);
-	}
-	.here li:target header {
-		background: var(--chip);
+	.here li:target {
+		border-top-color: var(--ember);
 	}
 	.here header {
 		display: flex;
 		align-items: baseline;
 		gap: 1rem;
-		padding: 0.5rem 1.39vw 0.45rem;
-		border-bottom: var(--rule) solid var(--ink);
+		width: 100%;
 		font-variant-numeric: tabular-nums;
 	}
-	.here h3 {
-		margin: 0;
-		font-weight: 700;
-		font-size: max(1.125rem, 1.45vw);
-		letter-spacing: -0.02em;
-	}
-	.here h3 a {
-		text-decoration: none;
-	}
-	.here h3 a:hover {
-		text-decoration: underline;
-	}
-	.here li > p,
-	.p-foot {
-		padding-inline: 1.39vw;
-	}
-	.p-foot {
-		display: grid;
-		gap: 0.4rem;
-		justify-items: start;
-		margin-top: auto;
-	}
-	.p-used {
+	.here header > span,
+	.used {
 		color: var(--quiet);
 		font-size: 0.875rem;
 	}
-	.p-keys {
-		display: inline-block;
-		padding: 0.1rem 0.5rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
-		font: inherit;
-		font-size: 0.875rem;
+	h3 {
+		font-size: 1.375rem;
+	}
+	h3 a,
+	.name {
 		text-decoration: none;
-		cursor: pointer;
 	}
-	.p-keys:hover {
-		background: var(--orange);
-		color: var(--ink);
+	h3 a:hover,
+	.name:hover {
+		text-decoration: underline;
 	}
-	.p-keys[aria-pressed='true'] {
-		background: none;
-		color: var(--ink);
+	.install {
+		display: grid;
+		gap: 0.6rem;
+		justify-items: start;
+		margin-top: auto;
 	}
-	.p-keys[aria-pressed='true']:hover {
-		background: var(--chip);
+	.sky {
+		display: flex;
+		flex-direction: column;
 	}
-
-	.skills {
-		padding: 1.4vw var(--gutter) 2.5rem;
-		border-top: var(--rule) solid var(--ink);
-		border-bottom: var(--rule-heavy) solid var(--ink);
-	}
-	.skills h2 {
-		margin-bottom: 0.8vw;
-		font-weight: 800;
-		font-size: max(2rem, 3.6vw);
-		line-height: 1.05;
-		letter-spacing: -0.035em;
+	.skills ul {
+		margin-top: 2rem;
 	}
 	.skills li {
 		display: grid;
 		grid-template-columns: minmax(12rem, 18rem) minmax(0, 62ch) auto;
 		gap: 0.5rem 2rem;
 		align-items: baseline;
-		padding: 0.75rem 0;
-		border-top: var(--rule) solid var(--ink);
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--line);
 	}
 	.skills div {
 		display: grid;
-		gap: 0.6rem;
+		gap: 0.75rem;
 		justify-items: start;
 	}
-	.t-name {
-		font-weight: 800;
-		font-size: 1.125rem;
-		text-decoration: none;
+	.name {
+		font-weight: 700;
+		font-size: 1.1875rem;
+		letter-spacing: -0.015em;
 	}
-	.t-name:hover {
-		text-decoration: underline;
-	}
-	.t-src {
+	.source {
 		display: inline-flex;
 		align-items: center;
-		justify-self: end;
 		min-height: 1.5rem;
 	}
 	@media (max-width: 900px) {
-		.here h2 {
-			padding: 1.25rem 1rem 0.6rem;
-		}
-		.here ul {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.here li + li {
-			border-top: var(--rule) solid var(--ink);
-			border-left: 0;
-		}
-		.here header {
-			align-items: center;
-			padding-inline: 1rem;
-		}
-		.here li > p,
-		.p-foot {
-			padding-inline: 1rem;
-		}
-		.skills {
-			padding-top: 1.25rem;
-		}
+		.here ul,
 		.skills li {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.t-src {
-			justify-self: start;
-		}
 	}
 	@media (pointer: coarse) {
-		.p-keys,
-		.t-src {
+		.source {
 			min-height: 2.75rem;
 		}
 	}

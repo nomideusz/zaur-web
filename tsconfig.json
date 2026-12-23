@@ -1,5 +1,7 @@
 {
 	"extends": "$app/tsconfig",
+	// TypeScript 7 reads our own components through this; packages keep the types they ship.
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
 	"compilerOptions": {
 		"allowJs": true,
 		"checkJs": true,

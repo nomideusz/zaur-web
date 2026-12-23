@@ -1,6 +1,5 @@
 <script lang="ts">
-	// Smaller sites, one ruled row each: a capture beside the name and what it is, the
-	// facts folded in a column of their own.
+	// Smaller sites: a capture of each, its name and what it is under it, the facts folded.
 	import type { Card } from '#lib/catalog';
 	import { t } from '#lib/i18n';
 	import Facts from './Facts.svelte';
@@ -16,9 +15,9 @@
 			{#if c.img}
 				<!-- The picture goes where the name does, unless nobody else can open the site: then it opens itself, full size. -->
 				{#if c.full}
-					<a class="shot zoom" href={c.full} aria-label={t('sites.enlarge', { name: c.name })}><Still src={c.img} /></a>
+					<a class="shot window zoom" href={c.full} aria-label={t('sites.enlarge', { name: c.name })}><Still src={c.img} /></a>
 				{:else}
-					<a class="shot" href={c.href} tabindex="-1" aria-hidden="true"><Still src={c.img} /></a>
+					<a class="shot window" href={c.href} tabindex="-1" aria-hidden="true"><Still src={c.img} /></a>
 				{/if}
 			{/if}
 			<div class="site">
@@ -34,29 +33,43 @@
 </ul>
 
 <style>
-	li {
+	/* The houses of the village: two to a row, the second a step further up the hill. */
+	.sites {
 		display: grid;
-		grid-template-columns: minmax(14rem, 34vw) minmax(0, 1.2fr) minmax(0, 1fr);
-		gap: 0 1.39vw;
-		align-items: start;
-		padding: 1.1rem 1.39vw 1.3rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(3rem, 5vw, 5.5rem) clamp(1.5rem, 5vw, 6rem);
 	}
-	li + li {
-		border-top: var(--rule) solid var(--ink);
+	li {
+		min-width: 0;
+		scroll-margin-top: calc(var(--bar) + 1rem);
 	}
-	li:target {
-		background: var(--chip);
+	li:nth-child(even) {
+		position: relative;
+		top: clamp(3rem, 7vw, 8rem);
+	}
+	.sites:has(li:nth-child(2)) {
+		padding-bottom: clamp(3rem, 7vw, 8rem);
+	}
+	/* One alone lies along the row instead. */
+	li:only-child {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		grid-template-rows: auto auto 1fr;
+		gap: 0 clamp(1.5rem, 4vw, 4.5rem);
+	}
+	li:only-child .shot {
+		grid-row: 1 / span 3;
 	}
 	.shot {
 		display: block;
-		overflow: hidden;
-		border: var(--rule) solid var(--ink);
+		transition: border-color 160ms;
 	}
 	.zoom {
 		cursor: zoom-in;
 	}
 	.shot:hover {
-		border-color: var(--orange);
+		border-color: var(--forest);
 	}
 	.shot :global(img) {
 		display: block;
@@ -64,10 +77,11 @@
 		height: auto;
 	}
 	.name {
-		font-weight: 800;
-		font-size: max(1.5rem, 2.2vw);
-		line-height: 1.1;
-		letter-spacing: -0.035em;
+		margin-top: 1.25rem;
+		font-size: clamp(1.375rem, 2.2vw, 2.125rem);
+	}
+	li:only-child .name {
+		margin-top: 0;
 	}
 	.name a {
 		overflow-wrap: anywhere;
@@ -75,19 +89,19 @@
 	}
 	.name a:hover {
 		text-decoration: underline;
+		text-decoration-thickness: 0.06em;
 	}
 	.site p {
 		max-width: 52ch;
 		margin-top: 0.5rem;
 	}
-	/* In a row the fold is an action, flush right like every other. */
 	summary {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
 		gap: 0.6rem;
-		min-height: 2.25rem;
-		scroll-margin-top: 1rem;
+		width: fit-content;
+		min-height: 2.75rem;
+		scroll-margin-top: calc(var(--bar) + 1rem);
 		font-weight: 700;
 		cursor: pointer;
 		list-style: none;
@@ -97,42 +111,24 @@
 	}
 	summary:hover {
 		text-decoration: underline;
+		text-underline-offset: 0.25em;
 	}
-	/* Tablets: the capture in a column of its own, the text and facts beside it. */
-	@media (max-width: 900px) {
-		li {
-			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-			gap: 0 1.25rem;
-			padding: 1rem 1rem 1.25rem;
-		}
-		.shot {
-			grid-row: 1 / span 2;
-		}
-		.how {
-			grid-column: 2;
-		}
-		.name {
-			font-size: 1.375rem;
-		}
+	.how :global(dl) {
+		margin-top: 0.5rem;
 	}
-	/* Phones: the text runs round a small capture; the fold takes the full width. */
-	@media (max-width: 600px) {
-		li {
-			display: flow-root;
+	@media (max-width: 700px) {
+		.sites,
+		li:only-child {
+			grid-template-columns: minmax(0, 1fr);
 		}
-		.shot {
-			float: left;
-			width: 7.5rem;
-			margin: 0.25rem 1rem 0.5rem 0;
+		.sites:has(li:nth-child(2)) {
+			padding-bottom: 0;
 		}
-		.how {
-			clear: both;
-			padding-top: 0.5rem;
+		li:nth-child(even) {
+			top: 0;
 		}
-	}
-	@media (pointer: coarse) {
-		summary {
-			min-height: 2.75rem;
+		li:only-child .name {
+			margin-top: 1.25rem;
 		}
 	}
 </style>

@@ -6,6 +6,7 @@
 	import { t } from '#lib/i18n';
 	import { phoneFor } from '#lib/plates';
 	import Facts from './Facts.svelte';
+	import Icon from './Icon.svelte';
 	import SearchCharts from './SearchCharts.svelte';
 	import Still from './Still.svelte';
 
@@ -30,7 +31,7 @@
 				</ul>
 			{/if}
 			<p class="go">
-				<a href={w.href}>{t('work.open', { host: host(w.href) })}</a>
+				<a class="act" href={w.href}>{t('work.open', { host: host(w.href) })}<Icon name="open" /></a>
 				{#if w.also}<a href={w.also}>{t('work.open', { host: host(w.also) })}</a>{/if}
 				{#if w.source}<a href={w.source}>{t('work.source')}</a>{/if}
 			</p>
@@ -40,11 +41,11 @@
 		<div class="media">
 			{#if demos.length}
 				{#each demos as d (d.href)}
-					<figure class="demo">
+					<figure>
 						{#if live.includes(d.href)}
 							<Live href={d.href} name={d.name} label={d.label} shot={shot(d.id)} phone={phoneFor(d.id)} />
 						{:else}
-							<a class="window" href={d.href} aria-label={d.name}><Still src={shot(d.id)!} top /></a>
+							<a class="window still" href={d.href} aria-label={d.name}><Still src={shot(d.id)!} top /></a>
 						{/if}
 						<figcaption>{d.note}</figcaption>
 					</figure>
@@ -52,7 +53,7 @@
 			{:else if shot(w.id) && live.includes(view)}
 				<Live href={view} name={w.name} shot={shot(w.id)} phone={phoneFor(w.id)} />
 			{:else if shot(w.id)}
-				<a class="window" href={w.href} tabindex="-1" aria-hidden="true"><Still src={shot(w.id)!} top /></a>
+				<a class="window still" href={w.href} tabindex="-1" aria-hidden="true"><Still src={shot(w.id)!} top /></a>
 			{:else if w.parts}
 				<ul class="parts">
 					{#each w.parts as [n, h], i (i)}<li><b>{n}</b><span>{h}</span></li>{/each}
@@ -68,7 +69,7 @@
 			</header>
 			{#each w.panels as p, i (p.src)}
 				<figure>
-					<a href={p.src} aria-label={p.name}><img src={p.src} alt="" width={i ? 1440 : 1920} height={i ? 900 : 1600} loading="lazy" decoding="async" /></a>
+					<a class="window" href={p.src} aria-label={p.name}><img src={p.src} alt="" width={i ? 1440 : 1920} height={i ? 900 : 1600} loading="lazy" decoding="async" /></a>
 					<figcaption><b>{p.name}</b>{#if p.note} {p.note}{/if}</figcaption>
 				</figure>
 			{/each}
@@ -78,182 +79,147 @@
 
 <style>
 	article {
-		--gap: 1rem;
 		container-type: inline-size;
 	}
-	.body > :global(*) {
-		margin-inline: var(--gap);
+	.case {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.5rem;
+		padding: clamp(1.75rem, 4cqw, 3rem) 0;
 	}
-	.media {
-		display: flex;
-		flex-direction: column;
-		border-block: var(--rule) solid var(--ink);
-		background: var(--paper);
+	.body,
+	.media,
+	.panels {
+		min-width: 0;
+		margin-inline: var(--inset, 0);
 	}
 	h3 {
-		margin-top: 1.25rem;
-		font-weight: 800;
-		font-size: max(2rem, 3.6vw);
-		line-height: 1.1;
-		letter-spacing: -0.035em;
+		font-size: clamp(2rem, 7cqw, 3.75rem);
+		line-height: 1.04;
 	}
 	h3 a {
+		overflow-wrap: anywhere;
 		text-decoration: none;
 	}
 	h3 a:hover {
 		text-decoration: underline;
+		text-decoration-thickness: 0.05em;
 	}
 	.meta {
-		margin-top: 0.3rem;
-		font-size: 0.875rem;
+		margin-top: 0.4rem;
+		color: var(--quiet);
 	}
 	.what {
-		max-width: 60ch;
-		margin-top: 0.75rem;
-		font-size: max(1.0625rem, 1.1vw);
+		max-width: 52ch;
+		margin-top: 1rem;
+		font-size: clamp(1.0625rem, 2.2cqw, 1.3125rem);
+		line-height: 1.42;
 	}
 	h4 {
-		margin-block: 1.25rem 0.4rem;
-		font-weight: 700;
-		font-size: 0.875rem;
+		margin-block: 2rem 0.6rem;
+		font-size: 1.1875rem;
 	}
 	.built {
 		max-width: 66ch;
 		padding-left: 1.1em;
-		list-style: square;
+		list-style: disc;
+	}
+	.built li::marker {
+		color: var(--quiet);
 	}
 	.built li + li {
-		margin-top: 0.35rem;
+		margin-top: 0.6rem;
 	}
 	.go {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		margin-top: 1.1rem;
+		align-items: center;
+		gap: 0.6rem 1.5rem;
+		margin-top: 1.5rem;
 		font-weight: 700;
 	}
-	.go a {
+	.go a:not(.act) {
 		display: inline-flex;
 		align-items: center;
-		min-height: 1.5rem;
+		min-height: 2.75rem;
 	}
 	.body > :global(dl) {
-		margin-block: 1rem 1.5rem;
+		margin-top: 2rem;
 	}
-	.media > :global(.live),
-	.demo:last-child {
-		flex: 1;
+	.media {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+		align-content: start;
 	}
-	.media :global(.live) {
-		border: 0;
-	}
-	.window {
-		flex: 1;
+	.still {
 		position: relative;
 		display: block;
 		aspect-ratio: 16 / 10;
-		overflow: hidden;
 	}
-	.window :global(.geometrize) {
+	.still :global(.geometrize) {
 		height: 100%;
 	}
-	.window :global(img) {
+	.still :global(img) {
 		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		object-position: left top;
 	}
-	.demo {
-		display: flex;
-		flex-direction: column;
+	figure {
+		min-width: 0;
 		margin: 0;
 	}
-	.demo :global(.live) {
-		flex: 1;
-	}
-	.demo figcaption {
-		padding: 0.6rem var(--gap);
-		border-top: var(--rule) solid var(--ink);
-		background: var(--lilac);
-		font-size: 0.875rem;
+	figcaption {
+		max-width: 62ch;
+		margin-top: 0.75rem;
+		font-size: 0.9375rem;
 	}
 	.parts li {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.6rem var(--gap);
-	}
-	.parts li + li {
-		border-top: var(--rule) solid var(--ink);
+		padding: 0.7rem 0;
+		border-top: 1px solid var(--line);
 	}
 	.parts b {
-		font-weight: 700;
-		font-size: max(1.5rem, 3vw);
-		line-height: 1;
-		letter-spacing: -0.03em;
-	}
-	.parts span {
-		font-size: max(0.8125rem, 1vw);
-		text-align: right;
+		font-size: clamp(1.375rem, 4cqw, 2rem);
+		line-height: 1.1;
+		letter-spacing: -0.025em;
 	}
 
-	/* The back office of a lead: one screen at full width, two beside each other under it. */
+	/* The back office: one screen at full width, two beside each other under it. */
 	.panels {
 		display: grid;
-		border-top: var(--rule) solid var(--ink);
-		background: var(--lilac);
-	}
-	.panels header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.25rem 2rem;
-		padding: 1rem var(--gap) 0.75rem;
-		border-bottom: var(--rule) solid var(--ink);
+		gap: 2rem;
+		padding-block: 1rem 3.5rem;
 	}
 	.panels h4 {
 		margin: 0;
-		font-weight: 800;
-		font-size: max(1.5rem, 2.4vw);
-		line-height: 1.05;
-		letter-spacing: -0.03em;
+		font-size: clamp(1.5rem, 4.4cqw, 2.25rem);
 	}
-	.panels figure {
-		min-width: 0;
-		margin: 0;
-		padding: var(--gap);
-	}
-	.panels figure + figure {
-		border-top: var(--rule) solid var(--ink);
+	.panels header p {
+		margin-top: 0.3rem;
+		color: var(--quiet);
 	}
 	.panels a {
 		display: block;
-		overflow: hidden;
-		border: var(--rule) solid var(--ink);
-		background: var(--paper);
 		cursor: zoom-in;
+		transition: border-color 160ms;
 	}
 	.panels a:hover {
-		border-color: var(--orange);
+		border-color: var(--forest);
 	}
 	.panels img {
 		display: block;
 		width: 100%;
 		height: auto;
 	}
-	.panels figcaption {
-		max-width: 62ch;
-		margin-top: 0.75rem;
-		font-size: 0.9375rem;
-		line-height: 1.4;
-	}
 	.panels b {
 		display: block;
 		font-size: 1.0625rem;
-		line-height: 1.25;
 	}
 	@container (min-width: 40rem) {
 		.panels {
@@ -263,34 +229,25 @@
 		.panels figure:nth-of-type(1) {
 			grid-column: 1 / -1;
 		}
-		.panels figure:nth-of-type(3) {
-			border-left: var(--rule) solid var(--ink);
-		}
 	}
-	/* The window runs edge to edge and grows to the case's height beside the text. */
-	@container (min-width: 62rem) {
+	/* On a page of its own the site stands beside its story, and waits while that is read. */
+	@container (min-width: 66rem) {
 		.case {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		}
-		.body {
-			order: 1;
-			padding: 1.4vw 1.39vw 1.6vw;
-		}
-		.body > :global(*) {
-			margin-inline: 0;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: clamp(2.5rem, 5cqw, 5rem);
 		}
 		h3 {
-			margin-top: 0;
+			font-size: clamp(2.25rem, 3.6cqw, 3.75rem);
+		}
+		.what {
+			font-size: 1.1875rem;
 		}
 		.media {
-			border-block: 0;
-			border-right: var(--rule) solid var(--ink);
+			order: 1;
 		}
-	}
-	@media (pointer: coarse) {
-		.go a {
-			min-height: 2.75rem;
+		.media > :global(*) {
+			position: sticky;
+			top: calc(var(--bar) + 1.5rem);
 		}
 	}
 </style>

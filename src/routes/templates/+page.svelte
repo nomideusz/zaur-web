@@ -7,6 +7,8 @@
 	import { i18n, pairs, t } from '#lib/i18n';
 	import Head from '#lib/site/Head.svelte';
 	import Toggle from '#lib/site/Toggle.svelte';
+	import { scenes } from '#lib/trail/scenes';
+	import Vista from '#lib/trail/Vista.svelte';
 
 	let { data } = $props();
 
@@ -42,64 +44,89 @@
 	});
 </script>
 
-<Head path="/templates" title="{t('templates.heading')} · Bartosz Dymet" description={t('templates.lede')} />
+<Head path="/templates" title="{t('templates.heading')} · Bartosz Dymet" description={t('templates.facts')} />
 
 <main id="main">
 	<section id="templates" aria-labelledby="templates-h">
-		<div class="strip"><h1 id="templates-h">{t('templates.heading')} <span>· {num(items.length)}</span></h1></div>
-		<p class="lede">{t('templates.lede')}</p>
-		<div class="fold">
-		<p class="t-note">{t('templates.stats', { deploys: num(deploys), running: num(running) })} {t('templates.referral')}</p>
-		<div class="t-find">
-			<label>{t('templates.search')} <input type="search" bind:value={find} autocomplete="off" spellcheck="false" /></label>
-		</div>
+		<Vista scene={scenes.templates}>
+			<h1 id="templates-h">{t('templates.heading')}</h1>
+			<p>{t('templates.lede')}</p>
+		</Vista>
+		<div class="part catalog">
+		<p class="facts">{t('templates.facts')}</p>
+		<label class="find">{t('templates.search')} <input class="field" type="search" bind:value={find} autocomplete="off" spellcheck="false" /></label>
+		<p class="note">{t('templates.stats', { deploys: num(deploys), running: num(running) })} {t('templates.referral')}</p>
 		{#each groups as g (g.kind)}
 			<details class="kind" open={!!needle}>
 			<summary id="tpl-{kindSlug(g.kind)}"><h2>{kindName(g.kind)}</h2><span>{g.items.length}</span><Toggle /></summary>
-			<ul class="table">
+			<ul>
 				{#each g.items as tp (tp.slug)}
 					<li id="tpl-{tp.slug}">
-						<a class="t-name" href="#tpl-{tp.slug}">{tp.name}</a>
+						<a class="name" href="#tpl-{tp.slug}">{tp.name}</a>
 						<p>{tp.desc}</p>
-						<span class="t-src">{#if tp.running}<span class="t-runs">{t('templates.running', { n: num(tp.running) })}</span>{/if}<a href={tp.deploy}>{t('templates.deploy')}</a>{#if tp.source}<a href={tp.source}>{t('templates.source')}</a>{:else}<span class="t-nosrc" aria-hidden="true">{t('templates.source')}</span>{/if}</span>
+						<span class="links">{#if tp.running}<span class="runs">{t('templates.running', { n: num(tp.running) })}</span>{/if}<a href={tp.deploy}>{t('templates.deploy')}</a>{#if tp.source}<a href={tp.source}>{t('templates.source')}</a>{:else}<span class="nosource" aria-hidden="true">{t('templates.source')}</span>{/if}</span>
 					</li>
 				{/each}
 			</ul>
 			</details>
 		{:else}
-			<p class="t-none">{t('templates.none', { q: find.trim() })}</p>
+			<p class="none">{t('templates.none', { q: find.trim() })}</p>
 		{/each}
-		<section class="backstage" id="dispatcher" aria-labelledby="dispatcher-name">
-			<header>
-				<h2 id="dispatcher-name">Dispatcher</h2>
-				<p>{t('templates.dispatcher.what')}</p>
-				<p>{t('templates.dispatcher.made')} {t('templates.dispatcher.note')}</p>
-			</header>
+		</div>
+	</section>
+
+	<section class="part" id="dispatcher" aria-labelledby="dispatcher-name">
+		<h2 id="dispatcher-name">Dispatcher</h2>
+		<p class="lede">{t('templates.dispatcher.what')}</p>
+		<p class="made">{t('templates.dispatcher.made')} {t('templates.dispatcher.note')}</p>
+		<div class="screens">
 			{#each dispatcher as p (p.src)}
 				<figure>
-					<a href={p.src} aria-label={p.name}><img src={p.src} alt="" width="1440" height="900" loading="lazy" decoding="async" /></a>
+					<a class="window" href={p.src} aria-label={p.name}><img src={p.src} alt="" width="1440" height="900" loading="lazy" decoding="async" /></a>
 					<figcaption><b>{p.name}</b> {p.note}</figcaption>
 				</figure>
 			{/each}
-		</section>
 		</div>
 	</section>
 </main>
 
 <style>
-	.fold {
-		padding: 1.25rem var(--gutter) 3rem;
-		border-bottom: var(--rule-heavy) solid var(--ink);
+	.facts {
+		max-width: 62ch;
+		margin-bottom: 2rem;
+		font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+	}
+	.catalog {
+		margin-top: clamp(2.5rem, 5vw, 5rem);
+	}
+	.find {
+		display: grid;
+		gap: 0.5rem;
+		max-width: 30rem;
+		font-weight: 700;
+		font-size: 1.1875rem;
+	}
+	.find input {
+		width: 100%;
+		height: 3.25rem;
+		padding-inline: 1.1rem;
+		font-weight: 500;
+	}
+	.note {
+		max-width: 70ch;
+		margin-block: 1rem 2.5rem;
+		color: var(--quiet);
+		font-size: 0.9375rem;
 	}
 	/* The kinds stand shut, a row each; a search opens those it finds something in. */
 	.kind {
-		border-top: var(--rule) solid var(--ink);
+		border-top: 1px solid var(--line);
 	}
 	summary {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		min-height: 3.25rem;
+		min-height: 4.25rem;
 		cursor: pointer;
 		list-style: none;
 	}
@@ -107,172 +134,115 @@
 		display: none;
 	}
 	summary h2 {
-		font-weight: 800;
-		font-size: 1.5rem;
-		line-height: 1.1;
-		letter-spacing: -0.035em;
+		font-size: clamp(1.375rem, 2vw, 1.875rem);
 	}
 	summary span {
 		margin-inline-end: auto;
+		color: var(--quiet);
 		font-variant-numeric: tabular-nums;
 	}
-	summary:hover h2 {
-		text-decoration: underline;
+	.kind ul {
+		padding-bottom: 1.5rem;
 	}
-	.table li {
+	.kind li {
 		display: grid;
-		grid-template-columns: minmax(12rem, 18rem) minmax(0, 62ch) auto;
-		gap: 0.5rem 2rem;
+		grid-template-columns: minmax(12rem, 18rem) minmax(0, 62ch) 1fr;
+		gap: 0.35rem 2rem;
 		align-items: baseline;
-		padding: 0.75rem 0;
-		border-top: var(--rule) solid var(--ink);
+		padding: 0.75rem;
+		margin-inline: -0.75rem;
+		border-radius: var(--nook);
+		scroll-margin-top: calc(var(--bar) + 1rem);
 	}
-	.t-name {
-		font-weight: 800;
-		font-size: 1.125rem;
+	.kind li:hover,
+	.kind li:target {
+		background: var(--mist);
 	}
-	a.t-name {
+	.name {
+		font-weight: 700;
+		font-size: 1.0625rem;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 	}
-	a.t-name:hover {
-		text-decoration: underline;
+	.none {
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--line);
 	}
-	.table li:target {
-		background: var(--chip);
-	}
-	.t-note {
-		color: var(--quiet);
-		font-size: 0.875rem;
-	}
-	/* The tool behind the table: three screens in one row. */
-	.backstage {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem 1.39vw;
-		padding: 2.5rem 0 1.5rem;
-		border-top: var(--rule) solid var(--ink);
-	}
-	.backstage header {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: subgrid;
-		gap: 0.5rem 1.39vw;
-		align-items: baseline;
-	}
-	.backstage h2 {
-		margin: 0;
-		font-weight: 800;
-		font-size: max(1.5rem, 2.2vw);
-		line-height: 1.05;
-		letter-spacing: -0.035em;
-	}
-	.backstage figure {
-		min-width: 0;
-		margin: 0;
-	}
-	.backstage figcaption {
-		max-width: 52ch;
-		margin-top: 0.6rem;
-	}
-	.backstage b {
-		display: block;
-	}
-	/* A native search box that narrows the rows. */
-	.t-find {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem 1.5rem;
-		margin-block: 1.25rem 1.5rem;
-	}
-	.t-find label {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		font-weight: 700;
-	}
-	.t-find input {
-		width: 18rem;
-		height: 2.25rem;
-		padding: 0 0.6rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--paper);
-		color: var(--ink);
-		font: inherit;
-		font-weight: 500;
-	}
-	/* The browser's clear button is tinted blue; ink, like everything else. */
-	.t-find input::-webkit-search-cancel-button {
-		filter: grayscale(1) brightness(0);
-	}
-	.t-none {
-		padding: 0.75rem 0;
-		border-top: var(--rule) solid var(--ink);
-	}
-	.t-runs {
-		color: var(--quiet);
-		font-variant-numeric: tabular-nums;
-	}
-	.t-src {
+	.links {
 		display: flex;
 		gap: 1.25rem;
 		justify-self: end;
 		white-space: nowrap;
 	}
-	/* A template whose source is private keeps the Source link's width, so the
-	   counts and deploy links stay in one column with the rows around it. */
-	.t-nosrc {
-		visibility: hidden;
-	}
-
-	.backstage a {
-		display: block;
-		overflow: hidden;
-		border: var(--rule) solid var(--ink);
-		background: var(--paper);
-		cursor: zoom-in;
-	}
-	.backstage a:hover {
-		border-color: var(--orange);
-	}
-	.backstage img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-	.t-src a {
+	.links a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 1.5rem;
 	}
+	.runs {
+		color: var(--quiet);
+		font-variant-numeric: tabular-nums;
+	}
+	/* A template whose source is private keeps the Source link's width, so the
+	   counts and deploy links stay in one column with the rows around it. */
+	.nosource {
+		visibility: hidden;
+	}
+	/* The tool behind the table: one screen large, two beside it. */
+	.screens {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2rem clamp(1.5rem, 2.5vw, 2.5rem);
+		margin-top: 2.5rem;
+	}
+	.made {
+		max-width: 58ch;
+		margin-top: 0.75rem;
+		color: var(--quiet);
+	}
+	figure {
+		min-width: 0;
+		margin: 0;
+	}
+	figure:first-child {
+		grid-area: 1 / 1 / span 2 / span 2;
+	}
+	figcaption {
+		max-width: 52ch;
+		margin-top: 0.75rem;
+	}
+	figcaption b {
+		display: block;
+	}
+	.screens a {
+		display: block;
+		cursor: zoom-in;
+		transition: border-color 160ms;
+	}
+	.screens a:hover {
+		border-color: var(--forest);
+	}
+	.screens img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
 	@media (max-width: 900px) {
-		.backstage,
-		.backstage header {
+		.kind li,
+		.screens {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.table li {
-			grid-template-columns: minmax(0, 1fr);
+		figure:first-child {
+			grid-area: auto;
 		}
-		.t-src {
+		.links {
 			flex-wrap: wrap;
 			gap: 0.25rem 1.25rem;
 			justify-self: start;
 		}
-		.t-find label {
-			flex: 1 1 100%;
-			flex-wrap: wrap;
-			gap: 0.25rem 0.75rem;
-			min-width: 0;
-		}
-		.t-find input {
-			flex: 1 1 12rem;
-			width: auto;
-			min-width: 0;
-		}
 	}
 	@media (pointer: coarse) {
-		.t-src a {
+		.links a {
 			min-height: 2.75rem;
 		}
 	}

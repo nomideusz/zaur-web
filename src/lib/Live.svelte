@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { t } from '#lib/i18n';
+	import Icon from '#lib/site/Icon.svelte';
 
 	// A site running inside the page, at a desktop or a phone width. A click hands
 	// it the pointer so it can be used without leaving; when the pointer leaves,
@@ -91,17 +92,17 @@
      toolbar counts as inside, or Done would go as the pointer reached it. A finger
      lifting also "leaves", so only a mouse or pen hands it back. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="live" onpointerleave={(e) => e.pointerType !== 'touch' && (active = false)}>
+<div class="live window" onpointerleave={(e) => e.pointerType !== 'touch' && (active = false)}>
 	<div class="bar">
-		<span class="host"><span class="dot" class:on={loaded} aria-hidden="true"></span>{host}</span>
+		<span class="host"><span class={['dot', { on: loaded }]} aria-hidden="true"></span>{host}</span>
 		<!-- Before the switch, so coming and going it takes room from the host alone
 		     and no button slides under the pointer. -->
-		{#if active}<button type="button" class="done" bind:this={done} onclick={finish}>{t('live.done')}</button>{/if}
-		<span class="views" role="group" aria-label={t('live.width', { name })}>
+		{#if active}<button type="button" class="act done" bind:this={done} onclick={finish}>{t('live.done')}</button>{/if}
+		<span class="seg" role="group" aria-label={t('live.width', { name })}>
 			<button type="button" aria-pressed={!mobile} onclick={() => (mobile = false)}>{t('live.desktop')}</button>
 			<button type="button" aria-pressed={mobile} onclick={() => (mobile = true)}>{t('live.mobile')}</button>
 		</span>
-		<a href={href} target="_blank" rel="noopener">{t('live.open')}</a>
+		<a class="open" href={href} target="_blank" rel="noopener" aria-label={t('live.open')} title={t('live.open')}><Icon name="open" /></a>
 	</div>
 	<div
 		class="screen"
@@ -117,7 +118,7 @@
 				bind:this={frame}
 				src={href}
 				title={t('live.title', { name })}
-				class:shown={loaded && (active || !still)}
+				class={{ shown: loaded && (active || !still) }}
 				inert={!active}
 				style:left="{left}px"
 				style:width="{vw}px"
@@ -130,8 +131,8 @@
 			></iframe>
 		{/if}
 		{#if !active}
-			<button type="button" class="cover" class:wait={!loaded} bind:this={cover} aria-disabled={!loaded} onclick={use} aria-label="{says}: {name}">
-				<span>{says}</span>
+			<button type="button" class={['cover', { wait: !loaded }]} bind:this={cover} aria-disabled={!loaded} onclick={use} aria-label="{says}: {name}">
+				<span class="act">{says}</span>
 			</button>
 		{/if}
 	</div>
@@ -141,16 +142,15 @@
 	.live {
 		display: flex;
 		flex-direction: column;
-		border: var(--rule) solid var(--ink);
-		background: var(--paper);
 	}
 	.bar {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.4rem 0.6rem;
-		border-bottom: var(--rule) solid var(--ink);
-		font-size: 0.8125rem;
+		gap: 0.9rem;
+		min-height: 3rem;
+		padding: 0.4rem 0.5rem 0.4rem 1rem;
+		border-bottom: 1px solid var(--line);
+		font-size: 0.875rem;
 	}
 	.host {
 		flex: 1;
@@ -159,12 +159,12 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	/* Quiet and blinking while the site loads, Live Green once it runs. */
+	/* Quiet and blinking while the site loads, green once it runs. */
 	.dot {
 		display: inline-block;
 		width: 0.5rem;
 		height: 0.5rem;
-		margin-right: 0.45rem;
+		margin-right: 0.5rem;
 		border-radius: 50%;
 		background: var(--quiet);
 		vertical-align: 0.05em;
@@ -179,36 +179,22 @@
 			opacity: 0.25;
 		}
 	}
-	.views {
-		display: flex;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-	}
-	.views button,
-	.done {
-		padding: 0.3rem 0.6rem;
-		border: 0;
-		background: none;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
+	.seg {
+		flex-wrap: nowrap;
 	}
 	.done {
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--ink);
-		color: var(--paper);
+		min-height: 1.875rem;
+		font-size: 0.875rem;
 	}
-	.views button + button {
-		border-left: var(--rule) solid var(--ink);
+	.open {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 50%;
 	}
-	.views button[aria-pressed='true'] {
-		background: var(--ink);
-		color: var(--paper);
-	}
-	.bar a {
-		padding: 0.3rem 0;
-		white-space: nowrap;
+	.open:hover {
+		background: var(--mist);
 	}
 	.screen {
 		position: relative;
@@ -243,19 +229,15 @@
 		inset: 0;
 		display: grid;
 		place-items: end start;
-		padding: 0.6rem;
+		padding: 0.9rem;
 		border: 0;
 		background: none;
 		cursor: pointer;
 	}
+	.cover:focus-visible {
+		outline-offset: -4px;
+	}
 	.cover span {
-		padding: 0.35rem 0.7rem;
-		border: var(--rule) solid var(--ink);
-		border-radius: 3px;
-		background: var(--paper);
-		color: var(--ink);
-		font: inherit;
-		font-size: 0.875rem;
 		opacity: 0;
 		transition: opacity 0.15s;
 	}
@@ -277,19 +259,13 @@
 		.screen {
 			aspect-ratio: 4 / 5;
 		}
+		.bar {
+			gap: 0.4rem;
+		}
 	}
 	@media (hover: none) {
 		.cover span {
 			opacity: 1;
-		}
-		.views button,
-		.done,
-		.bar a {
-			min-height: 2.25rem;
-		}
-		.bar a {
-			display: inline-grid;
-			align-items: center;
 		}
 	}
 </style>
