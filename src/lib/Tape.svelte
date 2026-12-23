@@ -14,35 +14,39 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (it scrolls, so a keyboard must reach it) -->
-<ol class="tape" role="log" aria-live="off" aria-label={label} tabindex="0">
-	{#each lines as l (l.id)}
-		<li class:stopped={l.stopped}>
-			<span class="pkg">{l.pkg}</span>
-			<code>{l.call}</code>
-			<b>→ {l.out}</b>
-		</li>
-	{:else}
-		<li class="none">{empty}</li>
-	{/each}
-</ol>
+<div class="tape" role="log" aria-live="off" aria-label={label} tabindex="0">
+	<ol>
+		{#each lines as l (l.id)}
+			<li class:stopped={l.stopped}>
+				<span class="pkg">{l.pkg}</span>
+				<code>{l.call}</code>
+				<b>→ {l.out}</b>
+			</li>
+		{:else}
+			<li class="none">{empty}</li>
+		{/each}
+	</ol>
+</div>
 
 <style>
 	.tape {
 		height: 100%;
 		min-height: 12rem;
-		margin: 0;
-		padding: 0;
 		overflow: auto;
 		background: var(--ink);
 		color: var(--paper);
 		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
-		list-style: none;
 		scrollbar-color: var(--bar-rule) var(--ink);
 	}
 	.tape:focus-visible {
 		outline-color: var(--orange);
 		outline-offset: -3px;
+	}
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 	li {
 		padding: 0.5rem 1rem 0.55rem;

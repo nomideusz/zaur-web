@@ -1,6 +1,4 @@
-/* zaur.app: a Swiss programme poster. Signal-orange field of package names,
-   lilac column of live projects, pale warm-grey folds; black bars and rules,
-   no shadows, gradients or rounded corners. */
+/* The alpine trail and the Swiss poster catalog share reading text and controls. */
 
 @font-face {
 	font-family: 'Inter Tight';
@@ -71,9 +69,39 @@
 	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
+/* Arial cut to Inter Tight's height and average width, so the names stand where they
+   will stay while the real font loads. */
+@font-face {
+	font-family: 'Inter Tight Stand-in';
+	src: local('Arial'), local('Liberation Sans'), local('Arimo');
+	font-weight: 500;
+	size-adjust: 97.61%;
+	ascent-override: 99.25%;
+	descent-override: 24.71%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Inter Tight Stand-in';
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+	font-weight: 700;
+	size-adjust: 94.25%;
+	ascent-override: 102.79%;
+	descent-override: 25.59%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Inter Tight Stand-in';
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+	font-weight: 800;
+	size-adjust: 96.29%;
+	ascent-override: 100.61%;
+	descent-override: 25.05%;
+	line-gap-override: 0%;
+}
+
 :root {
 	--orange: #e75926;
-	--orange-lit: #d54819;
+	--orange-lit: #c53f13;
 	--orange-rule: #1e0a05;
 	--lilac: #b8aff3;
 	--ground: #e8e4de;
@@ -86,11 +114,12 @@
 	/* The calendar probes this token for small weekday labels on light surfaces. */
 	--accent: #aa380f;
 
-	/* The poster's unit; the poster shrinks it to fit its rows on short screens. */
-	--u: 1vw;
 	--rule: 2px;
 	--rule-heavy: 4px;
-	--sans: 'Inter Tight', system-ui, sans-serif;
+	/* The bar's height and the sheet's side margin, on every page. */
+	--bar: clamp(4.5rem, 10svh, 6.5rem);
+	--gutter: 1.39vw;
+	--sans: 'Inter Tight', 'Inter Tight Stand-in', system-ui, sans-serif;
 	color-scheme: light;
 }
 
@@ -103,18 +132,15 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
-	/* Above 1600 the poster keeps growing in vw, so the reading text grows with
+	/* Above 1600 the catalog keeps growing in vw, so the reading text grows with
 	   it: 16px up to 1600, about 21px at 2560, never past 24px. */
 	font-size: clamp(100%, 0.5vw + 0.5rem, 150%);
-	/* Anchors land flush under the bar, which is 3.66vw tall, so a section's
-	   dark strip meets it without a gap: a pixel under it, as scrolling rounds
-	   and half a pixel of paper would show as a line. */
-	scroll-padding-top: calc(3.66vw - 1px);
+	/* Catalog links land below the navigation. */
+	scroll-padding-top: calc(var(--bar) - 1px);
 }
-/* Under 900 the bar is one row of section tabs. */
 @media (max-width: 900px) {
-	html {
-		scroll-padding-top: calc(2.75rem - 1px);
+	:root {
+		--gutter: 1rem;
 	}
 }
 
@@ -191,7 +217,56 @@ a {
 	white-space: nowrap;
 }
 
+/* A section opens on an ink band, its name at programme scale, a count after it. */
+.strip {
+	padding: 1.6vw var(--gutter) 1.1vw;
+	background: var(--ink);
+	color: var(--paper);
+}
+.strip :is(h1, h2) {
+	font-weight: 800;
+	font-size: max(2.5rem, 5.4vw);
+	line-height: 1;
+	letter-spacing: -0.04em;
+	word-spacing: 0.1em;
+	translate: 0 0.1em;
+}
+.strip span {
+	color: var(--orange);
+}
+/* And says in a line or two what follows. */
+.lede {
+	padding: 1.25rem var(--gutter);
+	border-bottom: var(--rule) solid var(--ink);
+	font-size: max(1.125rem, 1.45vw);
+	line-height: 1.3;
+}
+@media (max-width: 900px) {
+	.strip {
+		padding-block: 1rem 0.6rem;
+	}
+	.lede {
+		padding-block: 1rem;
+	}
+}
+
 /* The page as its message keys: dotted keys break anywhere instead of overlapping. */
 .keys-on {
 	overflow-wrap: anywhere;
+}
+
+:root {
+	--edge: clamp(1.25rem, 6.5vw, 10rem);
+	--cream: #faf9f4;
+	--forest: #112e30;
+}
+@media (max-width:760px) {
+	:root { --bar: 4rem; --edge: 5.5vw }
+}
+@media (max-height: 539px) and (orientation: landscape) {
+	html:has(.journey) { --bar: 3.125rem; }
+}
+html:has(.journey) {scroll-padding-top:0}
+@media (prefers-reduced-motion:no-preference) {
+	html:has(.journey) { scroll-behavior:smooth; }
 }

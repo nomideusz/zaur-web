@@ -45,4 +45,139 @@
 		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua" />
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/" />
 	</url>
+	<url>
+		<loc>https://zaur.app/packages</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/packages" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/packages" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/packages" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/packages" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/packages" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/packages" />
+	</url>
+	<url>
+		<loc>https://zaur.app/pl/packages</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/packages" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/packages" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/packages" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/packages" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/packages" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/packages" />
+	</url>
+	<url>
+		<loc>https://zaur.app/de/packages</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/packages" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/packages" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/packages" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/packages" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/packages" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/packages" />
+	</url>
+	<url>
+		<loc>https://zaur.app/fr/packages</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/packages" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/packages" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/packages" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/packages" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/packages" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/packages" />
+	</url>
+	<url>
+		<loc>https://zaur.app/ua/packages</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/packages" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/packages" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/packages" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/packages" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/packages" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/packages" />
+	</url>
+	<url>
+		<loc>https://zaur.app/clients</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/clients" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/clients" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/clients" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/clients" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/clients" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/clients" />
+	</url>
+	<url>
+		<loc>https://zaur.app/pl/clients</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/clients" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/clients" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/clients" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/clients" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/clients" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/clients" />
+	</url>
+	<url>
+		<loc>https://zaur.app/de/clients</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/clients" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/clients" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/clients" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/clients" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/clients" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/clients" />
+	</url>
+	<url>
+		<loc>https://zaur.app/fr/clients</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/clients" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/clients" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/clients" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/clients" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/clients" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/clients" />
+	</url>
+	<url>
+		<loc>https://zaur.app/ua/clients</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/clients" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/clients" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/clients" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/clients" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/clients" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/clients" />
+	</url>
+	<url>
+		<loc>https://zaur.app/templates</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/templates" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/templates" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/templates" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/templates" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/templates" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/templates" />
+	</url>
+	<url>
+		<loc>https://zaur.app/pl/templates</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/templates" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/templates" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/templates" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/templates" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/templates" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/templates" />
+	</url>
+	<url>
+		<loc>https://zaur.app/de/templates</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/templates" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/templates" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/templates" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/templates" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/templates" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/templates" />
+	</url>
+	<url>
+		<loc>https://zaur.app/fr/templates</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/templates" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/templates" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/templates" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/templates" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/templates" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/templates" />
+	</url>
+	<url>
+		<loc>https://zaur.app/ua/templates</loc>
+		<xhtml:link rel="alternate" hreflang="en" href="https://zaur.app/templates" />
+		<xhtml:link rel="alternate" hreflang="pl" href="https://zaur.app/pl/templates" />
+		<xhtml:link rel="alternate" hreflang="de" href="https://zaur.app/de/templates" />
+		<xhtml:link rel="alternate" hreflang="fr" href="https://zaur.app/fr/templates" />
+		<xhtml:link rel="alternate" hreflang="uk" href="https://zaur.app/ua/templates" />
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://zaur.app/templates" />
+	</url>
 </urlset>

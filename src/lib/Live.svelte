@@ -4,7 +4,7 @@
 
 	// A site running inside the page, at a desktop or a phone width. A click hands
 	// it the pointer so it can be used without leaving; when the pointer leaves,
-	// the page gets its scroll back. The capture shows until the site has loaded.
+	// the page gets its scroll back. The capture shows until the visitor activates the frame.
 	// A demo can name the address it stands in for (label).
 	let { href, name, label, shot, phone }: { href: string; name: string; label?: string; shot?: string; phone?: string } = $props();
 
@@ -14,6 +14,7 @@
 	let active = $state(false);
 	let touch = $state(false);
 	let loaded = $state(false);
+	// Keep the capture until activation. Blocked frames can also fire load.
 	// The site is put in its frame only when the window comes near the screen, so
 	// the first windows load alone instead of racing every site on the page.
 	let near = $state(false);
@@ -26,8 +27,11 @@
 	// A framed site can focus itself as it loads, inert or not, and every key then
 	// goes to a window nobody is using: the page's own shortcuts and scrolling stop.
 	// Only the hand-off gives a site the keyboard, so anything else is handed back.
+	let from: HTMLElement | null = null;
 	const release = () => {
-		if (!active && frame && document.activeElement === frame) frame.blur();
+		if (active || !frame || document.activeElement !== frame) return;
+		frame.blur();
+		from?.focus({ preventScroll: true });
 	};
 	// Keyboard focus follows the hand-off: into the bar's Done, then back.
 	const use = async () => {
@@ -48,6 +52,7 @@
 	const s = $derived(w ? Math.min(1, w / vw) : 0.35);
 	const left = $derived(Math.max(0, (w - vw * s) / 2));
 	const still = $derived(mobile ? (phone ?? shot) : shot);
+	const says = $derived(loaded ? t(touch ? 'live.tap' : 'live.click') : t(still ? 'live.loadingSite' : 'live.loading'));
 
 	onMount(() => {
 		mobile = matchMedia('(max-width: 600px)').matches;
@@ -61,11 +66,22 @@
 			{ rootMargin: '50% 0px' }
 		);
 		io.observe(screen);
+		// What had the keyboard just before: focus leaves it, and the window blurs, in one task.
+		let left: HTMLElement | null = null;
+		const leave = (e: FocusEvent) => {
+			left = e.target as HTMLElement;
+			setTimeout(() => (left = null));
+		};
 		// A task later: during the window's blur event the browser is still moving focus.
-		const stolen = () => setTimeout(release);
+		const stolen = () => {
+			from = left;
+			setTimeout(release);
+		};
+		addEventListener('focusout', leave);
 		addEventListener('blur', stolen);
 		return () => {
 			io.disconnect();
+			removeEventListener('focusout', leave);
 			removeEventListener('blur', stolen);
 		};
 	});
@@ -93,7 +109,7 @@
 		bind:clientWidth={w}
 		bind:clientHeight={h}
 	>
-		{#if !loaded && still}
+		{#if !active && still}
 			<img src={still} alt="" loading="lazy" decoding="async" style:left="{left}px" style:width="{vw * s}px" />
 		{/if}
 		{#if near}
@@ -101,7 +117,7 @@
 				bind:this={frame}
 				src={href}
 				title={t('live.title', { name })}
-				class:shown={loaded}
+				class:shown={loaded && (active || !still)}
 				inert={!active}
 				style:left="{left}px"
 				style:width="{vw}px"
@@ -114,11 +130,8 @@
 			></iframe>
 		{/if}
 		{#if !active}
-			<button type="button" class="cover" class:wait={!loaded} bind:this={cover} aria-disabled={!loaded} onclick={use} aria-label={t(loaded ? 'live.use' : 'live.loadingName', { name })}>
-				<span>
-					{#if !loaded}{t(still ? 'live.loadingSite' : 'live.loading')}
-					{:else}{t(touch ? 'live.tap' : 'live.click')}{/if}
-				</span>
+			<button type="button" class="cover" class:wait={!loaded} bind:this={cover} aria-disabled={!loaded} onclick={use} aria-label="{says}: {name}">
+				<span>{says}</span>
 			</button>
 		{/if}
 	</div>
@@ -202,7 +215,7 @@
 		flex: 1;
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
-		background: var(--lilac);
+		background: var(--paper);
 	}
 	img,
 	iframe {
