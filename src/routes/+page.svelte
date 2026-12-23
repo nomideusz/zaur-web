@@ -7,7 +7,6 @@
 	import Trail from '#lib/trail/Trail.svelte';
 	import { scenes, type Scene } from '#lib/trail/scenes';
 	import { wind } from '#lib/trail/wind.svelte';
-	import me from '#lib/me.webp';
 
 	let { data } = $props();
 	const { products, pkgs } = catalog();
@@ -27,7 +26,7 @@
 	];
 	const stops = itinerary.map(([id, scene]) => {
 		const work = products.find((w) => w.id === id);
-		return { id, scene, work, name: work?.name, href: work && (work.demos?.[0].href ?? work.href) };
+		return { id, scene, work, name: work?.name, href: work && (work.demos?.[0].href ?? work.href), demo: !!(work?.demos || work?.demo) };
 	});
 	const title = t('meta.title');
 	const description = t('meta.description');
@@ -78,11 +77,11 @@
 <main id="main">
 	<Trail {stops}>
 		{#snippet copy(i)}
-			{const { id, work: w, href } = $derived(stops[i])}
+			{const { id, work: w, href, demo } = $derived(stops[i])}
 			<div class={['copy', { intro: id === 'top', end: id === 'contact', night: stops[i].scene.night }]}>
 				{#if w}
 					<!-- The heading keeps its secret; the name is there for whoever listens to the page. -->
-					<h2 id="name-{id}">
+					<h2 id="name-{id}" tabindex="-1">
 						<span class="sr">{w.name}.</span>
 						{#if id === 'szkolyjogi'}
 							<span class={['breath', { still: !wind.on }]}><span>{t('say.szkolyjogi')}</span><span aria-hidden="true">{t('say.out')}</span></span>
@@ -92,25 +91,22 @@
 					</h2>
 					<p>{t('trail.' + id)}</p>
 					<div class="actions">
-						<a class="primary" {href}>{w.name}<span class="sr">, {t(w.demos || w.demo ? 'trail.demo' : 'trail.visit')}</span><Icon name="open" /></a>
+						<a class="primary" {href}><span>{w.name}{#if demo}{' '}<span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
 						<Details {w} scene={stops[i].scene} live={data.live} total={pkgs.length} />
 					</div>
 				{:else if id === 'top'}
-					<h1 id="name-top"><span class="hi" style:--letters={t('say.top').length}>{t('say.top')}</span> <span class="me">Bartosz Dymet</span></h1>
+					<h1 id="name-top" tabindex="-1"><span class="hi" style:--letters={t('say.top').length}>{t('say.top')}</span> <span class="me">Bartosz Dymet</span></h1>
 					<p>{t('trail.who')}</p>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app"><Icon name="letter" />{t('trail.contact')}</a>
 						{@render elsewhere()}
 					</div>
 				{:else}
-					<h2 id="name-{id}">{t('say.contact')}</h2>
-					<div class="who">
-						<img src={me} alt={t('intro.portrait')} width="80" height="80" loading="lazy" />
-						<p>{t('trail.bench')}</p>
-					</div>
+					<h2 id="name-{id}" tabindex="-1">{t('say.contact')}</h2>
+					<p>{t('trail.bench')}</p>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app">{t('trail.yes')}</a>
-						<a class="primary no" href={github}>{t('trail.no')}<span class="sr">, GitHub</span></a>
+						<a class="primary no" href={github}><span>{t('trail.no')} <span class="light">GitHub</span></span><Icon name="open" /></a>
 					</div>
 					<div class="actions plain">
 						<a class="social" href="mailto:bartek@zaur.app">bartek@zaur.app</a>
@@ -174,7 +170,7 @@
 	}
 	.hi {
 		/* As large as the greeting's own length allows, whatever the language. */
-		font-size: min(19vw, 33svh, 20rem, calc(92vw / var(--letters)));
+		font-size: min(19vw, 33svh, 20rem, calc(92vw / var(--letters) / var(--wide, 1)));
 		line-height: 0.86;
 		letter-spacing: -0.035em;
 		margin-left: -0.02em;
@@ -186,6 +182,10 @@
 	}
 	:global(:lang(uk)) .me {
 		margin-top: 0.95em;
+	}
+	/* Cyrillic letters are wider: at the same count the greeting ran into the bright sky. */
+	:global(:lang(uk)) .hi {
+		--wide: 1.16;
 	}
 	/* The longest words of the five languages. */
 	:global(:lang(uk)) h2 {
@@ -235,19 +235,6 @@
 	.copy.end {
 		width: 50%;
 	}
-	.who {
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-		margin-top: clamp(1rem, 3svh, 2rem);
-	}
-	.who img {
-		border-radius: 50%;
-		flex: none;
-	}
-	.who p {
-		margin: 0;
-	}
 	.actions {
 		display: flex;
 		align-items: center;
@@ -291,6 +278,10 @@
 	.primary:hover {
 		background: var(--pine);
 	}
+	/* What stands behind a name: a demo, or an address. */
+	.light {
+		font-weight: 500;
+	}
 	.night .primary {
 		color: var(--forest);
 		background: var(--ember);
@@ -332,6 +323,8 @@
 	}
 	.way:focus-visible {
 		outline-color: var(--cream);
+		outline-offset: 2px;
+		box-shadow: 0 0 0 6px var(--forest);
 	}
 	.way :global(svg) {
 		width: 0.9em;
@@ -340,6 +333,10 @@
 	.copy :focus-visible {
 		outline-color: currentColor;
 		outline-offset: 5px;
+	}
+	/* Only ever reached by a link to the stop: the whole picture shows where one is. */
+	.copy :is(h1, h2):focus {
+		outline: none;
 	}
 	.primary:focus-visible {
 		outline-color: var(--forest);
@@ -399,15 +396,6 @@
 			font-size: clamp(1rem, 4vw, 1.3rem);
 			line-height: 1.34;
 		}
-		.who {
-			align-items: start;
-			gap: 0.9rem;
-			margin-top: 0.9rem;
-		}
-		.who img {
-			width: 3.5rem;
-			height: 3.5rem;
-		}
 		.actions {
 			margin-top: 1.25rem;
 			gap: 1.2rem;
@@ -418,8 +406,16 @@
 	}
 	@media (max-width: 760px) {
 		.actions {
+			flex-wrap: wrap;
 			font-size: 0.94rem;
-			gap: 1rem;
+			gap: 0.5rem 1rem;
+		}
+		.end .plain {
+			margin-top: 0.25rem;
+		}
+		/* Out of Zaur's way: he waits just left of the middle. */
+		.way {
+			left: calc(50% + 1.4rem);
 		}
 	}
 	@media (min-aspect-ratio: 2/1) {
@@ -450,8 +446,11 @@
 	}
 	@media (max-width: 380px) {
 		.actions {
-			gap: 0.75rem;
+			gap: 0.5rem 0.75rem;
 			font-size: 0.875rem;
+		}
+		.way {
+			padding: 0 0.8em;
 		}
 		.primary {
 			padding: 0.72em 0.55em;
@@ -469,7 +468,7 @@
 	/* A short laptop window: less sky, so the longest texts tighten. */
 	@media (max-height: 740px) and (min-aspect-ratio: 4/3) {
 		.hi {
-			font-size: min(19vw, 27svh, calc(92vw / var(--letters)));
+			font-size: min(19vw, 27svh, calc(92vw / var(--letters) / var(--wide, 1)));
 		}
 		.copy h2 {
 			font-size: min(6.4vw, 11svh);
@@ -477,7 +476,7 @@
 		.end h2 {
 			font-size: min(5.4vw, 9.6svh);
 		}
-		.who,
+		.end p,
 		.end .actions {
 			margin-top: 2svh;
 		}
@@ -521,10 +520,8 @@
 			height: auto;
 			width: calc(100% - 2 * var(--edge));
 		}
-		.who {
+		.end p {
 			margin-top: 0.8rem;
-		}
-		.end .who p {
 			max-width: 47vw;
 			font-size: 0.95rem;
 		}
@@ -561,17 +558,9 @@
 			top: calc(var(--bar) + 1svh);
 			width: calc(100% - 2 * var(--edge));
 		}
-		.who {
-			gap: 0.8rem;
-			margin-top: 0.4rem;
-		}
-		.who img {
-			width: 2.75rem;
-			height: 2.75rem;
-		}
-		.end .who p {
+		.end p {
 			max-width: 50vw;
-			margin: 0;
+			margin-top: 0.4rem;
 			font-size: 0.875rem;
 		}
 		.end .actions {

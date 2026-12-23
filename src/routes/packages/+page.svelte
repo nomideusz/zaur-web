@@ -91,7 +91,7 @@
 						<p>{p.desc}</p>
 						<p>
 							{#if p.id === 'svelte-search'}
-								<button type="button" class="act" onclick={() => (palette.open = true)}>{t('nav.search')}</button>
+								<button type="button" class="act" onclick={() => (palette.open = palette.workings = true)}>{t('nav.search')}</button>
 							{:else if p.id === 'svelte-i18n'}
 								<!-- i18n.t, not t: the switch stays readable while the page shows keys. -->
 								<button type="button" class="act" aria-pressed={keys.on} onclick={flipKeys}>{i18n.t(keys.on ? 'packages.i18n.text' : 'packages.i18n.keys')}</button>

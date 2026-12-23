@@ -6,8 +6,7 @@
 	// A site running inside the page, at a desktop or a phone width. A click hands
 	// it the pointer so it can be used without leaving; when the pointer leaves,
 	// the page gets its scroll back. The capture shows until the visitor activates the frame.
-	// A demo can name the address it stands in for (label).
-	let { href, name, label, shot, phone }: { href: string; name: string; label?: string; shot?: string; phone?: string } = $props();
+	let { href, name, shot, phone }: { href: string; name: string; shot?: string; phone?: string } = $props();
 
 	const DESKTOP = 1280;
 	const PHONE = 390;
@@ -46,7 +45,7 @@
 		await tick();
 		cover?.focus();
 	};
-	const host = $derived(label ?? new URL(href).host);
+	const host = $derived(new URL(href).host);
 	// A window wider than a desktop gives the site its whole width, so it fills the
 	// window at full size instead of floating in it.
 	const vw = $derived(mobile ? PHONE : Math.max(DESKTOP, w));

@@ -21,8 +21,8 @@ export type Work = {
 	name: string;
 	kind: string;
 	href: string;
-	/** The domain its section title shows, when it is not href's host. */
-	site?: string;
+	/** What heads its sheet, when its address does not say what it is. */
+	title?: string;
 	what: string;
 	uses: string[];
 	source?: string;
@@ -32,7 +32,7 @@ export type Work = {
 	/** A second address worth opening, beside the product's own. */
 	also?: string;
 	/** Live windows shown instead of a capture, when the product itself sits behind a sign-in. */
-	demos?: { id: string; href: string; name: string; label?: string; note: string }[];
+	demos?: { id: string; href: string; name: string; note: string }[];
 	/** Back-office screens with their names and captions: shown in its sheet under the live window. */
 	panels?: { src: string; name: string; note: string }[];
 	/** The address above is itself a demo on made-up data. */
@@ -42,7 +42,7 @@ export type Work = {
 	/** Not launched yet: shown folded under Work in progress, not among the products. */
 	wip?: boolean;
 };
-type WorkFacts = Pick<Work, 'id' | 'name' | 'href' | 'site' | 'source' | 'wip' | 'also' | 'demo' | 'view'> & { demos?: { id: string; href: string; label?: string }[] };
+type WorkFacts = Pick<Work, 'id' | 'name' | 'href' | 'title' | 'source' | 'wip' | 'also' | 'demo' | 'view'> & { demos?: { id: string; href: string }[] };
 const facts: WorkFacts[] = [
 	{
 		id: 'szkolyjogi',
@@ -53,12 +53,13 @@ const facts: WorkFacts[] = [
 	{ id: 'fixtar', name: 'FixTar', href: 'https://fixtar.pl' },
 	{
 		id: 'zaur',
-		name: 'Zaur',
+		// Never Zaur alone: that is the dinosaur's name.
+		name: 'Zaur Mail',
+		title: 'Zaur Mail',
 		href: 'https://mail.zaur.app',
-		site: 'zaur.app',
 		source: 'https://github.com/nomideusz/zaur',
 		also: 'https://register.zaur.app',
-		demos: [{ id: 'mail-demo', href: 'https://demo.zaur.app', label: 'mail.zaur.app' }]
+		demos: [{ id: 'mail-demo', href: 'https://demo.zaur.app' }]
 	},
 	{
 		id: 'thebest',

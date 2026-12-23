@@ -74,7 +74,10 @@
 		}
 	};
 	onMount(() => {
-		const onhash = () => follow();
+		const onhash = () => {
+			for (const sheet of document.querySelectorAll<HTMLDialogElement>('dialog[id^="how-"][open]')) if (`#${sheet.id}` !== location.hash) sheet.close();
+			follow();
+		};
 		// A click on the link of a fold closed since the hash was set changes no hash.
 		const onclick = (e: MouseEvent) => {
 			const id = (e.target as Element).closest?.('a[href^="#"]')?.getAttribute('href')?.slice(1);
@@ -87,7 +90,9 @@
 			removeEventListener('click', onclick);
 		};
 	});
-	afterNavigate(() => follow());
+	afterNavigate(({ shallow }) => {
+		if (!shallow) follow();
+	});
 </script>
 
 <Bar {path} {home} {products} />

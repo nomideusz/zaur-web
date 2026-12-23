@@ -1,5 +1,9 @@
 <script lang="ts">
-	// The way into a place on the trail: a sheet with everything on one product.
+	// The way into a place on the trail: a sheet with everything on one product. It has an
+	// address, #how-<id>, and a place in the history: Back closes it, as it leaves a page.
+	// Shell follows the address, and opens or shuts the sheet when that changes.
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
 	import type { Scene } from '#lib/trail/scenes';
@@ -8,6 +12,24 @@
 
 	let { w, scene, live, total }: { w: Work; scene: Scene; live: string[]; total: number } = $props();
 	let sheet: HTMLDialogElement;
+	let opener: HTMLButtonElement;
+	const address = $derived(`#how-${w.id}`);
+
+	async function open(event: MouseEvent) {
+		// Without script the button's own command opens it.
+		event.preventDefault();
+		sheet.showModal();
+		await goto(address, { shallow: true, state: { sheet: w.id } });
+		if (!sheet.open) leave();
+	}
+	/** Shut by hand, it gives its address back; shut by Back, it already has. */
+	function leave() {
+		if (location.hash !== address) return;
+		if (page.state.sheet === w.id) return history.back();
+		// Opened by its address: there is only the stop to go back to.
+		goto(`#${w.id}`, { replace: true, reset: false });
+		opener.focus({ preventScroll: true });
+	}
 </script>
 
 <button
@@ -16,13 +38,12 @@
 	aria-haspopup="dialog"
 	command="show-modal"
 	commandfor="how-{w.id}"
-	onclick={() => {
-		if (!('commandForElement' in HTMLButtonElement.prototype)) sheet.showModal();
-	}}
+	bind:this={opener}
+	onclick={open}
 >
 	{t('trail.how')}<span class="sr"> {w.name}</span>
 </button>
-<dialog id="how-{w.id}" bind:this={sheet} aria-labelledby="built-{w.id}" closedby="any" onclick={(e) => e.target === sheet && sheet.close()}>
+<dialog id="how-{w.id}" bind:this={sheet} aria-labelledby="built-{w.id}" closedby="any" onclose={leave} onclick={(e) => e.target === sheet && sheet.close()}>
 	<div class="shut">
 		<button
 			class="act"
@@ -84,7 +105,7 @@
 	:global(html:has(dialog[open])) {
 		overflow: hidden;
 	}
-	/* It takes no room of its own: the button floats over the place, then over the text. */
+	/* It takes no room of its own: the button floats over the place, then beside the text. */
 	.shut {
 		position: sticky;
 		top: 0;
@@ -102,6 +123,18 @@
 	.shut button:hover {
 		border-color: var(--forest);
 		background: var(--mist);
+	}
+	/* On a phone the words fill the sheet from side to side, so there it has a bar to itself. */
+	@media (max-width: 760px) {
+		.shut {
+			height: auto;
+			padding: 0.5rem 1rem;
+			border-bottom: 1px solid var(--line);
+			background: var(--cream);
+		}
+		.shut button {
+			margin: 0;
+		}
 	}
 	/* The place he stopped at, seen from closer. */
 	.place {

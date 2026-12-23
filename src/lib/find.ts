@@ -6,8 +6,15 @@
 import { levenshteinSimilarity, MIN_SEARCH_TOKEN_LENGTH, normalize, trigramSimilarity, trigrams } from '@nomideusz/svelte-search';
 import { plLocale } from '@nomideusz/svelte-search/locales/pl';
 
-export type Entry = { kind: 'product' | 'package' | 'template' | 'site'; name: string; text: string; href: string };
-type Indexed = Entry & { folded: string; foldedName: string; words: string[] };
+export type Entry = {
+	kind: 'product' | 'package' | 'template' | 'site';
+	name: string;
+	text: string;
+	href: string;
+	/** Found by, and never shown. */
+	words?: string;
+};
+type Indexed = Entry & { folded: string; foldedName: string; each: string[] };
 export type Match = { how: 'exact' | 'typo' | 'trigram'; token: string; word?: string; score: number };
 export type Result = Indexed & { score: number; matches: Match[] };
 
@@ -17,8 +24,8 @@ export const tokensOf = (q: string) => fold(q).split(/[^\p{L}\p{N}]+/u).filter((
 
 export const indexed = (entries: Entry[]): Indexed[] =>
 	entries.map((e) => {
-		const folded = fold(`${e.name} ${e.text}`);
-		return { ...e, folded, foldedName: fold(e.name), words: [...new Set(folded.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1))] };
+		const folded = fold(`${e.name} ${e.text} ${e.words ?? ''}`);
+		return { ...e, folded, foldedName: fold(e.name), each: [...new Set(folded.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1))] };
 	});
 
 function matchToken(token: string, e: Indexed): Match | null {
@@ -28,7 +35,7 @@ function matchToken(token: string, e: Indexed): Match | null {
 	// word too, so a typo in a half-typed word still lands.
 	let typo = { word: '', s: 0 };
 	let tri = { word: '', s: 0 };
-	for (const w of e.words) {
+	for (const w of e.each) {
 		const s = Math.max(levenshteinSimilarity(token, w), levenshteinSimilarity(token, w.slice(0, token.length)));
 		if (s > typo.s) typo = { word: w, s };
 		const g = trigramSimilarity(token, w);
@@ -41,7 +48,14 @@ function matchToken(token: string, e: Indexed): Match | null {
 	return null;
 }
 
-/** Every token must land somewhere; the mean of its landings ranks the entry. */
+// There are almost three hundred templates to eight products: among equals, what is made
+// here comes first. A template named after the word still beats a package that mentions it.
+const lead: Record<Entry['kind'], number> = { product: 0.3, package: 0.19, site: 0.1, template: 0 };
+const rank = (r: Result) => r.score + lead[r.kind];
+const sure = (r: Result) => r.matches.every((m) => m.how === 'exact');
+
+/** Every token must land somewhere; the mean of its landings ranks the entry. A near miss
+    counts only where nothing has the words themselves. */
 export function search(entries: Indexed[], q: string): Result[] {
 	const tokens = tokensOf(q);
 	if (!tokens.length) return [];
@@ -53,5 +67,5 @@ export function search(entries: Indexed[], q: string): Result[] {
 			out.push({ ...e, matches: ms, score: ms.reduce((a, m) => a + m.score, 0) / ms.length });
 		}
 	}
-	return out.sort((a, b) => b.score - a.score);
+	return (out.some(sure) ? out.filter(sure) : out).sort((a, b) => rank(b) - rank(a));
 }

@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** The product whose sheet was opened from the page, so Back closes it. */
+			sheet?: string;
+		}
 		// interface Platform {}
 	}
 }

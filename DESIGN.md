@@ -261,7 +261,7 @@ The root size grows above 1600px wide (`clamp(100%, 0.5vw + 0.5rem, 150%)`), and
 **Other pages.** A scene (`Vista`), then parts on cream. A part (`.part`) has the `space` margin above it and the `edge` margin at its sides. On phones (760px and under) `bar` is 4rem and `edge` is 5.5vw. Grids fold to one column at 900px, the client sites at 700px. The sheet's contents follow the width of the sheet, not of the screen.
 
 ### Named Rules
-**The Native Scroll Rule.** Scrolling stays the browser's own, one screen to a stop, so hash links, Page Down and Back work. Never intercept the wheel or keys.
+**The Native Scroll Rule.** Scrolling stays the browser's own, one screen to a stop, so hash links, the scrollbar and Back work. Never intercept the wheel or a finger. The one exception is Page Down, Page Up and Space: the browser's own step is an eighth short of a screen and soon leaves the reader between two stops, so on the trail they go exactly one stop on or back.
 
 **The Scene Rule.** Every scene is 1672x941, with calm sky on the left, its place on the right and one footpath crossing the foot.
 
@@ -277,7 +277,7 @@ The film's frame is drawn as a spread shadow in poppy with a thin dark inner lin
 
 ## Shapes
 
-The frame has the largest corners (`frame`). Windows have large soft corners (`round`), things inside them smaller ones (`nook`), and buttons and choices are pills. The round toggle, the wind button, the status dots and the portrait are circles. Borders are 1px; the outlined button on a scene has 1.5px. Icons are drawn in a 24-unit box with 2-unit rounded strokes in the text's colour; the heart alone is filled.
+The frame has the largest corners (`frame`). Windows have large soft corners (`round`), things inside them smaller ones (`nook`), and buttons and choices are pills. The round toggle, the wind button and the status dots are circles. Borders are 1px; the outlined button on a scene has 1.5px. Icons are drawn in a 24-unit box with 2-unit rounded strokes in the text's colour; the heart alone is filled.
 
 ## Components
 
@@ -297,7 +297,9 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 - **The frame** stands round the first and the last picture and grows out of view as the walk begins.
 - **The scenery is not a link.** Only a button with a name on it leaves the site; pressing the picture does nothing.
 - **"This way"** stands at the foot of the first picture only, a dark pill like the wind button, and leads to the first stop.
-- **The wind button** at the lower right stops everything that moves by itself, and is remembered. Anything new that moves on its own must read `wind.on`.
+- **Arriving by a link** puts the focus on the words of that stop, so Tab goes on from there. The language switch and the language links keep the stop too (`here.svelte.ts`).
+- **The end is quiet.** One line, two answers and the addresses: no portrait, because whoever is in red stays a mystery, and nothing about being open to work.
+- **The wind button** comes first in the order of Tab. At the lower right, it stops everything that moves by itself, and is remembered. Anything new that moves on its own must read `wind.on`.
 - A distant link takes him straight there in 1.5s, not past every stop between.
 - The pale scene darkens towards the night beside it. The menu changes ink over the sky, each end on its own (`menu.ts`). Where neither ink reads well, a veil of plain sky comes in behind it.
 - Pictures are fetched as he nears them; the first scene alone is eager.
@@ -309,22 +311,25 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 4. `say.<id>` and `trail.<id>` in all five files of `src/lib/messages`.
 
 ### Buttons
-- **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
+- **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Where it opens a demo it says so, in the lighter weight, and so does the GitHub behind "I'm not much of a talker". Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
 - **On a page** (`.act`): a filled pill. `.act.quiet` is the outlined one beside it.
-- **States:** colour changes in 160ms. Focus is a 2px outline, 3px away (5px on scenes). A disabled button loses its fill and turns quiet.
+- **States:** colour changes in 160ms. Focus is a 2px outline, 3px away (5px on scenes). On grass and road, where neither ink holds, it is a cream ring on a forest band. A disabled button loses its fill and turns quiet.
 - **Touch:** controls grow to 2.75rem on coarse pointers.
 
 ### Choices, ranges and fields
 `.seg` is a row of small pills, the pressed one filled with forest. `.range` is the browser's slider in forest under its label. `.field` is a paper box with an `edge-line` border and a quiet placeholder.
 
 ### Navigation
-The heart and zaur.app on the left; Projects, Packages, Clients, search and language on the right. Over scenery it has no background. On a page it turns cream with a hairline as soon as text can pass under it. In the Projects menu a name leads to its place on the trail and the arrow beside it straight to the running product. On phones the links move into one menu. Templates are linked only from the foot of the home page.
+The heart and zaur.app on the left; Projects, Packages, Clients, search and language on the right. Over scenery it has no background. On a page it turns cream with a hairline as soon as text can pass under it. In the Projects menu a name leads to its place on the trail and the arrow beside it straight to the running product; Tab past its end shuts it. On phones the links move into one menu, and with very large text the heart stands alone for the name. Templates are linked only from the foot of the home page.
 
 ### Window
 `.window` holds anything that runs or a capture of it: one sheet of paper with a hairline border, divided inside by hairlines. A live site has a bar with its state dot, address, Desktop/Mobile choice and a link out.
 
 ### Sheet
-"Look inside" opens a cream sheet from the right (at most 64rem wide, 280ms), headed by a closer view of the same place. Here the copy is plain and exact. A link to `#how-<id>` opens it.
+"Look inside" opens a cream sheet from the right (at most 64rem wide, 280ms), headed by a closer view of the same place. Here the copy is plain and exact. The title is the site's address, or the product's name where the address says little ("Zaur Mail"; Zaur alone is the dinosaur). Where the product asks for an account first, its demo is the filled button. A link to `#how-<id>` opens it, and opening it puts that address in the history, so Back shuts it. The Close button floats in the corner; on phones it has a bar to itself.
+
+### Search
+A cream dialog over the scrim: the question, up to eight rows with a kind, a name and what it is, and a Close button. Only the rows scroll. Products come before packages and templates among equals, and near misses show only when nothing matches outright. From svelte-search's own row on the packages page it opens with its workings on show: the folded query, the trigrams and the scores.
 
 ### Signature demos
 - **Booking machine:** five packages in one window. Each head lights in dawn as the booking passes, then fades in 0.5s.

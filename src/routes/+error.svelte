@@ -11,10 +11,11 @@
 
 <svelte:head>
 	<title>{t(`${why}.title`)} · Zaur</title>
+	<meta name="description" content={t(`${why}.text`)} />
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main id="top">
+<main id="main">
 	<Vista scene={{ ...scenes.valley, rest: 'look_up' }}>
 		<h1>{t(`${why}.title`)}</h1>
 		<p>{t(`${why}.text`)}</p>

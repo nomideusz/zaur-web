@@ -4,6 +4,7 @@
 	import { localizeHref } from '@nomideusz/svelte-i18n';
 	import { github, linkedin, to } from '#lib/catalog';
 	import { i18n, t } from '#lib/i18n';
+	import { here } from '#lib/trail/here.svelte';
 	import { languages, routing } from '#lib/i18n-routing';
 
 	let { path, home }: { path: string; home: boolean } = $props();
@@ -17,7 +18,7 @@
 			<a href="mailto:bartek@zaur.app">bartek@zaur.app</a>
 		</div>
 	{/if}
-	<nav aria-label={t('nav.sections')}>
+	<nav aria-label={t('nav.foot')}>
 		{#if home}
 			<a href="#top">{t('trail.top')}</a>
 			<a href={to('/packages')}>{t('nav.packages')}</a>
@@ -33,7 +34,7 @@
 	     A full load, because the language is read once as the page starts (+layout). -->
 	<div class="langs">
 		{#each routing.supportedLocales as l (l)}
-			<a href={localizeHref(path, l, routing)} hreflang={l} lang={l} data-sveltekit-reload aria-current={l === locale ? 'page' : undefined}>
+			<a href="{localizeHref(path, l, routing)}{here.stop && `#${here.stop}`}" hreflang={l} lang={l} data-sveltekit-reload aria-current={l === locale ? 'page' : undefined}>
 				{languages[l]}
 			</a>
 		{/each}

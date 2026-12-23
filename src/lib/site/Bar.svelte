@@ -4,10 +4,12 @@
 	import { i18n, t } from '#lib/i18n';
 	import { routing, short } from '#lib/i18n-routing';
 	import { palette } from '#lib/Palette.svelte';
+	import { here } from '#lib/trail/here.svelte';
 	import Icon from './Icon.svelte';
 
 	let { path, home, products }: { path: string; home: boolean; products: Work[] } = $props();
 	let menu: HTMLDivElement;
+	let projects: HTMLButtonElement;
 	// Over the scenery the bar is only its words; on the page below it stands on cream.
 	let scrolled = $state(0);
 	let height = $state(0);
@@ -17,6 +19,14 @@
 		['/packages', 'nav.packages'],
 		['/clients', 'nav.clients']
 	];
+	/** The switcher takes the address along to the other language, so it has to name the stop. */
+	const mark = () => {
+		if (here.stop) history.replaceState(history.state, '', `#${here.stop}`);
+	};
+	/** Tab leads out of the menu to what lies under it. */
+	const leave = ({ relatedTarget: to }: FocusEvent) => {
+		if (to instanceof Node && to !== projects && !menu.contains(to)) menu.hidePopover();
+	};
 </script>
 
 <svelte:window bind:scrollY={scrolled} bind:innerHeight={height} />
@@ -25,14 +35,14 @@
 <header class={{ home, past }}>
 	<a class="mark" href={home ? '#top' : to('/')}><Icon name="heart" />zaur.app</a>
 	<nav aria-label={t('nav.sections')}>
-		<button class="projects" type="button" popovertarget="projects" aria-label={t('trail.projects')}>
+		<button class="projects" type="button" bind:this={projects} popovertarget="projects" aria-label={t('trail.projects')}>
 			<span>{t('trail.projects')} <Icon name="chevron" /></span>
 			<i><Icon name="menu" /></i>
 		</button>
 		{#each pages as [href, label] (href)}
 			<a href={to(href)} aria-current={path === href ? 'page' : undefined}>{t(label)}</a>
 		{/each}
-		<div id="projects" popover bind:this={menu}>
+		<div id="projects" popover bind:this={menu} onfocusout={leave}>
 			{#each products as w (w.id)}
 				<!-- The name leads to its place on the trail, the arrow straight to the thing itself. -->
 				<div class="row">
@@ -57,7 +67,7 @@
 	>
 		<Icon name="search" />
 	</button>
-	<span class="lang">
+	<span class="lang" onchangecapture={mark}>
 		<LocaleSwitcher {i18n} {routing} labels={short} label={t('nav.language')} />
 		<Icon name="chevron" />
 	</span>
@@ -176,6 +186,8 @@
 	.lang {
 		position: relative;
 		--asini-font-sans: inherit;
+		/* The switcher's own focus ring. */
+		--asini-accent: currentColor;
 	}
 	.lang :global(select) {
 		appearance: none;
@@ -264,7 +276,7 @@
 	header :focus-visible {
 		outline-color: currentColor;
 	}
-	@media (max-width: 760px) {
+	@media (max-width: 760px), (max-width: 40rem) {
 		nav {
 			order: 1;
 		}
@@ -276,14 +288,14 @@
 		.search {
 			padding: 0;
 			justify-content: center;
-			width: 2rem;
+			width: 44px;
 		}
 		.projects i {
 			display: flex;
 			font-size: 1.25rem;
 		}
 		.projects {
-			width: 2rem;
+			width: 44px;
 			justify-content: flex-end;
 		}
 		.mobile {
@@ -292,7 +304,19 @@
 			margin-top: 0.4rem;
 		}
 		header {
-			gap: 0.9rem;
+			gap: 0.5rem;
+			/* The menu is drawn last here, and Tab gets to it last. */
+			reading-flow: flex-visual;
+		}
+	}
+	/* A phone with its text set very large: the heart alone stands for the name. */
+	@media (max-width: 18rem) {
+		.mark {
+			font-size: 0;
+		}
+		.mark :global(svg) {
+			width: 1.6rem;
+			height: 1.6rem;
 		}
 	}
 	@media (scripting: none) {

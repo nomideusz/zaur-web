@@ -231,6 +231,10 @@
 		.copy :global(h1) {
 			font-size: min(12.6vw, 5rem);
 		}
+		/* The longest words of the five languages: a third line would stand in the clouds. */
+		:global(:lang(uk)) .copy :global(h1) {
+			font-size: min(12.6vw, 4.2rem);
+		}
 		.copy :global(p) {
 			max-width: 38ch;
 			font-size: clamp(1.05rem, 4.2vw, 1.35rem);

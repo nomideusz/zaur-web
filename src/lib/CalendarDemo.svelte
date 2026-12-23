@@ -9,6 +9,7 @@
 	// machine around it, whatever calendar it came from; a drag is kept, and
 	// Download writes what it shows as an .ics.
 	import { parseIcs, toIcs, type TimelineEvent } from '@nomideusz/svelte-calendar';
+	import { calendarWords } from '#lib/calendar-words';
 	import { t } from '#lib/i18n';
 	import Toggle from '#lib/site/Toggle.svelte';
 
@@ -26,6 +27,7 @@
 		onpick?: (ev: TimelineEvent) => void;
 		onmove?: (ev: TimelineEvent) => void;
 	} = $props();
+	const words = $derived(calendarWords[new Intl.Locale(locale).language]);
 	const isBooked = (x: TimelineEvent) => (bookedId ? x.id === bookedId : +new Date(x.start) === bookedAt);
 	let box: HTMLElement;
 	let shown = $state<TimelineEvent[]>([]);
@@ -168,7 +170,7 @@
 </script>
 
 <div class="cal" bind:this={box}>
-	{#if events}<day-calendar {@attach dress} {events} {locale} view="week-planner" {height} {hours} mobile={desktop ? 'false' : 'auto'} pills={!desktop || boxWidth >= 900 ? 'true' : 'false'} days={desktop && !name ? '5' : '7'} readonly="false" mincolumnwidth={desktop ? '60' : '100'} oneventclick={pick} oneventmove={move}></day-calendar>{/if}
+	{#if events}<day-calendar {@attach dress} {events} {locale} labels={words && JSON.stringify(words)} view="week-planner" {height} {hours} mobile={desktop ? 'false' : 'auto'} pills={!desktop || boxWidth >= 900 ? 'true' : 'false'} days={desktop && !name ? '5' : '7'} readonly="false" mincolumnwidth={desktop ? '60' : '100'} oneventclick={pick} oneventmove={move}></day-calendar>{/if}
 </div>
 <!-- The class to click is the point; a calendar of your own waits behind this. -->
 <details class="ics how" open={!!note}>

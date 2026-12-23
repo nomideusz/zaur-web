@@ -1,6 +1,6 @@
 <script lang="ts">
 	// One walk through every stop. The page scrolls as any page does, one screen to a
-	// stop, so Page Down, hash links and the back button all work; the camera follows
+	// stop, so the wheel, hash links and the back button all work; the camera follows
 	// the scroll, and Zaur follows the path. Between two stops somebody always comes along
 	// (meetings.ts), and there is weather (air.ts). Without motion (or script) the same
 	// stops stand one under another.
@@ -9,6 +9,7 @@
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
 	import { meetings, mood, type View } from './meetings';
+	import { here } from './here.svelte';
 	import { behindMenu } from './menu';
 	import Place from './Place.svelte';
 	import { pathAt, type Scene } from './scenes';
@@ -156,7 +157,8 @@
 				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
 				shade.style.opacity = String(stops[i].scene.night ? 0 : dusk);
 				pane.style.transform = `translate3d(${x}px,0,0)`;
-				pane.style.opacity = String(ahead ? clamp((p - 0.6) / 0.34) : clamp(1 - p / 0.34));
+				// The words leave with their picture, and the next ones are there as soon as they stand on theirs.
+				pane.style.opacity = String(ahead ? clamp((p - 0.5) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
 				// What stands on the path itself is gone before he walks through it.
 				if (i === 0) pane.style.setProperty('--clear', String(clamp(1 - p / 0.09)));
 			});
@@ -319,6 +321,9 @@
 			});
 		}
 		configure();
+		// A link may have led to a stop before there was anybody to listen for it.
+		const landed = stops.findIndex(({ id }) => id === document.activeElement?.id);
+		if (landed >= 0) enter(landed);
 
 		const resize = new ResizeObserver(() => {
 			measure();
@@ -330,8 +335,25 @@
 		if (page) resize.observe(page);
 		motion.addEventListener('change', configure);
 		addEventListener('scroll', schedule, { passive: true });
+		// A page is a screen, and a screen is a stop: the browser's own Page Down stops an
+		// eighth short of that, and after a few presses halfway between two places.
+		function turnPage(event: KeyboardEvent) {
+			const { key, shiftKey, target: on } = event;
+			const space = key === ' ';
+			if (!(space || ((key === 'PageDown' || key === 'PageUp') && !shiftKey))) return;
+			if (!animated || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+			if (!(on instanceof Element) || on.closest('select, input, textarea, [popover]') || (space && on.closest('button')) || document.querySelector('dialog[open]')) return;
+			const at = -journey.getBoundingClientRect().top / unit;
+			const to = key === 'PageUp' || (space && shiftKey) ? Math.ceil(at - 0.02) - 1 : Math.floor(at + 0.02) + 1;
+			// Beyond the last stop there is only the foot of the page.
+			if (to < 0 || to > end) return;
+			event.preventDefault();
+			scrollBy({ top: (to - at) * unit, behavior: 'instant' });
+		}
+		addEventListener('keydown', turnPage);
 		return () => {
 			removeEventListener('scroll', schedule);
+			removeEventListener('keydown', turnPage);
 			motion.removeEventListener('change', configure);
 			resize.disconnect();
 			cancelAnimationFrame(frame);
@@ -339,6 +361,17 @@
 		};
 	});
 
+	$effect(() => {
+		here.stop = active ? stops[active].id : '';
+		// In Firefox the link is there before he is, and words out of sight take no focus.
+		if (document.activeElement?.id === stops[active].id) enter(active);
+		return () => (here.stop = '');
+	});
+
+	/** Whoever follows a link to a stop goes on from there, with Tab too: the words are the place. */
+	function enter(i: number) {
+		document.getElementById(`name-${stops[i].id}`)?.focus({ preventScroll: true });
+	}
 	/** Tab reaches the links of every stop, and he walks to the one that has the focus. */
 	function arrive(i: number, event: FocusEvent) {
 		if (!animated || i === active || (event.target as Element).closest('dialog')) return;
@@ -353,9 +386,13 @@
 
 <div class={['journey', { animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
 	{#each stops as stop, i (stop.id)}
-		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i}></div>
+		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i} onfocus={() => enter(i)}></div>
 	{/each}
 	<div class="stage" bind:this={stage}>
+		<!-- First, so whoever needs it still does not have to go through ten stops to it. -->
+		<button class="wind" type="button" bind:this={breeze} hidden={!animated} aria-label={t(wind.on ? 'trail.still' : 'trail.blow')} title={t(wind.on ? 'trail.still' : 'trail.blow')} onclick={turn}>
+			<Icon name={wind.on ? 'pause' : 'play'} />
+		</button>
 		{#each stops as { id, scene }, i (id)}
 			<section
 				class={{ on: i === seen.west || i === seen.east, night: scene.night, late: scene.late, current: active === i }}
@@ -404,9 +441,6 @@
 			{/key}
 		</div>
 		<div class="gate" bind:this={gate} hidden={!animated}></div>
-		<button class="wind" type="button" bind:this={breeze} hidden={!animated} aria-label={t(wind.on ? 'trail.still' : 'trail.blow')} title={t(wind.on ? 'trail.still' : 'trail.blow')} onclick={turn}>
-			<Icon name={wind.on ? 'pause' : 'play'} />
-		</button>
 	</div>
 </div>
 
@@ -656,8 +690,12 @@
 	.wind:hover {
 		background: var(--forest);
 	}
-	.wind:focus-visible {
-		outline-color: var(--cream);
+	/* Over a picture one ring is lost on the bright or on the dark parts: a light one on a dark band is not. */
+	.wind:focus-visible,
+	.walker :global(button:focus-visible) {
+		outline: 2px solid var(--cream);
+		outline-offset: 2px;
+		box-shadow: 0 0 0 6px var(--forest);
 	}
 	.wind[hidden] {
 		display: none;
@@ -678,6 +716,9 @@
 	/* After the last stop the picture stays, first for a rest and then while the foot of
 	   the page comes up over the grass. */
 	.animated {
+		/* Never taller than the window, however large the visitor's text is. */
+		--height: 100dvh;
+		--unit: 100svh;
 		height: calc(var(--unit) * (var(--count) - 1) + var(--height) + 30svh + var(--tail, 0px));
 		margin-bottom: calc(-1 * var(--tail, 0px));
 	}

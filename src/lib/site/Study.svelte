@@ -12,9 +12,11 @@
 
 	let { w, live, total }: { w: Work; live: string[]; total: number } = $props();
 
-	const title = $derived(w.site ?? host(w.href));
+	const title = $derived(w.title ?? host(w.href));
 	const view = $derived(w.view ?? w.href);
 	const demos = $derived(w.demos ?? []);
+	// Where the product asks for an account first, its demo is the door.
+	const door = $derived(demos[0]?.href ?? w.href);
 </script>
 
 <article>
@@ -31,7 +33,8 @@
 				</ul>
 			{/if}
 			<p class="go">
-				<a class="act" href={w.href}>{t('work.open', { host: host(w.href) })}<Icon name="open" /></a>
+				<a class="act" href={door}>{t('work.open', { host: host(door) })}<Icon name="open" /></a>
+				{#if door !== w.href}<a href={w.href}>{t('work.open', { host: host(w.href) })}</a>{/if}
 				{#if w.also}<a href={w.also}>{t('work.open', { host: host(w.also) })}</a>{/if}
 				{#if w.source}<a href={w.source}>{t('work.source')}</a>{/if}
 			</p>
@@ -43,7 +46,7 @@
 				{#each demos as d (d.href)}
 					<figure>
 						{#if live.includes(d.href)}
-							<Live href={d.href} name={d.name} label={d.label} shot={shot(d.id)} phone={phoneFor(d.id)} />
+							<Live href={d.href} name={d.name} shot={shot(d.id)} phone={phoneFor(d.id)} />
 						{:else}
 							<a class="window still" href={d.href} aria-label={d.name}><Still src={shot(d.id)!} top /></a>
 						{/if}
