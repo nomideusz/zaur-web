@@ -17,6 +17,8 @@
 	let turned = $state(0);
 	const loaded = $derived(placed || played);
 	const long = 720;
+	/** His hand lies on the wheel, which turns under it. */
+	const hand = { boards: [], rounds: [[70.6, 44, 3.4]] as [number, number, number][] };
 	let slot = $state<ReturnType<typeof Spot>>();
 	let knight = $state<ReturnType<typeof Spot>>();
 	/** Which pipe sounds is how high the star stands. */
@@ -82,7 +84,7 @@
 		...bulbs.map(([x, y, ink], i) => ({ at: [x, y, 7, 13] as [number, number, number, number], ink, on: played || (heard >= 0 && heard % 6 === i) ? 1 : 0 }))
 	]}
 	wheels={[{ at: [69.4, 56.6, 5.75], turn: turned, spokes: free ? 0 : 8 }]}
-	front={{ boards: [], rounds: [[70.6, 44, 3.4]] }}
+	front={hand}
 >
 	{#if loaded}
 		<div class="card" aria-hidden="true"><i style:translate="{-Math.min(1, (turned % long) / long + (played && !placed ? 1 : 0)) * 62}% 0"></i></div>

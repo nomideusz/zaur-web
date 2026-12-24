@@ -263,6 +263,8 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 	const onward = later.sort((a, b) => Math.abs(plates.indexOf(a) - from) - Math.abs(plates.indexOf(b) - from));
 	for (const one of scene.children) one.visible = false;
 	const rest = rehearse(stage, scene, camera, onward.flatMap(({ objects }) => objects));
+	// Whoever shows the film asks how this went. It may go wrong before anybody has asked.
+	rest.catch(() => {});
 
 	let shot: Shot | undefined;
 	let spot: Spot;

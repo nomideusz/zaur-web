@@ -1,7 +1,7 @@
 // Any of the deeper rooms: a painted picture with its depth, room to lean in, wheels that
 // turn, lamps that can be lit, and as much of the dark as the hour asks for. One canvas
 // serves them all, and goes from door to door.
-import { Camera, Mesh, PlaneGeometry, Scene, type Texture, Vector2, Vector3, Vector4 } from 'three';
+import { Camera, CanvasTexture, LinearFilter, Mesh, NoColorSpace, PlaneGeometry, Scene, type Texture, Vector2, Vector3, Vector4 } from 'three';
 import { negative } from '../rooms';
 import perched from '../props/perched.webp';
 import raven from '../props/raven.webp';
@@ -10,8 +10,6 @@ import { breath, noise, paint, picture, projector, rehearse, relief } from './gl
 const maps = import.meta.glob('./*-depth.webp', { eager: true, import: 'default' }) as Record<string, string>;
 const mostLamps = 8;
 const mostWheels = 6;
-const mostBoards = 8;
-const mostRounds = 2;
 const mostCovers = 2;
 
 /** A light: its middle and its reach in percent of the picture, its colour, and how much of it there is. */
@@ -42,35 +40,14 @@ export const honey: [number, number, number] = [1, 0.74, 0.4];
 /** What the shader and the page's own things on top must agree on. */
 export const lean = { x: 0.03, y: 0.021, still: 0.62 };
 
-const inside = /* glsl */ `
-uniform sampler2D art, map;
-uniform vec2 size, push;
-uniform float time, dark;
-uniform vec4 lampAt[${mostLamps}], lampInk[${mostLamps}], wheels[${mostWheels}], drift, cover[${mostCovers}];
-uniform vec3 cloth[${mostCovers}];
-uniform float spokes[${mostWheels}];
-uniform vec4 boards[${mostBoards}], rounds[${mostRounds}];
+/** Rooms with wheels that turn. They take the graphics card four times as long to get ready, so the others do without. */
+const mills = new Set(['works', 'backstage']);
+const hidden = /* glsl */ `
+uniform sampler2D front;
 // Something stands before the wheels here.
-bool hidden(vec2 p) {
-	for (int i = 0; i < ${mostBoards}; i++) if (p.x > boards[i].x && p.x < boards[i].z && p.y > boards[i].y && p.y < boards[i].w) return true;
-	for (int i = 0; i < ${mostRounds}; i++) if (length((p - rounds[i].xy) * vec2(1.7769, 1.)) < rounds[i].z) return true;
-	return false;
-}
-out vec4 ink;
-${noise}
-vec2 fold(vec2 u) { return .004 + .992 * (1. - abs(mod(u, 2.) - 1.)); }
-float depthAt(vec2 u) { return texture(map, fold(u)).r; }
-${relief}
-void main() {
-	vec2 at = vec2(gl_FragCoord.x / size.x, 1. - gl_FragCoord.y / size.y);
-	vec3 hit = meet(at, push, ${lean.still});
-	vec2 s = hit.xy;
-	if (drift.w > 0.) {
-		float open = smoothstep(drift.x - .03, drift.x + .03, s.y) * smoothstep(drift.y + .03, drift.y - .03, s.y) * smoothstep(drift.z, drift.z * .6, hit.z);
-		s += open * drift.w * (vec2(haze(s * vec2(5., 11.) + vec2(time * .07, 0.)), haze(s * vec2(6., 13.) - vec2(time * .05, 7.))) - .5) * vec2(.03, .014);
-	}
-	vec3 c = texture(art, fold(s)).rgb;
-	for (int i = 0; i < ${mostCovers}; i++) if (cloth[i].z > 0.) c = mix(c, texture(art, fold(s + cloth[i].xy)).rgb, cloth[i].z * smoothstep(1., .7, length((s - cover[i].xy) / cover[i].zw)));
+bool hidden(vec2 p) { return textureLod(front, p, 0.).r > .5; }
+`;
+const turning = /* glsl */ `
 	for (int i = 0; i < ${mostWheels}; i++) {
 		vec4 w = wheels[i];
 		if (w.z <= 0. || w.w == 0.) continue;
@@ -87,9 +64,34 @@ void main() {
 			from = w.xy + mat2(a, -b, b, a) * q / vec2(1.7769, 1.);
 			if (!behind || !hidden(from)) break;
 		}
-		vec3 turned = texture(art, fold(from)).rgb;
+		vec3 turned = textureLod(art, fold(from), 0.).rgb;
 		c = mix(c, turned, smoothstep(w.z, w.z * .975, r));
 	}
+`;
+const inside = (wheels: boolean) => /* glsl */ `
+uniform sampler2D art, map;
+uniform vec2 size, push;
+uniform float time, dark;
+uniform vec4 lampAt[${mostLamps}], lampInk[${mostLamps}], wheels[${mostWheels}], drift, cover[${mostCovers}];
+uniform vec3 cloth[${mostCovers}];
+uniform float spokes[${mostWheels}];
+${wheels ? hidden : ''}
+out vec4 ink;
+${noise}
+vec2 fold(vec2 u) { return .004 + .992 * (1. - abs(mod(u, 2.) - 1.)); }
+float depthAt(vec2 u) { return textureLod(map, fold(u), 0.).r; }
+${relief}
+void main() {
+	vec2 at = vec2(gl_FragCoord.x / size.x, 1. - gl_FragCoord.y / size.y);
+	vec3 hit = meet(at, push, ${lean.still});
+	vec2 s = hit.xy;
+	if (drift.w > 0.) {
+		float open = smoothstep(drift.x - .03, drift.x + .03, s.y) * smoothstep(drift.y + .03, drift.y - .03, s.y) * smoothstep(drift.z, drift.z * .6, hit.z);
+		s += open * drift.w * (vec2(haze(s * vec2(5., 11.) + vec2(time * .07, 0.)), haze(s * vec2(6., 13.) - vec2(time * .05, 7.))) - .5) * vec2(.03, .014);
+	}
+	vec3 c = textureLod(art, fold(s), 0.).rgb;
+	for (int i = 0; i < ${mostCovers}; i++) if (cloth[i].z > 0.) c = mix(c, textureLod(art, fold(s + cloth[i].xy), 0.).rgb, cloth[i].z * smoothstep(1., .7, length((s - cover[i].xy) / cover[i].zw)));
+	${wheels ? turning : ''}
 	vec3 lit = vec3(0);
 	float reached = 0.;
 	for (int i = 0; i < ${mostLamps}; i++) {
@@ -125,17 +127,21 @@ async function createChamber() {
 		lampInk: { value: vectors(mostLamps) },
 		wheels: { value: vectors(mostWheels) },
 		spokes: { value: Array<number>(mostWheels).fill(0) },
-		boards: { value: vectors(mostBoards) },
-		rounds: { value: vectors(mostRounds) },
+		front: { value: null as Texture | null },
 		drift: { value: new Vector4() },
 		cover: { value: vectors(mostCovers) },
 		cloth: { value: Array.from({ length: mostCovers }, () => new Vector3()) }
 	};
 	const scene = new Scene();
 	const camera = new Camera();
-	const wall = new Mesh(new PlaneGeometry(1, 1), paint(u, 'in vec3 position; void main() { gl_Position = vec4(position.xy * 2., 0, 1); }', inside, true));
-	wall.frustumCulled = false;
-	scene.add(wall);
+	const wall = (wheels: boolean) => {
+		const one = new Mesh(new PlaneGeometry(1, 1), paint(u, 'in vec3 position; void main() { gl_Position = vec4(position.xy * 2., 0, 1); }', inside(wheels), true));
+		one.frustumCulled = one.visible = false;
+		scene.add(one);
+		return one;
+	};
+	const still = wall(false);
+	const mill = wall(true);
 
 	// The bird is measured in points of a picture this large.
 	const paper = new Vector2(1672, 941);
@@ -159,7 +165,7 @@ async function createChamber() {
 
 	type Set = { art: Texture; map: Texture; near: (x: number, y: number) => number };
 	const sets = new Map<string, Promise<Set>>();
-	let first: Promise<void> | undefined;
+	const ready = new Map<Mesh, Promise<void>>();
 	/** A room's picture and depth, on the graphics card before anybody goes in. The last few are kept. */
 	function load(id: string) {
 		let set = sets.get(id);
@@ -178,8 +184,13 @@ async function createChamber() {
 					stage.initTexture(file);
 					(file.image as ImageBitmap).close();
 				}
-				first ??= ((u.art.value = art), (u.map.value = map), rehearse(stage, scene, camera, [wall]));
-				await first;
+				const wall = mills.has(id) ? mill : still;
+				if (!ready.has(wall)) {
+					u.art.value ??= art;
+					u.map.value ??= map;
+					ready.set(wall, rehearse(stage, scene, camera, [wall]));
+				}
+				await ready.get(wall);
 				if (id === 'roof') await hatch();
 				return { art, map, near: (x: number, y: number) => data[(Math.min(58, Math.max(0, Math.round(y * 58))) * 104 + Math.min(103, Math.max(0, Math.round(x * 103)))) * 4]! / 255 };
 			})();
@@ -190,9 +201,37 @@ async function createChamber() {
 		if (sets.size > 5) {
 			const [old, gone] = sets.entries().next().value!;
 			sets.delete(old);
-			void gone.then(({ art, map }) => (art.dispose(), map.dispose())).catch(() => {});
+			void gone.then(({ art, map }) => {
+				// Its file is closed by now, so nothing may be drawn with it again.
+				if (u.art.value === art) u.art.value = u.map.value = null;
+				art.dispose();
+				map.dispose();
+			}).catch(() => {});
 		}
 		return set;
+	}
+
+	// What stands before the wheels never moves: it is cut out once, white on black.
+	const paperwork = document.createElement('canvas');
+	paperwork.width = 1672;
+	paperwork.height = 941;
+	const scissors = paperwork.getContext('2d', { willReadFrequently: true })!;
+	const front = (u.front.value = new CanvasTexture(paperwork));
+	front.colorSpace = NoColorSpace;
+	front.flipY = front.generateMipmaps = false;
+	front.minFilter = LinearFilter;
+	let shape: Look['front'];
+	function cut({ boards, rounds }: NonNullable<Look['front']>) {
+		scissors.fillStyle = '#000';
+		scissors.fillRect(0, 0, 1672, 941);
+		scissors.fillStyle = '#fff';
+		for (const [x, y, x2, y2] of boards) scissors.fillRect(x * 16.72, y * 9.41, (x2 - x) * 16.72, (y2 - y) * 9.41);
+		for (const [x, y, r] of rounds) {
+			scissors.beginPath();
+			scissors.arc(x * 16.72, y * 9.41, r * 16.72, 0, 7);
+			scissors.fill();
+		}
+		front.needsUpdate = true;
 	}
 
 	let last = 0;
@@ -255,14 +294,7 @@ async function createChamber() {
 				turns[i] = turns[i] === undefined ? wheel.turn : go(turns[i]!, wheel.turn, 14);
 				u.wheels.value[i]!.set(wheel.at[0] / 100, wheel.at[1] / 100, (wheel.at[2] / 100) * 1.7769, (turns[i]! * Math.PI) / 180);
 			}
-			u.boards.value.forEach((one, i) => {
-				const [x, y, x2, y2] = look.front?.boards[i] ?? [0, 0, 0, 0];
-				one.set(x / 100, y / 100, x2 / 100, y2 / 100);
-			});
-			u.rounds.value.forEach((one, i) => {
-				const [x, y, r] = look.front?.rounds[i] ?? [0, 0, 0];
-				one.set(x / 100, y / 100, (r / 100) * 1.7769, 0);
-			});
+			if (look.front && look.front !== shape) cut((shape = look.front));
 			if (look.drift) u.drift.value.set(look.drift[0] / 100, look.drift[1] / 100, look.drift[2], look.drift[3]);
 			else u.drift.value.w = 0;
 			u.cloth.value.forEach((cloth, i) => {
@@ -288,6 +320,8 @@ async function createChamber() {
 					bird.pose(time + 20, dt, { x, y, size: it.size * 16.72 }, eye, undefined, dark * 0.9);
 				}
 			}
+			mill.visible = look.wheels.length > 0;
+			still.visible = !mill.visible;
 			stage.render(scene, camera);
 			return at;
 		}
