@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: BEHIND a huge open-air cinema screen in a mountain meadow at blue hour, camera straight on: we see the BACK of the big white cloth in the centre, softly glowing cream from the film projected on its other side, empty of any picture, held by a tall weathered timber scaffolding with diagonal braces and ropes. The cloth takes the central 56% of the picture width and stands from 14% to 66% of its height. In the foreground tall dark grass and poppies, a wooden ladder leaning on the scaffolding at the right, and at the left a small folding stool with an old thermos flask. Deep teal sky with a few stars above.",
+  "references": [
+    "rooms/theater.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

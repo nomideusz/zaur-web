@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "Edit this reference photograph with surgical precision. Exactly the same frame, cropping, aspect, scale, shape and placement of every object, the footpath in exactly the same place, same worn 1960s Technicolor film stock and grain. No text. It is the same workshop on a clear night. Outside the window the rain has stopped: a deep blue starry night with a low moon over the hills. The green hanging lamp is switched OFF and dark. Cold moonlight from the window and one tiny warm glow are the only light. The little red model house on the bench stands exactly where it was, its double doors shut, its window dark. On the pegboard at the right the electric drill is GONE and only its bare wooden peg is left. Everything else unchanged.",
+  "references": [
+    "rooms/fixtar.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

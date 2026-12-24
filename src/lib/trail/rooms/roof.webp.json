@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: High on the roof of an old Italian castle tower at golden noon, camera straight on at low height behind a weathered stone parapet. On the wide stone ledge in the foreground, across the lower third, lies a raven's secret hoard of stolen shiny things: silver spoons, brass buttons, gold coins, a few marbles, a thimble, a broken pocket mirror, one poppy-red glass bead, black feathers. In the very centre of the hoard an EMPTY clear patch of stone, about 14% of the picture wide. Just above the hoard, at the left of the centre, a thick horizontal weathered wooden beam end sticks into the picture as a perch, EMPTY, no bird. Behind: far golden hills, cypresses, tiled roofs far below, a huge calm sky with sculpted cumulus clouds.",
+  "references": [
+    "rooms/kruk.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

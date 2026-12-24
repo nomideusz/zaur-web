@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: A big attic under old roof beams at blue dusk, camera straight on. Exactly in the centre a very large ROUND window with a cross frame, looking out over dark hills to a far hill town with one tiny white tower under a teal sky. On the wide wooden sill in front of the window, in the centre, one empty brass candle holder without a candle. To the left an open travelling trunk lined with poppy-red velvet, empty, its inside clearly visible and catching the light. To the right a birdcage with its door open, hat boxes, a rocking horse under a sheet, a stack of picture frames turned to the wall. Dust in the last light.",
+  "references": [
+    "rooms/zaur.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { t } from '#lib/i18n';
 	import { negative, warm } from '../rooms';
 	import { focus, type Play } from './journal.svelte';
+	import { visit } from './go';
 	import { arrows, grip } from './hands';
 
 	let { discover }: Play = $props();
@@ -26,7 +26,7 @@
 		tap: () => settle(nearest + 1)
 	});
 	function travel() {
-		goto(location.href, { shallow: true, state: { room: place } });
+		void visit(place);
 	}
 </script>
 

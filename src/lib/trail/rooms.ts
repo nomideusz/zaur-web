@@ -20,13 +20,20 @@ export function negative(id: string) {
 	return stills[`./rooms/${id}.webp`] as string;
 }
 
-const warmed = new Set<string>();
+/** The rooms behind the rooms, all drawn by film/chamber.ts. */
+export const deep = new Set(['drawer', 'desk', 'stairs', 'attic', 'works', 'roof', 'within', 'clouds', 'glass', 'behind', 'wings', 'backstage']);
+
+const warmed = new Map<string, Promise<unknown>>();
+/** Fetch a room before anybody is in it. Settles when its picture can be shown. */
 export function warm(id: string) {
-	if (warmed.has(id)) return;
-	warmed.add(id);
+	const before = warmed.get(id);
+	if (before) return before;
 	void import('./play/Scene.svelte').catch(() => warmed.delete(id));
+	if (deep.has(id)) void import('./film/chamber').then(async (film) => (await film.chamber()).load(id)).catch(() => {});
 	if (id === 'kruk') void import('./film/loft').then((film) => film.loft()).catch(() => {});
 	const image = new Image();
-	image.onerror = () => warmed.delete(id);
 	image.src = negative(id);
+	const ready = image.decode().catch(() => warmed.delete(id));
+	warmed.set(id, ready);
+	return ready;
 }

@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: Inside the clock room of an old Italian tower, camera straight on. In the centre stands one big antique iron and brass tower-clock movement, its large toothed brass wheels all seen perfectly FRONT-ON as true circles. On the left of the movement one very large brass spoked wheel. Exactly in the centre of the movement a bare short steel axle sticks out towards the camera with NO wheel on it: a clearly visible round gap between the other wheels, with dark behind. To the right of the gap a small round blank cream enamel setting dial, front-on, with no hands and no numerals, only small marks. Below the gap a square winding hole in a brass plate, empty. On the far right a wooden ladder goes up to an open hatch with bright daylight falling in. Hanging ropes and stone weights at the far left. One small poppy-red painted lever.",
+  "references": [
+    "rooms/kruk.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

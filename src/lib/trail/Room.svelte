@@ -2,15 +2,25 @@
 	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
 	import Icon from '#lib/site/Icon.svelte';
-	import { negative } from './rooms';
+	import { deep, negative, warm } from './rooms';
 	import type { Journal } from './play/journal.svelte';
+	import Guide from './play/Guide.svelte';
+	import { route, ways, type Item } from './play/quest';
+	import { recallSound, sound, turnSound } from './play/sound.svelte';
 
-	let { id, work, journal, moving }: {
+	let { id, from, work, journal, moving }: {
 		id: string;
+		/** The room somebody comes out of, if it is not the path. */
+		from?: string;
 		work?: Work;
 		journal: Journal;
 		moving: boolean;
 	} = $props();
+	// svelte-ignore state_referenced_locally (a room is made anew for every visit)
+	const back = !!from && route(from).includes(id);
+	/** Whoever only looks round sees nothing of the game: it begins with the first thing found. */
+	const playing = $derived(deep.has(id) || journal.done.length > 0);
+	let held = $state<Item>();
 
 	const scene = import('./play/Scene.svelte');
 	const found = $derived(journal.found.includes(id));
@@ -20,23 +30,46 @@
 
 	function open(dialog: HTMLDialogElement) {
 		dialog.showModal();
+		round();
+		recallSound();
 		return () => dialog.close();
 	}
+	/** Where the picture is wider than the screen, looking round starts in the middle of it. */
+	function round() {
+		view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+	}
+	function look(event: PointerEvent) {
+		if (event.pointerType === 'touch' || view.scrollWidth <= view.clientWidth) return;
+		view.scrollLeft = (event.clientX / view.clientWidth) * (view.scrollWidth - view.clientWidth);
+	}
+	let view: HTMLDivElement;
+	// The rooms that can be reached from here are fetched while somebody looks round.
+	$effect(() => {
+		if (!loaded || !playing) return;
+		const on = ways.filter((way) => way.from === id && journal.open(way.to)).map(({ to }) => to);
+		const soon = setTimeout(() => on.forEach((room) => void warm(room)), 400);
+		return () => clearTimeout(soon);
+	});
 
 	function light(event: PointerEvent) {
+		look(event);
 		if (!moving || event.pointerType === 'touch') return;
 		ray.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
 	}
 </script>
 
 <dialog
-	class={['room', id, { moving, loaded }]}
+	class={['room', id, { moving, loaded, back, inner: from }]}
 	aria-label={t('door.' + id)}
 	{@attach open}
-	oncancel={(e) => { e.preventDefault(); history.back(); }}
+	oncancel={(e) => {
+		e.preventDefault();
+		if (held) held = undefined;
+		else history.back();
+	}}
 	onpointermove={light}
 >
-	<div class="aperture" aria-busy={!loaded && !failed}>
+	<div class="aperture" aria-busy={!loaded && !failed} bind:this={view}>
 		<div class="negative" style:--negative="url({negative(id)})">
 			<img class="still" src={negative(id)} fetchpriority="high" alt="" onload={() => loaded = true} onerror={() => failed = true} />
 			{#if loaded}
@@ -54,8 +87,9 @@
 				{/await}
 			{/if}
 		</div>
-		<div class="ray" bind:this={ray}></div>
 	</div>
+	<div class="vignette"></div>
+	<div class="ray" bind:this={ray}></div>
 
 	{#if work && (found || failed)}
 		<a class="signature" href={work.demos?.[0].href ?? work.href}>
@@ -66,6 +100,18 @@
 	<button class="exit" type="button" aria-label={t('trail.close')} onclick={() => history.back()}>
 		<Icon name="close" />
 	</button>
+	{#if playing}
+		<button class="exit sound" type="button" aria-label={t('hint.sound')} aria-pressed={sound.on} onclick={turnSound}>
+			<Icon name={sound.on ? 'sound' : 'quiet'} />
+		</button>
+		<Guide {id} {journal} {moving} look={(item) => (held = item)} />
+		<p class="heard" aria-live="polite">{journal.heard}</p>
+		{#if held}
+			{#await import('./play/Hand.svelte') then { default: Hand }}
+				<Hand item={held} {moving} close={() => (held = undefined)} />
+			{/await}
+		{/if}
+	{/if}
 </dialog>
 
 <style>
@@ -94,8 +140,19 @@
 	dialog::backdrop {
 		background: transparent;
 	}
-	.moving {
+	.moving:not(.inner) {
 		animation: shutter 540ms ease-in-out both;
+	}
+	.exit.sound {
+		right: calc(max(1.25rem, env(safe-area-inset-right)) + 54px);
+	}
+	.heard {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	@keyframes shutter {
 		0%, 27% { opacity: 0; }
@@ -150,8 +207,7 @@
 	.moving .aperture[aria-busy="true"]::before {
 		animation: glow 900ms ease-in-out infinite alternate;
 	}
-	.aperture::after {
-		content: '';
+	.vignette {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
@@ -198,6 +254,26 @@
 	.moving.loaded .negative {
 		animation: arrive 1250ms var(--cut) both;
 	}
+	.moving.loaded.back .negative {
+		animation-name: leave;
+	}
+	@keyframes leave {
+		0% { opacity: 0; transform: scale(1.5); }
+		24% { opacity: 1; }
+		100% { transform: scale(1); }
+	}
+	/* Where it is cropped at the sides, the rest of the picture is a push away. */
+	@media (max-aspect-ratio: 4/3) {
+		.room:not(.contact) .aperture {
+			overflow: auto clip;
+			scrollbar-width: none;
+			overscroll-behavior: contain;
+		}
+		.room:not(.contact) .negative {
+			left: 0;
+			translate: 0 -50%;
+		}
+	}
 	@keyframes arrive {
 		0% { opacity: 0; transform: scale(1.16); }
 		24% { opacity: 1; }
@@ -216,7 +292,7 @@
 		transition: opacity .25s;
 	}
 	@media (hover: hover) {
-		.moving .aperture:hover .ray { opacity: 1; }
+		.moving .aperture:hover ~ .ray { opacity: 1; }
 	}
 	.exposure > * {
 		position: absolute;

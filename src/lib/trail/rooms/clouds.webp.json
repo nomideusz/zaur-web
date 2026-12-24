@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: A calm endless sea of clouds at deep blue night seen from a small weathered wooden jetty, camera straight on. The jetty leads from the bottom centre into the picture. At its end, in the centre, one small wooden rowing boat painted faded poppy red floats on the clouds as if on water, seen from the side, empty, with a tall thin pole at its bow carrying one unlit glass lantern. Far away dark mountain tops stand out of the clouds like islands. A thin crescent moon at the upper right, a few stars, large empty dark indigo-teal sky.",
+  "references": [
+    "rooms/dusk.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

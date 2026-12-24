@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: The entrance hall of a tall old stone house at night, camera straight on at eye level. Exactly in the centre stands a tall dark wooden longcase clock with a large round cream enamel dial facing the camera perfectly front-on, the dial completely BLANK: no hands, no numerals, only a thin ring of small minute marks. The dial is centred horizontally, about 11% of the picture wide, lit warmly. To the right a wooden staircase with a poppy-red runner climbs away up to a dark open landing with a warm glow above. Wet footprints lead from the front to the stairs. To the left a coat stand with one empty hook, a tall window with rain, a small lamp. Wallpaper in faded deep green.",
+  "references": [
+    "rooms/zaur.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

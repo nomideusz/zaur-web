@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: Inside the back of an enormous old wooden television set, as if it were a small theatre, camera straight on at the height of the parts. Exactly SEVEN identical large glass radio valves stand side by side in one straight, evenly spaced row across the middle of the picture, each about 9% of the picture wide, all dark and unlit, clear glass with fine metal filaments, standing in round brown bakelite sockets. The MIDDLE one, number four, is missing: its socket is empty. Coils of copper wire, dusty coloured cables and capacitors behind them in deep teal shadow. Wild flowers, ivy and fern have grown in among the parts at the left and right edges; the grass creeps in at the bottom. No television picture, no light from the valves.",
+  "references": [
+    "rooms/kompi.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

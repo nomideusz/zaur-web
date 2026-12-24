@@ -13,6 +13,7 @@
 	import { doors, flag, suitcase, warm } from './rooms';
 	import lantern from './props/lantern.webp';
 	import { Journal } from './play/journal.svelte';
+	import { stopOf } from './play/quest';
 	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
@@ -66,7 +67,17 @@
 	let mounted = $state(false);
 
 	const journal = new Journal();
-	const visiting = $derived(stops.find((stop) => stop.id === page.state.room));
+	/** The room somebody is in, and the stop they went in by: some rooms lie behind others. */
+	const room = $derived(page.state.room && journal.open(page.state.room) ? page.state.room : undefined);
+	const visiting = $derived(room ? stops.find((stop) => stop.id === stopOf(room)) : undefined);
+	let before = $state.raw<string>();
+	let within: string | undefined;
+	$effect.pre(() => {
+		if (room === within) return;
+		before = within;
+		within = room;
+	});
+	$effect(() => journal.keep());
 	let opener: HTMLButtonElement | undefined;
 	$effect(() => {
 		if (visiting || !opener) return;
@@ -135,6 +146,7 @@
 	onMount(() => {
 		const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
 		mounted = true;
+		journal.recall();
 		// Native sheets, search and the rooms all cover the landscape.
 		const cover = () => (covered = !!document.querySelector('dialog[open]'));
 		const observer = new MutationObserver(cover);
@@ -670,9 +682,9 @@
 	</div>
 </div>
 
-{#if mounted && visiting}
-	{#key visiting.id}
-		<Room id={visiting.id} work={visiting.work} {journal} moving={animated && wind.on} />
+{#if mounted && visiting && room}
+	{#key room}
+		<Room id={room} from={before} work={room === visiting.id ? visiting.work : undefined} {journal} moving={animated && wind.on} />
 	{/key}
 {/if}
 

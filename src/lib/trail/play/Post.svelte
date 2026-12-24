@@ -4,6 +4,7 @@
 	import { focus, type Play } from './journal.svelte';
 	import { clamp } from './hands';
 	import Card from './Card.svelte';
+	import Spot from './Spot.svelte';
 
 	let { journal, discover, moving }: Play = $props();
 	let open = $state(false);
@@ -84,6 +85,8 @@
 	</div>
 {:else}
 	<button class="prop seal" type="button" aria-label={t('object.zaur')} onclick={unfold} {@attach focus}></button>
+	<Spot at={[50.1, 96, 24, 9]} {journal} does="unlock" to="desk" label={journal.did('unlock') ? t('door.desk') : t('object.keyhole')} />
+	<Spot at={[53, 23, 30, 38]} {journal} to="stairs" label={t('door.stairs')} />
 {/if}
 
 <style>

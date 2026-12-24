@@ -7,7 +7,10 @@
 		menu: 'M2 5h20M2 12h20M2 19h20',
 		close: 'M5 5l14 14M19 5 5 19',
 		pause: 'M8 5v14M16 5v14',
-		play: 'M8 5l11 7-11 7V5Z'
+		play: 'M8 5l11 7-11 7V5Z',
+		back: 'M20 12H4M11 5l-7 7 7 7',
+		sound: 'M3 9v6h4l6 5V4L7 9H3ZM17 8.5a5 5 0 0 1 0 7M19.8 5.6a9 9 0 0 1 0 12.8',
+		quiet: 'M3 9v6h4l6 5V4L7 9H3ZM17 9.5l5 5M22 9.5l-5 5'
 	};
 	let { name }: { name: keyof typeof paths | 'heart' } = $props();
 </script>

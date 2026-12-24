@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: Camera looking STRAIGHT DOWN into one wide open wooden drawer of an old letter desk, the drawer filling the frame, its wooden sides visible near the edges, a small brass lock at the bottom edge. The drawer is packed on the left and on the right with bundles of old unsent letters and cream envelopes tied with thin poppy-red ribbon, blank, with wax seals. In the very centre between the bundles an EMPTY area of bare dark polished wood, about a quarter of the picture wide, with a soft pool of green-and-gold lamplight falling on it, where something could lie.",
+  "references": [
+    "rooms/zaur.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

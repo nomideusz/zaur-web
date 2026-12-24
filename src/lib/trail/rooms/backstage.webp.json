@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: Backstage in a big striped festival tent at night, almost dark, camera straight on. In the centre one magnificent old fairground barrel organ, carved wood in faded poppy red, cream and gold, with rows of brass pipes, seen front-on; in the middle of its front a wide horizontal dark brass slot for a punched card, empty. At its right side a big iron hand wheel with a wooden handle. Beside the wheel, on a wooden trunk at the right, sits one EMPTY old suit of knight's armour, helmet visor closed, slumped like someone who has waited very long, one steel gauntlet resting on the hand wheel, the other gauntlet open, palm up, on its knee. Strings of small coloured light bulbs hang across the top, all switched OFF. Costume trunks and folded canvas at the left. One small oil lamp gives the only light.",
+  "references": [
+    "rooms/festivals.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

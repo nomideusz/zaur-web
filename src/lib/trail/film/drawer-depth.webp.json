@@ -1,0 +1,6 @@
+{
+  "source": "scripts/depth.mjs",
+  "of": "rooms/drawer.webp",
+  "depth": "onnx-community/depth-anything-v2-small, run locally",
+  "createdAt": "2026-12-24"
+}

@@ -4,6 +4,7 @@
 	import { poses, walk } from '../frames';
 	import { focus, type Play } from './journal.svelte';
 	import { arrows, clamp, grip } from './hands';
+	import Spot from './Spot.svelte';
 
 	let { moving, journal, discover }: Play = $props();
 	let dark = $state(false);
@@ -76,6 +77,7 @@
 	<button type="button" class="prop bench" aria-label={t('object.walk')} {@attach table} onkeydown={(e) => arrows(e, (d) => walkTo(x + d * 6))}
 		onclick={(e) => { if (!e.detail) walkTo(x > 53 ? 43 : 60); }}></button>
 {/if}
+<Spot at={[33.9, 96, 20, 9]} upright={[43, 96]} {journal} to="drawer" label={t('door.drawer')} />
 
 <style>
 	.model { left: 53.5%; top: 57%; width: 26%; height: 34%; cursor: ew-resize; }

@@ -5,6 +5,7 @@
 	import { focus, type Play } from './journal.svelte';
 	import type { Loft } from '../film/loft';
 	import { grip, type Point } from './hands';
+	import Spot from './Spot.svelte';
 
 	let { moving, journal, discover }: Play = $props();
 	let veil: HTMLCanvasElement;
@@ -110,6 +111,8 @@
 <div class={['spark', { active: moving }]}></div>
 <button class="prop glass" type="button" aria-pressed={journal.moonlit} aria-label={t('object.kruk')} onpointermove={lean}
 	{@attach focus} {@attach polish}></button>
+<Spot at={[90.5, 34, 19, 56]} {journal} to="works" label={t('door.works')} />
+<Spot at={[7, 26, 15, 52]} {journal} to="works" label={t('door.works')} glint={false} />
 
 <style>
 	.loft { opacity: 0; }
