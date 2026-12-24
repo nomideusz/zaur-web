@@ -2,6 +2,7 @@
 // camera goes the p-th part of the way, so scrolling back sends them back too.
 import balloon from './props/balloon.webp';
 import cloud from './props/cloud.webp';
+import darker from './props/cloud-night.webp';
 import fox from './props/fox.webp';
 import knight from './props/knight.webp';
 import letter from './props/letter.webp';
@@ -28,6 +29,8 @@ export type View = {
 type Spot = { x: number; y: number; turn?: number; size?: number; fade?: number };
 export type Meeting = {
 	art: string;
+	/** The same one after dark. */
+	late?: string;
 	/** Its width against the picture's height, and its own height against its width. */
 	wide: number;
 	ratio: number;
@@ -80,6 +83,7 @@ const post = (i: number): Meeting => ({
 
 const mist = (i: number): Meeting => ({
 	art: cloud,
+	late: darker,
 	hour: 'both',
 	wide: [2.1, 1.5, 2.6, 1.8][i],
 	ratio: 506 / 900,

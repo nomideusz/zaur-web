@@ -52,9 +52,10 @@ export const breath = () => new Promise<void>((go) => setTimeout(() => ('request
 /**
  * Every first time happens here, a piece at a time and out of sight: the shaders are built
  * side by side while the page goes on, and then each draws once into a corner of memory.
- * Throws if any of it did not work.
+ * Throws if any of it did not work. `patient`: only while nobody is walking, for what the
+ * card needs a tenth of a second to take in.
  */
-export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Camera, objects: Object3D[]) {
+export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Camera, objects: Object3D[], patient = false) {
 	const known = (built.get(renderer) ?? built.set(renderer, new Set()).get(renderer))!;
 	const fresh = objects.filter((one) => {
 		// Things that look alike share one shader.
@@ -73,7 +74,7 @@ export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Ca
 	for (let tries = 0; tries < 2; tries++) {
 		for (const [i, one] of fresh.entries()) {
 			await ready[i];
-			await breath();
+			await (patient ? standing() : breath());
 			// In one go, so whatever is on the screen by now does not notice.
 			const shown = scene.children.map((other) => other.visible);
 			for (const other of scene.children) other.visible = other === one;
@@ -82,7 +83,7 @@ export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Ca
 			renderer.setRenderTarget(null);
 			scene.children.forEach((other, k) => (other.visible = shown[k]!));
 		}
-		await breath();
+		await finished(gl);
 		wrong = gl.getError();
 		if (!wrong || gl.isContextLost()) break;
 	}
@@ -92,6 +93,26 @@ export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Ca
 		throw new Error(`The graphics card could not draw it (${wrong}, ${broken.length} shaders broken). ${broken.map((one) => gl.getProgramInfoLog(one)).join(' ')}`);
 	}
 }
+
+let walked = -Infinity;
+if (typeof addEventListener === 'function') addEventListener('scroll', () => (walked = performance.now()), { passive: true });
+/** A quiet moment in which the page has not been scrolled for a while. */
+async function standing() {
+	do await breath();
+	while (performance.now() - walked < 260);
+}
+
+/** When the card has done what it was asked. Any question before that keeps the whole page waiting. */
+async function finished(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+	await breath();
+	if (!('fenceSync' in gl)) return;
+	const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+	if (!done) return;
+	gl.flush();
+	for (let i = 0; i < 100 && gl.getSyncParameter(done, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost(); i++) await breath();
+	gl.deleteSync(done);
+}
+
 const built = new WeakMap<WebGLRenderer, Set<string>>();
 
 export const quad = /* glsl */ `

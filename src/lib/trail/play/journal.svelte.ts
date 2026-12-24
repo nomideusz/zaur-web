@@ -13,7 +13,7 @@ export class Journal {
 	lanterns = $state(0);
 	/** The steps of quest.ts that are done, in the order they were. */
 	done = $state.raw<string[]>([]);
-	/** The lever by the clock has been put back to day. */
+	/** It is day again: morning came, or the lever by the clock has been pulled. */
 	day = $state(false);
 	/** For whoever listens to the page: what has just happened. */
 	heard = $state('');
@@ -21,8 +21,8 @@ export class Journal {
 	hint = $state('');
 
 	pocket = $derived(pocket(this.done));
-	/** Night falls when the clock runs, and lasts until somebody sits down on the bench. */
-	night = $derived(this.done.includes('time') && !this.done.includes('sit') && !this.day);
+	/** Night falls when the clock runs, and lasts until somebody sits down on the bench, or pulls the lever. */
+	night = $derived(this.done.includes('time') && !this.day);
 
 	remember(id: string) {
 		if (!this.found.includes(id)) this.found = [...this.found, id];
@@ -37,6 +37,7 @@ export class Journal {
 		if (!this.can(id)) return false;
 		this.done = [...this.done, id];
 		this.hint = '';
+		if (id === 'sit') this.day = true;
 		if (step[id]!.lights) this.remember(step[id]!.lights!);
 		return true;
 	}
@@ -50,7 +51,7 @@ export class Journal {
 			const done: string[] = [];
 			for (const id of kept.done) if (step[id] && can(done, id)) done.push(id);
 			this.done = done;
-			this.day = !!kept.day;
+			this.day = typeof kept.day === 'boolean' ? kept.day : done.includes('sit');
 			this.twilight = !!kept.twilight;
 			this.moonlit = !!kept.moonlit;
 			this.lanterns = Math.min(12, Number(kept.lanterns) || 0);

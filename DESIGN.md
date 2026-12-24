@@ -183,7 +183,20 @@ Keep these in order when changing a stop. The titles are in `say.*` and the cont
 | Friendly Festivals | Not on the poster. | Lanterns go up over a tent | A sea of mist |
 | The end | One seat free. | They sit on a bench with room for one more; the red frame closes | |
 
+### After dark
+The clock over the raven's hill has stopped. Whoever finds what it takes to start it has the night: the same ten stops, dark, with different things awake. Eight lights later there is something to go up to the bench for.
+
+| | What is found out | What it takes |
+|---|---|---|
+| By day | The workbench drawer has a key, the desk drawer behind the letterbox a crank, the attic a mirror. The raven on the roof trades for a cog | The clock is wound, and put to the time on the clock in the hall |
+| By night | A lamp, a breath, seven valves, a film, nine stars, an organ, a candle. Each lights its stop | What one room gives, another one needs |
+| At dawn | Zaur takes the free seat. It is the ninth photograph in the suitcase | All eight lights |
+
+The titles by night are in `night.*`. The person in red is nowhere to be seen until the end, and is not explained there either.
+
 ### Named Rules
+**The Nobody Asked Rule.** The game is never announced, advertised or counted. No score, no list of tasks, no “you found”. The walk, the products and the contact details are the same for whoever never notices it.
+
 **The Left-Behind Rule.** A stop has one short, slightly odd title. Leave the space below it for the actions. Project details live behind “Look inside”.
 
 **The Overheard Rule.** A title is something an adult might say in passing: concrete, dry, true of the product or the picture, with the other half left out. "Measure twice." never adds "cut once". No fairy-tale instructions, no riddles, no mood words. "One seat taken." at the cinema and "One seat free." at the end belong together; change both or neither. In other languages write the line that people there would say, not a translation.
@@ -310,6 +323,12 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 - The pale scene darkens towards the night beside it. The menu changes ink over the sky, each end on its own (`menu.ts`). Where neither ink reads well, a veil of plain sky comes in behind it.
 - Only the valley and flag need to load before the walk starts. The first movement brings the next landscape. Preload an interior when someone approaches its entrance with the pointer or keyboard. Pause the weather behind a dialog.
 
+- **The game** (`play/`): what can be done where, what it takes and what comes of it is plain data in `quest.ts`; the visitor's own progress is in `journal.svelte.ts`. Ask Zaur, in the corner of a room, and he looks towards the next thing. There is no text. Everything that is taken, turned or lit works with a finger and with the keyboard, and has a name for screen readers. Nothing depends on sound or on speed: a breath may be short, a wrong valve can be undone.
+- **The deep rooms** are painted, with depth from a map and real light (`film/chamber.ts`), and what can be picked up is solid (`film/objects.ts`). Where there is no WebGL the same picture and the same places are there, flat.
+- **The night** (`nights.ts`, `film/night.ts`) is a second picture over each stop, with the one light somebody has lit there. Its code and pictures are fetched when it gets dark, never before, and it is made ready while nobody is scrolling. The lever in the clockwork switches between day and night afterwards.
+
+**To add a room:** a picture in `rooms/<id>.webp` with its origin, its depth through `scripts/depth.mjs`, its id in `deep` in `rooms.ts`, a component made of `Chamber`, `Spot` and `Thing` in `play/Scene.svelte`, its way in `quest.ts`, and `door.<id>` in all five languages. By night, a stop's picture goes to `nights/` and its depth through `scripts/nights.mjs`. Run `pnpm test`.
+
 **To add a stop:**
 1. A picture that keeps the Scene Rule and the film look, as `src/lib/trail/<name>.webp`, with its origin beside it in `<name>.webp.json` (prompt, source, createdAt).
 2. An entry in `scenes.ts`: the colour at the very top, a 24px preview, the road's height at 0, 1/4, 1/2, 3/4 and the full width, and `night`, `late`, `has` or `rest` where needed.
@@ -370,3 +389,4 @@ A cream dialog over the scrim: the question, up to eight rows with a kind, a nam
 - **Don't** put words over the place, the trees or the path.
 - **Don't** let anything move for long that the wind button cannot stop.
 - **Don't** take over scrolling.
+- **Don't** hint on the trail that there is a game.

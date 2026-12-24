@@ -303,7 +303,7 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 			one.frustumCulled = one.visible = false;
 			scene.add(one);
 		}
-		await rehearse(stage, scene, camera, objects);
+		await rehearse(stage, scene, camera, objects, true);
 		nights = made;
 	}
 	/** Fetch a scene, and hand it to the graphics card in a quiet moment. */

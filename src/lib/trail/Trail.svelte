@@ -694,7 +694,7 @@
 		{/each}
 		{#each meetings as all, i (i)}
 			{#each all as who (who)}
-				<img class={['meet', { front: who.front, dim: fallen && who.hour === 'both' }]} src={animated && coming[i] && (who.hour === 'both' || (who.hour === 'night') === fallen) ? who.art : undefined} alt="" hidden={!animated} />
+				<img class={['meet', { front: who.front }]} src={animated && coming[i] && (who.hour === 'both' || (who.hour === 'night') === fallen) ? ((fallen && who.late) || who.art) : undefined} alt="" hidden={!animated} />
 			{/each}
 		{/each}
 		<canvas class="air" bind:this={sky} hidden={!animated} aria-hidden="true"></canvas>
@@ -1007,9 +1007,6 @@
 	}
 	.front {
 		z-index: 4;
-	}
-	.dim {
-		filter: grayscale(1) sepia(0.45) hue-rotate(165deg) saturate(1.5) brightness(0.42);
 	}
 	/* A light somebody has lit, where the page draws the pictures. */
 	.lamplight {

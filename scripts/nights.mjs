@@ -1,7 +1,7 @@
 // The same ten stops by night, for src/lib/trail/film/night.ts: node scripts/nights.mjs <depth folder>
 // The folder holds n-<stop>.png for each: depth-anything-v2-small run on nights/<stop>.webp, white being near.
 // Depth on the left, and on the right what the wind may bend: the same grass as by day.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const [folder] = process.argv.slice(2);
@@ -23,4 +23,18 @@ for (const stop of ['valley', 'studio', 'shop', 'mail', 'jobs', 'kompi', 'kruk',
 	}
 	await sharp(Buffer.from(pair), { raw: { width: w * 2, height: h, channels: 1 } }).webp({ quality: 86 }).toFile(file(`nights/${stop}-relief.webp`));
 	writeFileSync(file(`nights/${stop}-relief.webp.json`), `${JSON.stringify({ source: 'scripts/nights.mjs', of: `nights/${stop}.webp`, depth: 'onnx-community/depth-anything-v2-small, run locally', createdAt: new Date().toISOString().slice(0, 10) }, null, 2)}\n`);
+}
+
+// The cloud after dark: the same one, in the colour the night has.
+{
+	const { data, info } = await sharp(file('props/cloud.webp')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+	for (let i = 0; i < data.length; i += 4) {
+		const light = data[i] * 0.21 + data[i + 1] * 0.72 + data[i + 2] * 0.07;
+		data[i] = light * 0.31;
+		data[i + 1] = light * 0.4;
+		data[i + 2] = light * 0.46;
+	}
+	await sharp(data, { raw: info }).webp({ quality: 72, alphaQuality: 80, effort: 6 }).toFile(file('props/cloud-night.webp'));
+	const origin = JSON.parse(readFileSync(file('props/cloud.webp.json'), 'utf8'));
+	writeFileSync(file('props/cloud-night.webp.json'), JSON.stringify({ ...origin, edited: `${origin.edited} Darkened for the night by scripts/nights.mjs.` }, null, '\t') + '\n');
 }

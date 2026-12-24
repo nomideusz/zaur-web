@@ -1,0 +1,8 @@
+{
+	"model": "openai/gpt-image-2.6-sunburst",
+	"prompt": "A single soft drifting bank of white cloud and mist on a completely pure black background (#000000), wide panoramic shape, like one long low cloud seen from inside the weather. Faded 1960s Technicolor film look, cream-white with the faintest pink warmth, very soft feathery wisps that dissolve into the black on every side; nothing touches the edges of the frame. No ground, no sky, no horizon, no text, no border. Even black everywhere around the cloud.\n",
+	"size": "1536x864",
+	"createdAt": "2026-12-23",
+	"source": "Generated through OpenRouter; look taken from the owner’s own Midjourney board.",
+	"edited": "Painted on black; its light turned into transparency. Darkened for the night by scripts/nights.mjs."
+}
