@@ -5,7 +5,15 @@
 	// (meetings.ts), and there is weather (air.ts). Without motion (or script) the same
 	// stops stand one under another.
 	import { onMount, type Snippet } from 'svelte';
+	import { on } from 'svelte/events';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
+	import { doors, flag, suitcase, warm } from './rooms';
+	import lantern from './props/lantern.webp';
+	import { Journal } from './play/journal.svelte';
+	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
 	import { meetings, mood, type View } from './meetings';
@@ -16,7 +24,7 @@
 	import { recall, turn, wind } from './wind.svelte';
 	import Zaur from './Zaur.svelte';
 
-	type Stop = { id: string; scene: Scene };
+	type Stop = { id: string; scene: Scene; work?: Work };
 	let { stops, copy }: { stops: Stop[]; copy: Snippet<[number]> } = $props();
 
 	let journey: HTMLDivElement;
@@ -37,9 +45,9 @@
 	let dark = $state<{ west?: boolean; east?: boolean }>({});
 	/** Scenes whose picture has been asked for: those he has been near, or is on his way to. */
 	// svelte-ignore state_referenced_locally (the itinerary never changes)
-	const wanted = $state(stops.map((_, i) => i < 2));
+	const wanted = $state(stops.map((_, i) => i === 0));
 	/** The same for whoever comes along after each stop. */
-	const coming = $state(meetings.map((_, i) => i < 1));
+	const coming = $state(meetings.map(() => false));
 	/** What Zaur makes of whoever is passing. */
 	let feeling = $state<ReturnType<typeof mood>>();
 	/** The raven has left its post, or is not on it yet. */
@@ -48,12 +56,87 @@
 	let strokes = $state(0);
 	/** The film's own frame is round the picture, at both ends of the walk. */
 	let framed = $state(true);
+	let knocked = $state(false);
+	let covered = $state(false);
+	let mounted = $state(false);
+
+	const journal = new Journal();
+	const visiting = $derived(stops.find((stop) => stop.id === page.state.room));
+	let opener: HTMLButtonElement | undefined;
+	$effect(() => {
+		if (visiting || !opener) return;
+		// Native focus restoration can run after the dialog has left the tree.
+		const door = opener;
+		// Keep the same door for a later Forward → Back traversal.
+		const frame = requestAnimationFrame(() => door.focus({ preventScroll: true }));
+		return () => cancelAnimationFrame(frame);
+	});
+	async function through(door: HTMLButtonElement, id: string) {
+		if (visiting) return;
+		if (id === 'top') {
+			document.getElementById(stops[1].id)?.scrollIntoView({ behavior: 'instant' });
+			enter(1);
+			return;
+		}
+		// Editing the hash in the address bar creates a native entry with no
+		// route state. Give Back a landing place before pushing the room.
+		if (history.state === null) await goto(location.href, { shallow: true, replace: true });
+		opener = door;
+		door.focus({ preventScroll: true });
+		if (wind.on && animated && stage.animate) {
+			const box = door.getBoundingClientRect();
+			const x = box.left + box.width / 2;
+			const y = box.top + box.height / 2;
+			const dx = stage.clientWidth / 2 - x;
+			const dy = stage.clientHeight / 2 - y;
+			// Start at the real subject, even when the phone has cropped the picture.
+			stage.animate([
+				{ transformOrigin: `${x}px ${y}px`, transform: 'none' },
+				{ transformOrigin: `${x}px ${y}px`, transform: `translate(${dx}px,${dy}px) scale(2.65)` }
+			], { duration: 630, easing: 'cubic-bezier(.58,.04,.32,1)' });
+		}
+		await goto(location.href, { shallow: true, state: { room: id } });
+	}
+
+	// Knock anywhere on the landscape. Keep the written links and Zaur independent.
+	function workshop(pane: HTMLElement) {
+		let quiet: ReturnType<typeof setTimeout>;
+		const reset = () => {
+			clearTimeout(quiet);
+			knocked = false;
+		};
+		const off = on(pane, 'click', (event) => {
+			if (!(event.target instanceof Element) || event.target.closest('a, button:not(.door), dialog')) return;
+			const door = pane.querySelector<HTMLButtonElement>('.door');
+			if (!door) return;
+			if (!knocked && event.detail !== 0) {
+				warm('fixtar');
+				knocked = true;
+				quiet = setTimeout(reset, 1000);
+				return;
+			}
+			reset();
+			through(door, 'fixtar');
+		});
+		return () => {
+			off();
+			reset();
+		};
+	}
 
 	const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
 	const smooth = (n: number) => n * n * (3 - 2 * n);
 
 	onMount(() => {
 		const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 540px)');
+		mounted = true;
+		// Native sheets, search and the rooms all cover the landscape.
+		const cover = () => (covered = !!document.querySelector('dialog[open]'));
+		const observer = new MutationObserver(cover);
+		observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+		// A dynamically mounted dialog may have been detached before it closes.
+		observer.observe(journey.parentElement!, { childList: true });
+		cover();
 		const end = stops.length - 1;
 		const parts = [...stage.querySelectorAll<HTMLElement>(':scope > section')].map((section) => ({
 			section,
@@ -74,6 +157,7 @@
 
 		// The view, and the pictures as they lie in it at rest.
 		let vw = 0;
+		let vh = 0;
 		let unit = 1;
 		// The foot of the page comes up over the last picture, which stays where it is:
 		// how tall it is, and how much of it is up.
@@ -98,6 +182,7 @@
 
 		function measure() {
 			vw = stage.clientWidth;
+			vh = stage.clientHeight;
 			const pic = parts[0].art;
 			art = { width: pic.offsetWidth, height: pic.offsetHeight, left: pic.offsetLeft, top: pic.offsetTop };
 			unit = animated ? document.getElementById(stops[end].id)!.offsetTop / end : parts[0].section.offsetHeight;
@@ -110,7 +195,7 @@
 			while (reach > vw * 0.3 && !covers()) reach -= vw * 0.02;
 			stand = vw * (tall ? 0.24 : 0.27);
 			give = tall && innerHeight > 740 ? 0.3 : 0;
-			air.size(vw, stage.clientHeight);
+			if (animated) air.size(vw, vh);
 			for (const one of met.flat()) {
 				one.width = one.who.wide * art.height;
 				one.el.style.width = `${one.width}px`;
@@ -157,10 +242,9 @@
 				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
 				shade.style.opacity = String(stops[i].scene.night ? 0 : dusk);
 				pane.style.transform = `translate3d(${x}px,0,0)`;
+				pane.style.setProperty('--shift', `${y}px`);
 				// The words leave with their picture, and the next ones are there as soon as they stand on theirs.
 				pane.style.opacity = String(ahead ? clamp((p - 0.5) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
-				// What stands on the path itself is gone before he walks through it.
-				if (i === 0) pane.style.setProperty('--clear', String(clamp(1 - p / 0.09)));
 			});
 			const ground = (at: number) => {
 				const cover = both ? smooth(clamp((at - seam) / feather)) : 0;
@@ -168,13 +252,13 @@
 			};
 			const at = stand + (both ? vw * 0.28 * p * (1 - p) : 0);
 			// At the very end he steps up onto the foot of the page.
-			zaur.style.transform = `translate3d(${at}px,${Math.min(ground(at) - over * give, stage.clientHeight - over - 1)}px,0)`;
+			zaur.style.transform = `translate3d(${at}px,${Math.min(ground(at) - over * give, vh - over - 1)}px,0)`;
 			breeze.style.transform = `translate3d(0,${-over}px,0)`;
 			active = both && p > 0.5 ? b : a;
 			meet(both && b === a + 1 ? a : -1, {
 				p,
 				vw,
-				vh: stage.clientHeight,
+				vh,
 				tall: art.height,
 				ground,
 				behind: (u, v) => [art.left - reach * p + u * art.width, art.top + sink + v * art.height],
@@ -186,14 +270,19 @@
 			gate.style.transform = `scale(${1 + open * 0.1})`;
 			gate.style.visibility = open === 1 ? 'hidden' : '';
 			framed = open < 0.5;
-			air.draw(a + (both ? (b - a) * p : 0), 0);
+			weather = a + (both ? (b - a) * p : 0);
+			if (!wind.on) air.draw(weather, 0);
 			const menu = behindMenu(stops[a].scene, stops[both ? b : a].scene, dusk, (at) => smooth(clamp((at * vw - seam) / feather)));
 			dark.west = menu.west.night;
 			dark.east = menu.east.night;
 			veil.style.setProperty('--west', menu.west.veil);
 			veil.style.setProperty('--east', menu.east.veil);
-			for (const i of [a, b, active - 1, active + 1]) if (wanted[i] === false) wanted[i] = true;
-			for (const i of [active - 1, active]) if (coming[i] === false) coming[i] = true;
+			// The first movement gives the next picture a head start, even in the
+			// still portion of the scroll. An untouched opening needs only the valley.
+			if (a || cam || leap) {
+				for (const i of [a, b, active - 1, active + 1]) if (wanted[i] === false) wanted[i] = true;
+				for (const i of [active - 1, active]) if (coming[i] === false) coming[i] = true;
+			}
 			return (a + (both ? p : 0)) * reach;
 		}
 
@@ -234,7 +323,7 @@
 			const box = journey.getBoundingClientRect();
 			const y = -box.top;
 			const target = clamp(y / unit, 0, end);
-			over = animated ? clamp(tail - (box.bottom - stage.clientHeight), 0, tail) : 0;
+			over = animated ? clamp(tail - (box.bottom - vh), 0, tail) : 0;
 			if (!animated) {
 				active = Math.round(clamp((y + unit * 0.4) / unit, 0, end));
 				dark.west = dark.east = !!stops[active].scene.night;
@@ -287,16 +376,17 @@
 		}
 		recall();
 		// The wind blows on while he stands: thirty times a second is all it takes.
+		let weather = 0;
 		let blown = 0;
 		let gust = 0;
 		function blow(now: number) {
 			gust = requestAnimationFrame(blow);
 			if (now - blown < 30) return;
-			if (cam !== undefined) air.draw(leap ? active : cam, Math.min(0.06, (now - blown) / 1000));
+			if (cam !== undefined) air.draw(weather, Math.min(0.06, (now - blown) / 1000));
 			blown = now;
 		}
 		$effect(() => {
-			if (!animated || !wind.on) return;
+			if (!animated || covered || !wind.on) return;
 			blown = performance.now();
 			gust = requestAnimationFrame(blow);
 			return () => cancelAnimationFrame(gust);
@@ -310,9 +400,9 @@
 				// Only what the camera wrote: the pictures themselves hang on the same attribute.
 				for (const { wipe, view, art, pane } of parts) {
 					for (const el of [wipe, view, art, pane]) el.style.transform = el.style.opacity = '';
-					pane.style.removeProperty('--clear');
 				}
 				breeze.style.transform = '';
+				for (const { pane } of parts) pane.style.removeProperty('--shift');
 				measure();
 				if (!animated) flown = false;
 				if (!animated) parts.forEach(({ walker }, i) => walker && (walker.style.top = `${foot(i, stand)}px`));
@@ -356,6 +446,7 @@
 			removeEventListener('keydown', turnPage);
 			motion.removeEventListener('change', configure);
 			resize.disconnect();
+			observer.disconnect();
 			cancelAnimationFrame(frame);
 			clearTimeout(settle);
 		};
@@ -384,7 +475,7 @@
 	<meta name="theme-color" content={framed ? '#d9402a' : stops[active].scene.sky} />
 </svelte:head>
 
-<div class={['journey', { animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
+<div class={['journey', { animated, covered }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
 	{#each stops as stop, i (stop.id)}
 		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i} onfocus={() => enter(i)}></div>
 	{/each}
@@ -395,7 +486,7 @@
 		</button>
 		{#each stops as { id, scene }, i (id)}
 			<section
-				class={{ on: i === seen.west || i === seen.east, night: scene.night, late: scene.late, current: active === i }}
+				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west, night: scene.night, late: scene.late, current: active === i }}
 				style:--sky={scene.sky}
 				style:--foot={scene.road[1]}
 				aria-labelledby="name-{id}"
@@ -403,25 +494,58 @@
 			>
 				<div class="wipe">
 					<div class="view">
-						<div class="art" style:background-image="url({scene.tiny})" style:--art="url({scene.art})">
+						<div class="art" style:background-image="url({scene.tiny})" style:--art="url({scene.art})" style:--small={scene.small && `url(${scene.small})`}>
 							{#if wanted[i] || !animated}
-								<img src={scene.art} alt="" width="1672" height="941" fetchpriority={i ? 'low' : 'high'} loading={i ? 'lazy' : 'eager'} />
+								<picture>
+									{#if scene.small}
+										<source media="(max-width: 760px) and (orientation: portrait)" srcset={scene.small} />
+									{:else if !mounted}
+										<source media="(scripting: none)" srcset={scene.art} />
+									{/if}
+									<img src={wanted[i] || mounted ? scene.art : scene.tiny} alt="" width="1672" height="941" fetchpriority={i ? 'low' : 'high'} loading={i ? 'lazy' : 'eager'} />
+								</picture>
 								{#each ['west', 'east', 'above', 'below', 'corner'] as side (side)}
 									<i class={side}></i>
 								{/each}
+								{#if id === 'contact' && journal.lanterns}
+									<div class={['returning', { drifting: animated && i === active && wind.on && !covered }]}>
+										{#each Array(journal.lanterns) as _, n (n)}
+											<img src={lantern} alt="" style:left="{57 + n * 11 % 31}%" style:top="{18 + n * 17 % 26}%"
+												style:width="{1.3 + n % 4 * .37}%" style:animation-delay="{-n * 1.8}s" />
+										{/each}
+									</div>
+								{/if}
 								{#if scene.has}
-									<Place has={scene.has} here={!animated || active === i} seen={animated && (i === seen.west || i === seen.east)} flown={animated && flown} />
+									<Place has={scene.has} here={!animated || active === i} seen={animated && !covered && (i === seen.west || i === seen.east)} flown={animated && flown} {knocked} />
 								{/if}
 							{/if}
 						</div>
 						<div class="shade"></div>
 					</div>
 				</div>
-				<div class="pane">
+				<div class={['pane', { workshop: scene.has === 'lamp' }]} {@attach scene.has === 'lamp' && (!animated || i === active) ? workshop : undefined}>
+					{const spot = $derived(id === 'top' ? flag : doors[id] ?? (id === 'contact' && journal.found.length ? suitcase : undefined))}
 					{@render copy(i)}
+					{#if mounted && spot}
+						<div class="map">
+							<button
+								type="button"
+								class={['door', { start: id === 'top', glint: id !== 'top' && wind.on && animated && active === i && !covered }]}
+								aria-label={t('door.' + id)}
+								aria-haspopup={id === 'top' ? undefined : 'dialog'}
+								style:left="{spot[0]}%"
+								style:top="{spot[1]}%"
+								style:width="{spot[2]}%"
+								style:height="{spot[3]}%"
+								onpointerenter={() => id !== 'top' && warm(id)}
+								onfocus={() => id !== 'top' && warm(id)}
+								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, id)}
+							></button>
+						</div>
+					{/if}
 				</div>
 				{#if !animated}
-					<div class="walker"><Zaur rest={scene.rest} /></div>
+					<div class="walker"><Zaur rest={scene.rest} mood={knocked && scene.has === 'lamp' ? 'surprise' : undefined} /></div>
 				{/if}
 			</section>
 		{/each}
@@ -437,12 +561,18 @@
 		<div class="veil" bind:this={veil} hidden={!animated}></div>
 		<div class="walker lead" bind:this={zaur} hidden={!animated}>
 			{#key active}
-				<Zaur {step} facingLeft={left} rest={stops[active].scene.rest} mood={feeling} />
+				<Zaur {step} facingLeft={left} rest={stops[active].scene.rest} mood={knocked ? 'surprise' : feeling} />
 			{/key}
 		</div>
 		<div class="gate" bind:this={gate} hidden={!animated}></div>
 	</div>
 </div>
+
+{#if mounted && visiting}
+	{#key visiting.id}
+		<Room id={visiting.id} work={visiting.work} {journal} moving={animated && wind.on} />
+	{/key}
+{/if}
 
 <style>
 	.journey {
@@ -470,6 +600,18 @@
 	section {
 		position: relative;
 	}
+	/* A double click on empty scenery otherwise selects the nearest word. */
+	.stage {
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.stage :global(dialog) {
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	.workshop {
+		touch-action: manipulation;
+	}
 	section {
 		height: var(--height);
 		overflow: clip;
@@ -490,7 +632,8 @@
 		background: var(--sky);
 		isolation: isolate;
 	}
-	.art {
+	.art,
+	.map {
 		position: absolute;
 		width: var(--aw);
 		height: var(--ah);
@@ -499,16 +642,99 @@
 		bottom: calc(var(--height) * -0.012);
 		background-size: 100% 100%;
 	}
+	.map {
+		pointer-events: none;
+		translate: 0 var(--shift, 0px);
+	}
+	.door {
+		position: absolute;
+		min-width: 44px;
+		min-height: 44px;
+		translate: -50% -50%;
+		border: 0;
+		border-radius: 12%;
+		padding: 0;
+		background: transparent;
+		cursor: zoom-in;
+		touch-action: manipulation;
+	}
+	.journey:not(.animated) .door,
+	.current .door {
+		pointer-events: auto;
+	}
+	.door.start {
+		cursor: pointer;
+	}
+	:global(body:has(.room[open]) header.home),
+	.journey:has(+ :global(.room[open])) :is(.wind, .air, .lead) {
+		opacity: 0;
+	}
+	.door::before,
+	.door::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		background: radial-gradient(closest-side, #ffd48375, transparent);
+		transition: opacity 240ms;
+	}
+	.door::after {
+		inset: 50% auto auto 50%;
+		translate: -50% -50%;
+		width: clamp(24px, 3.2vw, 56px);
+		aspect-ratio: 1;
+		background:
+			radial-gradient(closest-side, #fffdec 5%, #ffcd73a0 22%, transparent 90%),
+			radial-gradient(closest-side at center, #fffcea, transparent) center / 100% 5% no-repeat,
+			radial-gradient(closest-side at center, #fffcea, transparent) center / 5% 85% no-repeat;
+	}
+	.glint::after {
+		animation: glint 5s 1.4s ease-in-out infinite;
+	}
+	@keyframes glint {
+		0%, 22%, 100% { opacity: 0; scale: 0.6; }
+		8% { opacity: 1; scale: 1; }
+	}
+	.door:is(:hover, :focus-visible)::before,
+	.door:is(:hover, :focus-visible)::after {
+		animation: none;
+		opacity: 1;
+	}
+	.door:focus-visible {
+		outline: 2px solid var(--cream);
+		box-shadow: 0 0 0 5px var(--forest);
+	}
 	.art img {
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+	.returning {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.returning img {
+		position: absolute;
+		height: auto;
+	}
+	.drifting img {
+		animation: drift 6s ease-in-out alternate infinite;
+	}
+	@keyframes drift {
+		from { transform: translate(-15%, 50%) rotate(-7deg); }
+		to { transform: translate(45%, -55%) rotate(5deg); }
 	}
 	/* The picture mirrored past its edges, for the moments the camera looks there. */
 	i {
 		position: absolute;
 		background-image: var(--art);
 		background-size: var(--aw) var(--ah);
+	}
+	@media (max-width: 760px) and (orientation: portrait) {
+		i {
+			background-image: var(--small, var(--art));
+		}
 	}
 	/* The page arrives with all ten scenes stacked, and backgrounds are never lazy. Where
 	   the walk is about to start, only the first scene may fetch its picture yet. */
@@ -623,7 +849,6 @@
 	.meet {
 		max-width: none;
 		visibility: hidden;
-		will-change: transform;
 	}
 	.front {
 		z-index: 4;
@@ -632,7 +857,6 @@
 	.air {
 		width: 100%;
 		height: 100%;
-		mask-image: radial-gradient(62% 74% at 14% 30%, rgb(0 0 0 / 0.36) 62%, #000);
 	}
 	.bolt {
 		position: absolute;
@@ -752,6 +976,9 @@
 	   walks. The edge and the pictures only ever move, so nothing is drawn twice. */
 	.animated .wipe {
 		right: calc(-1 * var(--feather));
+	}
+	/* The west picture is always opaque. Only the approaching edge needs a mask. */
+	.animated .incoming .wipe {
 		mask-image: linear-gradient(
 			90deg,
 			transparent,
@@ -764,11 +991,17 @@
 	.animated .view {
 		right: var(--feather);
 	}
-	.animated :is(.wipe, .view, .art, .pane, .lead) {
+	.animated .on :is(.wipe, .view, .art, .pane),
+	.lead {
 		will-change: transform;
 	}
 	.animated .pane {
 		z-index: 1;
+	}
+	/* The breathing line changes letter spacing, so let it rest off camera. */
+	.animated:not(.covered) section:not(.on) :global(.breath > span),
+	.covered section :global(.breath > span) {
+		animation-play-state: paused;
 	}
 
 	@media (max-aspect-ratio: 4/3) {
@@ -792,7 +1025,8 @@
 			--size: 64px;
 			--feather: 60vw;
 		}
-		.art {
+		.art,
+		.map {
 			left: max(100% - var(--aw), 64% - 0.77 * var(--aw));
 		}
 		.walker {
@@ -800,9 +1034,6 @@
 		}
 		.lead {
 			left: 0;
-		}
-		.air {
-			mask-image: linear-gradient(rgb(0 0 0 / 0.4) 38%, #000 52%);
 		}
 	}
 	@media (max-height: 740px) and (orientation: portrait) {

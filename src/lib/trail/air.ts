@@ -58,13 +58,21 @@ export function createAir(canvas: HTMLCanvasElement) {
 		return glow;
 	}
 
+	// Fade each particle behind the text. This replaces a full-screen alpha mask.
+	function visibility(x: number, y: number) {
+		const part = w <= h
+			? (y / h - 0.38) / 0.14
+			: (Math.hypot((x / w - 0.14) / 0.62, (y / h - 0.3) / 0.74) - 0.62) / 0.38;
+		return 0.36 + 0.64 * Math.min(1, Math.max(0, part));
+	}
+
 	const draw: Record<Kind, (i: number, near: number, far: number, share: number) => void> = {
 		petal(i, near, far, share) {
 			const size = (4 + 7 * near) * Math.max(0.75, w / 1440);
 			const x = wrap(luck(i, 1) * w * 1.2 + time * (26 + 46 * near) - far * (0.6 + near) * w, w * 1.2) - w * 0.1;
 			const y = wrap(luck(i, 2) * h * 1.1 + time * (12 + 16 * near), h * 1.1) - h * 0.05 + Math.sin(time * 1.1 + i) * 14;
 			pen.save();
-			pen.globalAlpha = 0.9 * share;
+			pen.globalAlpha = 0.9 * share * visibility(x, y);
 			pen.translate(x, y);
 			pen.rotate(time * (0.5 + luck(i, 3)) + i);
 			pen.scale(1, 0.35 + 0.5 * Math.abs(Math.sin(time * 1.4 + i * 2)));
@@ -80,7 +88,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 		seed(i, near, far, share) {
 			const x = wrap(luck(i, 4) * w * 1.1 + time * (10 + 20 * near) - far * (0.4 + near) * w, w * 1.1) - w * 0.05;
 			const y = wrap(luck(i, 5) * h - time * (3 + 6 * near), h) + Math.sin(time * 0.7 + i * 3) * 18;
-			pen.globalAlpha = (0.35 + 0.4 * near) * share;
+			pen.globalAlpha = (0.35 + 0.4 * near) * share * visibility(x, y);
 			pen.fillStyle = '#fff3dc';
 			pen.beginPath();
 			pen.arc(x, y, 1 + 1.7 * near, 0, 7);
@@ -90,7 +98,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 			const long = (16 + 30 * near) * (h / 900);
 			const x = wrap(luck(i, 6) * w * 1.2 - time * 120 * (0.6 + near) - far * (0.5 + near) * w, w * 1.2) - w * 0.1;
 			const y = wrap(luck(i, 7) * h * 1.2 + time * h * (0.9 + 0.9 * near), h * 1.2) - h * 0.1;
-			pen.globalAlpha = (0.1 + 0.24 * near) * share;
+			pen.globalAlpha = (0.1 + 0.24 * near) * share * visibility(x, y);
 			pen.strokeStyle = '#dcebea';
 			pen.lineWidth = 0.7 + near * 0.8;
 			pen.beginPath();
@@ -103,7 +111,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 			const y = h * (0.52 + 0.42 * luck(i, 9)) + Math.sin(time * 0.6 + i * 2.3) * 26;
 			const lit = Math.max(0, Math.sin(time * (0.7 + luck(i, 10) * 0.8) + i * 5));
 			const size = 14 + 20 * near;
-			pen.globalAlpha = lit * share;
+			pen.globalAlpha = lit * share * visibility(x, y);
 			pen.drawImage(light(), x - size / 2, y - size / 2, size, size);
 		},
 		lantern(i, near, far, share) {
@@ -117,7 +125,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 			const top = upright ? 0.44 : -0.12;
 			const y = h * (0.82 + (top - 0.82) * climb);
 			pen.save();
-			pen.globalAlpha = Math.min(1, climb * 7, (1 - climb) * 4, (y - high / 2 - 64) / 70) * share;
+			pen.globalAlpha = Math.min(1, climb * 7, (1 - climb) * 4, (y - high / 2 - 64) / 70) * share * visibility(x, y);
 			if (pen.globalAlpha <= 0 || y - high / 2 < 64) return void pen.restore();
 			pen.translate(x, y);
 			pen.rotate(Math.sin(time * 0.5 + i * 2) * 0.09);
@@ -140,7 +148,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 		}
 		if (time > hair.until) return;
 		pen.save();
-		pen.globalAlpha = 0.5;
+		pen.globalAlpha = 0.5 * visibility(hair.x, hair.y);
 		pen.translate(hair.x, hair.y);
 		pen.rotate(hair.turn);
 		pen.strokeStyle = '#fff3dc';

@@ -28,7 +28,6 @@
 	<section id="clients" aria-labelledby="clients-h">
 		<Vista scene={scenes.clients}>
 			<h1 id="clients-h">{t('clients.heading')}</h1>
-			<p>{t('clients.lede')}</p>
 		</Vista>
 		<div class="part list"><Sites level="h2" cards={clients} total={pkgs.length} /></div>
 	</section>
@@ -42,7 +41,6 @@
 
 	<section class="part" id="side" aria-labelledby="side-h">
 		<h2 id="side-h">{t('side.heading')}</h2>
-		<p class="lede">{t('side.lede')}</p>
 		<Sites cards={side} total={pkgs.length} />
 	</section>
 </main>

@@ -26,7 +26,7 @@
 	];
 	const stops = itinerary.map(([id, scene]) => {
 		const work = products.find((w) => w.id === id);
-		return { id, scene, work, name: work?.name, href: work && (work.demos?.[0].href ?? work.href), demo: !!(work?.demos || work?.demo) };
+		return { id, scene, work, href: work && (work.demos?.[0].href ?? work.href), demo: !!(work?.demos || work?.demo) };
 	});
 	const title = t('meta.title');
 	const description = t('meta.description');
@@ -71,7 +71,8 @@
 
 <Head path="/" {title} {description} {ld} />
 <svelte:head>
-	<link rel="preload" href={scenes.valley.art} as="image" fetchpriority="high" />
+	<link rel="preload" media="(max-width: 760px) and (orientation: portrait)" href={scenes.valley.small} as="image" fetchpriority="high" />
+	<link rel="preload" media="not all and (max-width: 760px) and (orientation: portrait)" href={scenes.valley.art} as="image" fetchpriority="high" />
 </svelte:head>
 
 <main id="main">
@@ -89,21 +90,18 @@
 							{t('say.' + id)}
 						{/if}
 					</h2>
-					<p>{t('trail.' + id)}</p>
 					<div class="actions">
-						<a class="primary" {href}><span>{w.name}{#if demo}{' '}<span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
+						<a class="primary" {href}><span>{w.name}{#if demo} <span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
 						<Details {w} scene={stops[i].scene} live={data.live} total={pkgs.length} />
 					</div>
 				{:else if id === 'top'}
-					<h1 id="name-top" tabindex="-1"><span class="hi" style:--letters={t('say.top').length}>{t('say.top')}</span> <span class="me">Bartosz Dymet</span></h1>
-					<p>{t('trail.who')}</p>
+					<h1 id="name-top" tabindex="-1" style:--letters={t('say.top').length}>{t('say.top')}</h1>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app"><Icon name="letter" />{t('trail.contact')}</a>
 						{@render elsewhere()}
 					</div>
 				{:else}
 					<h2 id="name-{id}" tabindex="-1">{t('say.contact')}</h2>
-					<p>{t('trail.bench')}</p>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app">{t('trail.yes')}</a>
 						<a class="primary no" href={github}><span>{t('trail.no')} <span class="light">GitHub</span></span><Icon name="open" /></a>
@@ -114,9 +112,6 @@
 					</div>
 				{/if}
 			</div>
-			{#if id === 'top'}
-				<a class="way" href="#{stops[1].id}">{t('trail.way')}<span class="sr">, {stops[1].name}</span><Icon name="chevron" /></a>
-			{/if}
 		{/snippet}
 	</Trail>
 </main>
@@ -145,8 +140,8 @@
 		--mid: 41%;
 		width: 61%;
 	}
-	h2,
-	.hi {
+	h1,
+	h2 {
 		font: italic 900 min(7.4vw, 13svh, 7rem)/0.98 var(--display);
 		letter-spacing: -0.022em;
 		word-spacing: 0;
@@ -158,33 +153,19 @@
 	.end h2 {
 		max-width: 5.6em;
 	}
-	.night :is(h2, .hi) {
+	.night :is(h1, h2) {
 		color: var(--ember);
 	}
 	h1 {
 		white-space: nowrap;
-	}
-	.hi,
-	.me {
-		display: block;
-	}
-	.hi {
 		/* As large as the greeting's own length allows, whatever the language. */
 		font-size: min(19vw, 33svh, 20rem, calc(92vw / var(--letters) / var(--wide, 1)));
 		line-height: 0.86;
 		letter-spacing: -0.035em;
 		margin-left: -0.02em;
 	}
-	.me {
-		margin-top: 0.62em;
-		font-size: clamp(1.7rem, min(2.9vw, 5svh), 3.2rem);
-		line-height: 1.1;
-	}
-	:global(:lang(uk)) .me {
-		margin-top: 0.95em;
-	}
 	/* Cyrillic letters are wider: at the same count the greeting ran into the bright sky. */
-	:global(:lang(uk)) .hi {
+	:global(:lang(uk)) h1 {
 		--wide: 1.16;
 	}
 	/* The longest words of the five languages. */
@@ -221,16 +202,6 @@
 			opacity: 0;
 			letter-spacing: 0.004em;
 		}
-	}
-	.copy p {
-		max-width: min(100%, 36vw, 41ch);
-		font-size: clamp(1.05rem, min(1.55vw, 2.7svh), 1.65rem);
-		line-height: 1.42;
-		margin-top: clamp(0.7rem, 2svh, 1.5rem);
-		text-wrap: pretty;
-	}
-	.intro p {
-		max-width: min(38vw, 43ch);
 	}
 	.copy.end {
 		width: 50%;
@@ -298,38 +269,6 @@
 		color: var(--forest);
 		background: var(--cream);
 	}
-	/* At the foot of the first picture, between him and the wind: the walk goes on. */
-	.way {
-		position: absolute;
-		left: 50%;
-		bottom: calc(var(--rim) + 0.8rem);
-		translate: -50%;
-		opacity: var(--clear, 1);
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5em;
-		min-height: 44px;
-		padding: 0 1.15em;
-		border-radius: 2em;
-		background: rgb(11 47 51 / 0.72);
-		color: var(--cream);
-		font-weight: 700;
-		text-decoration: none;
-		white-space: nowrap;
-		transition: background-color 160ms;
-	}
-	.way:hover {
-		background: var(--forest);
-	}
-	.way:focus-visible {
-		outline-color: var(--cream);
-		outline-offset: 2px;
-		box-shadow: 0 0 0 6px var(--forest);
-	}
-	.way :global(svg) {
-		width: 0.9em;
-		height: 0.9em;
-	}
 	.copy :focus-visible {
 		outline-color: currentColor;
 		outline-offset: 5px;
@@ -354,13 +293,6 @@
 		.copy h2 {
 			font-size: min(6.4vw, 6rem);
 		}
-		.copy p {
-			max-width: 45vw;
-			font-size: clamp(1.1rem, 2vw, 1.5rem);
-		}
-		.intro p {
-			max-width: 48vw;
-		}
 	}
 	@media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
 		.copy,
@@ -376,25 +308,12 @@
 		:global(:lang(uk)) .copy h2 {
 			font-size: min(10.4vw, 7svh, 5rem);
 		}
-		.hi {
+		h1 {
 			font-size: min(37vw, 20svh, 15rem, calc(136vw / var(--letters)));
-		}
-		.me {
-			margin-top: 0.4em;
-			font-size: clamp(1.5rem, 7vw, 2.6rem);
-		}
-		.copy p,
-		.intro p {
-			max-width: 36ch;
-			font-size: clamp(1.05rem, 4.4vw, 1.4rem);
 		}
 		.copy.end {
 			top: calc(var(--bar) + 2.5svh);
 			width: calc(100% - 2 * var(--edge));
-		}
-		.end p {
-			font-size: clamp(1rem, 4vw, 1.3rem);
-			line-height: 1.34;
 		}
 		.actions {
 			margin-top: 1.25rem;
@@ -413,10 +332,6 @@
 		.end .plain {
 			margin-top: 0.25rem;
 		}
-		/* Out of Zaur's way: he waits just left of the middle. */
-		.way {
-			left: calc(50% + 1.4rem);
-		}
 	}
 	@media (min-aspect-ratio: 2/1) {
 		.copy {
@@ -425,17 +340,10 @@
 		.copy.intro {
 			--mid: 32%;
 		}
-		.intro p,
-		.copy p {
-			max-width: 44ch;
-		}
 	}
 	@media (orientation: landscape) and (max-width: 930px) {
 		.copy {
 			--mid: 34%;
-		}
-		.copy p {
-			font-size: 1rem;
 		}
 		.actions {
 			gap: 1rem;
@@ -449,9 +357,6 @@
 			gap: 0.5rem 0.75rem;
 			font-size: 0.875rem;
 		}
-		.way {
-			padding: 0 0.8em;
-		}
 		.primary {
 			padding: 0.72em 0.55em;
 		}
@@ -461,13 +366,10 @@
 		.copy.intro {
 			top: calc(var(--bar) + 3svh);
 		}
-		.copy p {
-			font-size: 1rem;
-		}
 	}
 	/* A short laptop window: less sky, so the longest texts tighten. */
 	@media (max-height: 740px) and (min-aspect-ratio: 4/3) {
-		.hi {
+		h1 {
 			font-size: min(19vw, 27svh, calc(92vw / var(--letters) / var(--wide, 1)));
 		}
 		.copy h2 {
@@ -476,7 +378,6 @@
 		.end h2 {
 			font-size: min(5.4vw, 9.6svh);
 		}
-		.end p,
 		.end .actions {
 			margin-top: 2svh;
 		}
@@ -491,12 +392,6 @@
 			height: auto;
 			width: 65%;
 		}
-		.copy p,
-		.intro p {
-			font-size: 1rem;
-			max-width: 43vw;
-			margin-top: 0.5rem;
-		}
 		.actions {
 			font-size: 0.9rem;
 			gap: 1rem;
@@ -505,12 +400,8 @@
 		.copy h2 {
 			font-size: min(7vw, 4rem);
 		}
-		.hi {
+		h1 {
 			font-size: min(15vw, 25svh);
-		}
-		.me {
-			margin-top: 0.3em;
-			font-size: 1.5rem;
 		}
 	}
 	/* A small window, wider than it is tall: the closing words must end above the path. */
@@ -519,11 +410,6 @@
 			top: calc(var(--bar) + 1svh);
 			height: auto;
 			width: calc(100% - 2 * var(--edge));
-		}
-		.end p {
-			margin-top: 0.8rem;
-			max-width: 47vw;
-			font-size: 0.95rem;
 		}
 		.end .actions {
 			margin-top: 0.8rem;
@@ -534,21 +420,11 @@
 		.copy.intro {
 			top: calc(var(--bar) + 1.8svh);
 		}
-		.copy p,
-		.intro p {
-			max-width: 53vw;
-			margin-top: 0.45rem;
-			font-size: 0.96rem;
-			line-height: 1.32;
-		}
 		.copy h2 {
 			font-size: min(7vw, 13svh);
 		}
-		.hi {
+		h1 {
 			font-size: min(13vw, 24svh);
-		}
-		.me {
-			font-size: 1.25rem;
 		}
 		.actions {
 			margin-top: 0.65rem;
@@ -558,11 +434,6 @@
 			top: calc(var(--bar) + 1svh);
 			width: calc(100% - 2 * var(--edge));
 		}
-		.end p {
-			max-width: 50vw;
-			margin-top: 0.4rem;
-			font-size: 0.875rem;
-		}
 		.end .actions {
 			margin-top: 0.4rem;
 		}
@@ -570,13 +441,8 @@
 			padding-block: 0.5em;
 		}
 	}
-	/* The smallest phones on their side: longer lines, so the links stay up in the sky. */
+	/* Keep the links up in the sky on small landscape phones. */
 	@media (max-height: 539px) and (max-width: 720px) and (orientation: landscape) {
-		.copy:not(.end) p {
-			max-width: 55vw;
-			margin-top: 0.3rem;
-			font-size: 0.9rem;
-		}
 		.actions {
 			margin-top: 0.45rem;
 		}

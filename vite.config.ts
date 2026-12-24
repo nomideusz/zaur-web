@@ -12,6 +12,8 @@ export default defineConfig({
 		// build reuses them instead of spending a minute re-fitting unchanged captures.
 		geometrize({ shapes: 60, cacheDir: fileURLToPath(new URL('./geometrize', import.meta.url)) }),
 		sveltekit({
+			// Fold small component styles into the HTML, leaving page styles cacheable.
+			inlineStyleThreshold: 4096,
 			// Fully static marketing site — prerendered to ./dist, served by static-server.mjs.
 			adapter: adapter({
 				pages: 'dist',

@@ -15,10 +15,12 @@ import studio from './studio.webp';
 import summit from './summit.webp';
 import templates from './templates.webp';
 import valley from './valley.webp';
+import small from './valley-small.webp';
 import type { Rest } from './frames';
 
 export type Scene = {
 	art: string;
+	small?: string;
 	/** The colour at the very top of the picture: what stands behind the bar. */
 	sky: string;
 	/** The picture at 24px, shown until the real one is in. */
@@ -45,6 +47,7 @@ export function pathAt({ road }: Scene, u: number) {
 export const scenes = {
 	valley: {
 		art: valley,
+		small,
 		sky: '#10464b',
 		tiny: 'data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoYAA4APrVMnkmnJKKhMAgA4BaJagCdMoRwAIJH95FvF6xNusDjUAD++9wzHDwVyNbqAXfs8RdP3zc7lLw2IwzqiVRBL8YomtaTW457zW6SxaFRyUEquaH+5rcMhi2Rw8BXU3GaPrBd1+kWK160WxmV7Bc3J7aSO0dvh3M5vTSAAB9xIjw5JH9xaVCUYvxwAAA=',
 		road: [0.964, 0.943, 0.905, 0.875, 0.837],

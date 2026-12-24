@@ -3,13 +3,13 @@
 	// the televisions that remember something, the film that starts once he has sat down.
 	import { poses, walk } from './frames';
 	import Flag from './Flag.svelte';
-	import { scenes, type Scene } from './scenes';
+	import type { Scene } from './scenes';
 	import Sprite from './Sprite.svelte';
 	import { wind } from './wind.svelte';
 	import letter from './props/letter.webp';
 	import perched from './props/perched.webp';
 
-	let { has, here, seen, flown = false }: { has: Scene['has']; here: boolean; seen: boolean; flown?: boolean } = $props();
+	let { has, here, seen, flown = false, knocked = false }: { has: Scene['has']; here: boolean; seen: boolean; flown?: boolean; knocked?: boolean } = $props();
 	const live = $derived(seen && wind.on);
 	let step = $state(1);
 	const strolls = $derived(has === 'sets' || has === 'film');
@@ -29,6 +29,7 @@
 		<b class="cone"></b>
 		<b class="bulb"></b>
 		<b class="pane"></b>
+		{#if knocked}<b class="answer"></b>{/if}
 	{:else if has === 'letterbox'}
 		<img class="letter" src={letter} alt="" loading="lazy" />
 		<b class="lit"></b>
@@ -36,7 +37,7 @@
 		<b class="gleam"></b>
 	{:else if has === 'sets'}
 		<div class="set one"><b class="snow"></b></div>
-		<div class="set two" style:background-image="url({scenes.valley.art})"><span><Sprite pose={here && live ? walk[step] : poses.idle} /></span></div>
+		<div class="set two"><span><Sprite pose={here && live ? walk[step] : poses.idle} /></span></div>
 		<div class="set three"><b class="bars"></b></div>
 	{:else if has === 'raven'}
 		<img class={['perched', { flown }]} src={perched} alt="" loading="lazy" />
@@ -94,21 +95,19 @@
 		opacity: 1;
 	}
 	.lamp.here .dusk {
-		opacity: 0.5;
+		opacity: 0.275;
 		transition: opacity 1.4s;
 	}
 	.dusk {
 		inset: 0 -18% 0 -34%;
-		background: #6d8f96;
-		mix-blend-mode: multiply;
+		background: #001720;
 	}
 	.cone {
 		left: 69%;
 		top: 22%;
 		width: 28%;
 		height: 58%;
-		background: radial-gradient(closest-side, rgb(255 206 120 / 0.85), rgb(255 160 70 / 0.36) 46%, transparent);
-		mix-blend-mode: screen;
+		background: radial-gradient(closest-side, rgb(255 227 155 / 0.82), rgb(255 174 97 / 0.32) 46%, transparent);
 	}
 	.bulb {
 		left: 81.3%;
@@ -118,13 +117,17 @@
 		border-radius: 50%;
 		background: radial-gradient(closest-side, #fff7d6 40%, rgb(255 214 130 / 0.7) 70%, transparent);
 	}
-	.pane {
+	.pane,
+	.answer {
 		left: 61%;
 		top: 50%;
 		width: 11%;
 		height: 20%;
 		background: radial-gradient(closest-side, rgb(255 190 96 / 0.7), transparent);
-		mix-blend-mode: screen;
+	}
+	/* A light inside answers even while the lamp outside is flickering. */
+	.answer {
+		background: radial-gradient(closest-side, #fff7d6, rgb(255 190 96 / 0.88) 45%, transparent);
 	}
 
 	.letter {
@@ -190,8 +193,14 @@
 		width: 9.9%;
 		height: 15.5%;
 		border-radius: 13% / 12%;
+		background-image: url('./valley.webp');
 		background-size: 250% auto;
 		background-position: 64% 92%;
+	}
+	@media (max-width: 760px) and (orientation: portrait) {
+		.two {
+			background-image: url('./valley-small.webp');
+		}
 	}
 	.two span {
 		position: absolute;

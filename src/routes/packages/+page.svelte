@@ -70,7 +70,7 @@
 	<section id="packages" aria-labelledby="packages-h">
 		<Vista scene={scenes.packages}>
 			<h1 id="packages-h">{t('packages.heading')}</h1>
-			<p>{t('packages.lede')} {t('packages.hub')} <a href={hub}>svelte.zaur.app</a></p>
+			<a class="act" href={hub}>svelte.zaur.app</a>
 		</Vista>
 
 		<BookingMachine locale={intl} language={locale} site="{origin}{to('/packages')}" {version} {npmOf} {linksOf} usedIn={usedLine} />

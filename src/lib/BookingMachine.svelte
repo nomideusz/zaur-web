@@ -83,7 +83,6 @@
 <section class="part" id="machine" aria-labelledby="machine-h" bind:this={root}>
 	<header>
 		<h2 id="machine-h">{t('machine.title')}</h2>
-		<p class="lede">{t('machine.lede')}</p>
 		<p class="sample">{t('machine.sample')} <button type="button" onclick={() => run()}>{t('machine.again')}</button></p>
 	</header>
 

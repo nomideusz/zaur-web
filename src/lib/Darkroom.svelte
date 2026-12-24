@@ -249,10 +249,7 @@
 </script>
 
 <section class="part" id="darkroom" aria-labelledby="darkroom-h" bind:this={root}>
-	<header>
-		<h2 id="darkroom-h">{t('darkroom.title')}</h2>
-		<p class="lede">{t('darkroom.lede')}</p>
-	</header>
+	<h2 id="darkroom-h">{t('darkroom.title')}</h2>
 
 	<div class="darkroom window">
 	<div class={['media', { over }]} role="group" aria-label={t('darkroom.stage')} ondragover={(e) => { e.preventDefault(); over = true; }} ondragleave={() => (over = false)} ondrop={drop}>

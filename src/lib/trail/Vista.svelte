@@ -155,11 +155,8 @@
 		font-size: min(6.2vw, 9.8svh, 5.6rem);
 		line-height: 0.98;
 	}
-	.copy :global(p) {
-		max-width: min(36vw, 42ch);
-		margin-top: clamp(0.7rem, 2svh, 1.5rem);
-		font-size: clamp(1.05rem, min(1.5vw, 2.6svh), 1.5rem);
-		line-height: 1.42;
+	.copy :global(.act) {
+		margin-top: 1.5rem;
 	}
 	.walker {
 		position: absolute;
@@ -202,9 +199,6 @@
 		.copy :global(h1) {
 			font-size: min(6.2vw, 10svh, 6rem);
 		}
-		.copy :global(p) {
-			max-width: 31vw;
-		}
 	}
 	/* Upright screens: the words stand in open sky, and the picture lies under it. */
 	@media (max-aspect-ratio: 1/1), (max-width: 900px) and (max-aspect-ratio: 5/4) {
@@ -235,10 +229,6 @@
 		:global(:lang(uk)) .copy :global(h1) {
 			font-size: min(12.6vw, 4.2rem);
 		}
-		.copy :global(p) {
-			max-width: 38ch;
-			font-size: clamp(1.05rem, 4.2vw, 1.35rem);
-		}
 		.walker {
 			left: 24%;
 			width: 64px;
@@ -263,12 +253,6 @@
 		.copy :global(h1) {
 			max-width: 52vw;
 			font-size: min(5.6vw, 2.6rem);
-		}
-		.copy :global(p) {
-			max-width: min(50vw, 30rem);
-			margin-top: 0.4rem;
-			font-size: 0.95rem;
-			line-height: 1.36;
 		}
 	}
 </style>

@@ -50,10 +50,8 @@
 	<section id="templates" aria-labelledby="templates-h">
 		<Vista scene={scenes.templates}>
 			<h1 id="templates-h">{t('templates.heading')}</h1>
-			<p>{t('templates.lede')}</p>
 		</Vista>
 		<div class="part catalog">
-		<p class="facts">{t('templates.facts')}</p>
 		<label class="find">{t('templates.search')} <input class="field" type="search" bind:value={find} autocomplete="off" spellcheck="false" /></label>
 		<p class="note">{t('templates.stats', { deploys: num(deploys), running: num(running) })} {t('templates.referral')}</p>
 		{#each groups as g (g.kind)}
@@ -77,8 +75,6 @@
 
 	<section class="part" id="dispatcher" aria-labelledby="dispatcher-name">
 		<h2 id="dispatcher-name">Dispatcher</h2>
-		<p class="lede">{t('templates.dispatcher.what')}</p>
-		<p class="made">{t('templates.dispatcher.made')} {t('templates.dispatcher.note')}</p>
 		<div class="screens">
 			{#each dispatcher as p (p.src)}
 				<figure>
@@ -87,15 +83,11 @@
 				</figure>
 			{/each}
 		</div>
+		<p class="made">{t('templates.dispatcher.made')} {t('templates.dispatcher.note')}</p>
 	</section>
 </main>
 
 <style>
-	.facts {
-		max-width: 62ch;
-		margin-bottom: 2rem;
-		font-size: clamp(1.05rem, 1.25vw, 1.25rem);
-	}
 	.catalog {
 		margin-top: clamp(2.5rem, 5vw, 5rem);
 	}

@@ -253,6 +253,8 @@ a:hover {
 }
 
 .sr {
+	/* Screen-reader names need no webfont, even when a product uses another alphabet. */
+	font-family: system-ui;
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -261,7 +263,7 @@ a:hover {
 	white-space: nowrap;
 }
 
-/* A part of a page: its name, a line or two on what follows, then the thing itself. */
+/* A part of a page: its name, then the thing itself. */
 .part {
 	margin: var(--space) var(--edge) 0;
 }
@@ -269,12 +271,6 @@ a:hover {
 .part > header h2 {
 	font-size: clamp(2rem, 4.2vw, 4rem);
 	line-height: 1.04;
-}
-.part > .lede,
-.part > header .lede {
-	max-width: 58ch;
-	margin-top: 1rem;
-	font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
 }
 
 /* A window on something that runs: one sheet of paper, ruled inside by hairlines. */

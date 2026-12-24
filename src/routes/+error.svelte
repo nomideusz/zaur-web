@@ -18,15 +18,11 @@
 <main id="main">
 	<Vista scene={{ ...scenes.valley, rest: 'look_up' }}>
 		<h1>{t(`${why}.title`)}</h1>
-		<p>{t(`${why}.text`)}</p>
 		<a class="act" href={to('/')}>{t('trail.top')}</a>
 	</Vista>
 </main>
 
 <style>
-	.act {
-		margin-top: 1.5rem;
-	}
 	/* The picture runs straight into the foot of the page. */
 	main {
 		margin-bottom: calc(-1 * var(--space));

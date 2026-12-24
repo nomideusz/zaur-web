@@ -168,7 +168,7 @@ The lines on the walk do not explain. They are notes for whoever follows: "Knock
 
 ## The Story
 
-Keep these in order when changing a stop. The lines are in `say.*` and `trail.*` of `src/lib/messages`.
+Keep these in order when changing a stop. The titles are in `say.*` and the controls in `trail.*` of `src/lib/messages`.
 
 | Stop | The title | What goes on there | On the way to the next |
 |---|---|---|---|
@@ -184,13 +184,13 @@ Keep these in order when changing a stop. The lines are in `say.*` and `trail.*`
 | The end | Shall we talk? | They sit on a bench with room for one more; the red frame closes | |
 
 ### Named Rules
-**The Left-Behind Rule.** A line at a stop is short, a little odd, and true. It never says what was built, by whom or with what. Every fact in it must hold: 30,000 places are 30,000 places.
+**The Left-Behind Rule.** A stop has one short, slightly odd title. Leave the space below it for the actions. Project details live behind “Look inside”.
 
 **The Red Thread Rule.** The person in red is always seen from behind and never explained. They are the "I" of the page. Do not show their face.
 
 **The Way Back Rule.** Everything that happens between stops follows the scroll, so going back sends it back. Nothing blocks, waits or has to be found.
 
-**The Plain Name Rule.** The button at a stop carries the product's name, and the heading begins with it for screen readers. A visitor in a hurry reads name, role, contact and Projects on the first screen.
+**The Plain Name Rule.** The button at a stop carries the product's name, and the heading begins with it for screen readers. A visitor in a hurry can reach contact links and Projects on the first screen.
 
 ## Colors
 
@@ -295,20 +295,24 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 - **Air** (`air.ts`): petals, rain, fireflies and dust on one canvas, thirty times a second, faint behind the words.
 - **Places** (`Place.svelte`, `Flag.svelte`): what moves at a stop, laid exactly over its picture.
 - **The frame** stands round the first and the last picture and grows out of view as the walk begins.
-- **The scenery is not a link.** Only a button with a name on it leaves the site; pressing the picture does nothing.
-- **"This way"** stands at the foot of the first picture only, a dark pill like the wind button, and leads to the first stop.
+- **The opening** pairs the greeting with contact links. Leave the path clear. Visitors can scroll or press the flag to start the walk.
+- **The scenery stays on site.** A glint catches the eye at each physical entrance. At the workshop, one knock lights the window and startles Zaur. Two knocks anywhere on its scenery take the visitor to the workbench. Keyboard users can enter any room with one press. “Look inside” always opens the factual sheet. Only a named link leaves the site.
+- **The rooms** (`Room.svelte`, `play/`) are reverse shots on the same film stock. Keep the centre of each photo playable in a portrait crop. A visitor can pull the workshop doors, run a finger around the compass or wind the film back. Use an action that belongs to the object. Leave screen captures to the details sheets.
+- **The walk remembers** what the visitor has touched. The marks on a postcard at the tower can turn up on television, on the big screen and inside the suitcase. Festival lanterns reach the summit. Keep these discoveries in memory for the current walk. Keep the named project link available on the trail, and show it quietly in the corner after a discovery.
+- **Still scenes** keep the discoveries with motion switched off. With scripting off the named links and the native details sheets remain available.
 - **Arriving by a link** puts the focus on the words of that stop, so Tab goes on from there. The language switch and the language links keep the stop too (`here.svelte.ts`).
 - **The end is quiet.** One line, two answers and the addresses: no portrait, because whoever is in red stays a mystery, and nothing about being open to work.
 - **The wind button** comes first in the order of Tab. At the lower right, it stops everything that moves by itself, and is remembered. Anything new that moves on its own must read `wind.on`.
 - A distant link takes him straight there in 1.5s, not past every stop between.
 - The pale scene darkens towards the night beside it. The menu changes ink over the sky, each end on its own (`menu.ts`). Where neither ink reads well, a veil of plain sky comes in behind it.
-- Pictures are fetched as he nears them; the first scene alone is eager.
+- Only the valley and flag need to load before the walk starts. The first movement brings the next landscape. Preload an interior when someone approaches its entrance with the pointer or keyboard. Pause the weather behind a dialog.
 
 **To add a stop:**
 1. A picture that keeps the Scene Rule and the film look, as `src/lib/trail/<name>.webp`, with its origin beside it in `<name>.webp.json` (prompt, source, createdAt).
 2. An entry in `scenes.ts`: the colour at the very top, a 24px preview, the road's height at 0, 1/4, 1/2, 3/4 and the full width, and `night`, `late`, `has` or `rest` where needed.
 3. A line in `itinerary` in `src/routes/+page.svelte`, with the id of a product in `catalog.ts`, and somebody to meet on the way in `meetings.ts`.
-4. `say.<id>` and `trail.<id>` in all five files of `src/lib/messages`.
+4. A matching interior in `src/lib/trail/rooms/<id>.webp` with its origin beside it. Place the entrance in `rooms.ts` as percentages of the landscape. Add the interior's interaction to `play/Scene.svelte` with equivalent keyboard and touch controls.
+5. The clue `say.<id>` and the accessible names `door.<id>` and `object.<id>` in all five files of `src/lib/messages`.
 
 ### Buttons
 - **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Where it opens a demo it says so, in the lighter weight, and so does the GitHub behind "I'm not much of a talker". Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
