@@ -16,7 +16,9 @@
 	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
+	import type { Hill, Spot } from './film/hill';
 	import { meetings, mood, type View } from './meetings';
+	import ravenArt from './props/raven.webp';
 	import { here } from './here.svelte';
 	import { behindMenu } from './menu';
 	import Place from './Place.svelte';
@@ -58,6 +60,9 @@
 	let framed = $state(true);
 	let knocked = $state(false);
 	let covered = $state(false);
+	/** The raven's hill, once it is drawn by the graphics card and no longer by the page. */
+	let hill = $state.raw<Hill>();
+	let film = $state<HTMLCanvasElement>();
 	let mounted = $state(false);
 
 	const journal = new Journal();
@@ -151,6 +156,32 @@
 		const met = meetings.map((all, link) => all.map((who, n) => ({ who, el: crowd[meetings.slice(0, link).flat().length + n], width: 0 })));
 		const raven = stops.findIndex(({ scene }) => scene.has === 'raven');
 		const air = createAir(sky);
+		/** Where the raven is, for the film. */
+		let bird: Spot;
+		let filmed = false;
+		let asked = false;
+		let cap = 0;
+		let upright = false;
+		// The visitor's hand: the raven keeps an eye on it, and the hill leans with it.
+		let hand = { x: 0, y: 0, at: -1e9 };
+		/** Fetched on the way, and shown when it can start without a stumble. Without it the pictures stay. */
+		async function develop() {
+			if (asked || !film) return;
+			asked = true;
+			try {
+				const { createHill } = await import('./film/hill');
+				const made = await createHill(film);
+				if (gone) return made.dispose();
+				// A phone may take the graphics card away. Then the picture is back.
+				film.addEventListener('webglcontextlost', () => (hill = undefined), { once: true });
+				made.size(vw, vh);
+				hill = made;
+				schedule();
+			} catch (error) {
+				console.warn('The hill stays a picture.', error);
+			}
+		}
+		let gone = false;
 		let struck = 0;
 		let held = 0;
 		let link = -1;
@@ -196,6 +227,9 @@
 			stand = vw * (tall ? 0.24 : 0.27);
 			give = tall && innerHeight > 740 ? 0.3 : 0;
 			if (animated) air.size(vw, vh);
+			cap = Math.max(vh * 0.16, (veil.offsetHeight / 2.3) * 1.65);
+			upright = vw / innerHeight <= 4 / 3;
+			hill?.size(vw, vh);
 			for (const one of met.flat()) {
 				one.width = one.who.wide * art.height;
 				one.el.style.width = `${one.width}px`;
@@ -230,13 +264,16 @@
 			const nightB = !!stops[b].scene.night;
 			// The lighter of two scenes darkens towards the night beside it.
 			const dusk = both && nightA !== nightB ? (nightA ? 1 - p : Math.min(1, p * 1.5)) : 0;
+			filmed = !!hill && (a === raven || (both && b === raven));
+			// The film brings its own soft edge, so it lies on top, whichever side it is on.
+			const leaving = filmed && a === raven;
 			parts.forEach(({ section, wipe, view, art: pic, shade, pane }, i) => {
 				const ahead = i === b && both;
 				if (i !== a && !ahead) return;
 				const x = ahead ? reach * (1 - p) : -reach * p;
 				const y = (ahead ? lift : sink) - over * give;
 				const edge = ahead ? seam : -feather;
-				section.style.zIndex = ahead ? '2' : '1';
+				section.style.zIndex = ahead !== leaving ? '2' : '1';
 				wipe.style.transform = `translate3d(${edge}px,0,0)`;
 				view.style.transform = `translate3d(${-edge}px,0,0)`;
 				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
@@ -244,7 +281,7 @@
 				pane.style.transform = `translate3d(${x}px,0,0)`;
 				pane.style.setProperty('--shift', `${y}px`);
 				// The words leave with their picture, and the next ones are there as soon as they stand on theirs.
-				pane.style.opacity = String(ahead ? clamp((p - 0.5) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
+				pane.style.opacity = String(ahead ? clamp((p - (leaving ? 0.62 : 0.5)) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
 			});
 			const ground = (at: number) => {
 				const cover = both ? smooth(clamp((at - seam) / feather)) : 0;
@@ -265,6 +302,26 @@
 				ahead: (u, v) => [art.left + reach * (1 - p) + u * art.width, art.top + lift + v * art.height]
 			});
 			flown = !(both ? (b === raven && b === a + 1 && p > 0.9) || (a === raven && p < 0.04) : a === raven);
+			if (filmed && hill) {
+				const on = a === raven;
+				hill.aim(
+					{
+						...art,
+						x: on ? -reach * p : reach * (1 - p),
+						y: (on ? sink : lift) - over * give,
+						pass: on ? (both ? p : 0) : p - 1,
+						edge: seam,
+						feather,
+						side: both ? (on ? -1 : 1) : 0,
+						dusk,
+						cap,
+						upright
+					},
+					bird ?? (flown ? 'gone' : undefined)
+				);
+				watch(at, ground(at));
+				hill.draw(performance.now(), wind.on);
+			}
 			// The frame opens as he sets off, and closes on the last picture.
 			const open = smooth(clamp(Math.min(a === 0 ? p / 0.4 : 1, a === end ? 0 : 1, b === end && both ? (1 - p) / 0.4 : 1)));
 			gate.style.transform = `scale(${1 + open * 0.1})`;
@@ -282,8 +339,17 @@
 			if (a || cam || leap) {
 				for (const i of [a, b, active - 1, active + 1]) if (wanted[i] === false) wanted[i] = true;
 				for (const i of [active - 1, active]) if (coming[i] === false) coming[i] = true;
+				develop();
 			}
 			return (a + (both ? p : 0)) * reach;
+		}
+
+		/** What the raven sees: a hand that moved just now, or else Zaur. */
+		let zaurAt = { x: 0, y: 0 };
+		function watch(x = zaurAt.x, y = zaurAt.y) {
+			zaurAt = { x, y };
+			const near = performance.now() - hand.at < 6000;
+			hill?.look(near ? hand : { x, y: y - 40 }, near ? { x: (hand.x / vw) * 2 - 1, y: (hand.y / vh) * 2 - 1 } : { x: 0, y: 0 });
 		}
 
 		/** Everybody on this stretch of the path takes their place; those of the last one go. */
@@ -293,8 +359,14 @@
 			link = now;
 			held = view.p;
 			feeling = mood(now, view.p);
+			bird = undefined;
 			for (const { who, el, width } of met[now] ?? []) {
 				const spot = who.at(view, width);
+				if (hill && who.art === ravenArt) {
+					bird = spot && { x: spot.x, y: spot.y, turn: spot.turn ?? 0, size: width * (spot.size ?? 1) };
+					el.style.visibility = 'hidden';
+					continue;
+				}
 				el.style.visibility = spot ? 'visible' : 'hidden';
 				if (!spot) continue;
 				const top = spot.y - width * who.ratio * (who.by === 'feet' ? 1 : 0.5);
@@ -391,6 +463,22 @@
 			gust = requestAnimationFrame(blow);
 			return () => cancelAnimationFrame(gust);
 		});
+		// The hill lives on while the camera rests.
+		$effect(() => {
+			if (!animated || covered || !hill || !wind.on || !(seen.west === raven || seen.east === raven)) return;
+			let turning = requestAnimationFrame(function live(now) {
+				turning = requestAnimationFrame(live);
+				// The walk draws it too, and once for each frame is enough.
+				if (frame || !filmed) return;
+				watch();
+				hill?.draw(now, true);
+			});
+			return () => cancelAnimationFrame(turning);
+		});
+		const reachOut = (event: PointerEvent) => {
+			if (event.pointerType !== 'touch') hand = { x: event.clientX, y: event.clientY, at: performance.now() };
+		};
+		stage.addEventListener('pointermove', reachOut, { passive: true });
 		function configure() {
 			animated = motion.matches;
 			cam = undefined;
@@ -442,6 +530,9 @@
 		}
 		addEventListener('keydown', turnPage);
 		return () => {
+			gone = true;
+			hill?.dispose();
+			stage?.removeEventListener('pointermove', reachOut);
 			removeEventListener('scroll', schedule);
 			removeEventListener('keydown', turnPage);
 			motion.removeEventListener('change', configure);
@@ -486,7 +577,7 @@
 		</button>
 		{#each stops as { id, scene }, i (id)}
 			<section
-				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west, night: scene.night, late: scene.late, current: active === i }}
+				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west && !(hill && (scene.has === 'raven' || stops[seen.west].scene.has === 'raven')), filmed: hill && animated && scene.has === 'raven', night: scene.night, late: scene.late, current: active === i }}
 				style:--sky={scene.sky}
 				style:--foot={scene.road[1]}
 				aria-labelledby="name-{id}"
@@ -523,6 +614,7 @@
 						<div class="shade"></div>
 					</div>
 				</div>
+				{#if scene.has === 'raven'}<canvas class="film" bind:this={film} hidden={!hill || !animated} aria-hidden="true"></canvas>{/if}
 				<div class={['pane', { workshop: scene.has === 'lamp' }]} {@attach scene.has === 'lamp' && (!animated || i === active) ? workshop : undefined}>
 					{const spot = $derived(id === 'top' ? flag : doors[id] ?? (id === 'contact' && journal.found.length ? suitcase : undefined))}
 					{@render copy(i)}
@@ -537,7 +629,10 @@
 								style:top="{spot[1]}%"
 								style:width="{spot[2]}%"
 								style:height="{spot[3]}%"
-								onpointerenter={() => id !== 'top' && warm(id)}
+								onpointerenter={() => {
+									if (id !== 'top') warm(id);
+									if (id === 'kruk') hill?.call();
+								}}
 								onfocus={() => id !== 'top' && warm(id)}
 								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, id)}
 							></button>
@@ -641,6 +736,18 @@
 		left: max(100% - var(--aw), min(0px, 79% - 0.77 * var(--aw)));
 		bottom: calc(var(--height) * -0.012);
 		background-size: 100% 100%;
+	}
+	/* The hill in one canvas instead of ten layers. The pictures wait below for whoever cannot have it. */
+	.film {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.film[hidden],
+	.filmed .wipe {
+		display: none;
 	}
 	.map {
 		pointer-events: none;

@@ -294,6 +294,7 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 ### Trail
 `Trail.svelte` moves the camera; the words are in `src/routes/+page.svelte`.
 - **Meetings** (`meetings.ts`): cut-outs that cross the view with the scroll, by the stop they come after.
+- **Film** (`film/`, an experiment at Kruk only): the whole scene in one WebGL canvas instead of layers of CSS. The painted picture keeps its look and gains depth from a map (`scripts/relief.mjs`); the raven is the same cut-out on a net that bends. It is fetched after the first movement and rehearsed unseen, so nothing is drawn for the first time in front of anybody. The pictures stay underneath for whoever has no WebGL, wants no motion, or loses the graphics card. The wind button stops all of it.
 - **Air** (`air.ts`): petals, rain, fireflies and dust on one canvas, thirty times a second, faint behind the words.
 - **Places** (`Place.svelte`, `Flag.svelte`): what moves at a stop, laid exactly over its picture.
 - **The frame** stands round the first and the last picture and grows out of view as the walk begins.

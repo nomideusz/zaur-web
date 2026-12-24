@@ -1,0 +1,6 @@
+{
+  "source": "scripts/relief.mjs",
+  "of": "kruk.webp",
+  "depth": "onnx-community/depth-anything-v2-small, run locally",
+  "createdAt": "2026-12-24"
+}

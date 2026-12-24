@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n';
 	import { negative } from '../rooms';
 	import { focus, type Play } from './journal.svelte';
+	import type { Loft } from '../film/loft';
 	import { grip, type Point } from './hands';
 
 	let { moving, journal, discover }: Play = $props();
@@ -9,6 +11,8 @@
 	let taps = 0;
 	let last: Point | undefined;
 	const areas = new Set<number>();
+	/** The room with depth, where the graphics card can draw it. The two pictures below do without. */
+	let loft = $state.raw<Loft>();
 
 	// Only the area under the fingertip is redrawn. Track the discovery in
 	// cells of the visible arch without reading pixels back from the GPU.
@@ -21,6 +25,7 @@
 			const u = i / (steps || 1);
 			const x = (a.x + (at.x - a.x) * u) * 896;
 			const y = (a.y + (at.y - a.y) * u) * 504;
+			loft?.rub(x, y);
 			const edge = ctx.createRadialGradient(x, y, 16, x, y, 66);
 			edge.addColorStop(0, 'black');
 			edge.addColorStop(1, 'transparent');
@@ -41,6 +46,39 @@
 		ctx.drawImage(original, 0, 0, 896, 504);
 		taps = 0;
 		journal.moonlit = false;
+	}
+
+	const deepen = (node: HTMLElement) => {
+		if (!untrack(() => moving)) return;
+		let turning = 0;
+		let gone = false;
+		const size = () => loft?.size();
+		void import('../film/loft').then((film) => film.loft()).then((made) => {
+			// Whoever has begun to rub keeps what is under their hand.
+			if (gone || areas.size || taps) return;
+			node.append(made.canvas);
+			made.reset(journal.moonlit);
+			made.size();
+			made.draw(performance.now(), false);
+			loft = made;
+			addEventListener('resize', size);
+			turning = requestAnimationFrame(function live(now) {
+				turning = requestAnimationFrame(live);
+				made.night(journal.moonlit);
+				made.draw(now, moving);
+			});
+		}).catch((error) => console.warn('The loft stays a picture.', error));
+		return () => {
+			gone = true;
+			cancelAnimationFrame(turning);
+			removeEventListener('resize', size);
+			loft?.canvas.remove();
+			loft = undefined;
+		};
+	};
+	function lean(event: PointerEvent & { currentTarget: HTMLElement }) {
+		const box = event.currentTarget.getBoundingClientRect();
+		loft?.lean((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
 	}
 
 	function reveal() {
@@ -68,12 +106,16 @@
 		paint.setTransform(node.width / 896, 0, 0, node.height / 504, 0, 0);
 		paint.drawImage(original, 0, 0, 896, 504);
 	}}></canvas>
+<div class={['loft', { deep: loft }]} {@attach deepen}></div>
 <div class={['spark', { active: moving }]}></div>
-<button class="prop glass" type="button" aria-pressed={journal.moonlit} aria-label={t('object.kruk')}
+<button class="prop glass" type="button" aria-pressed={journal.moonlit} aria-label={t('object.kruk')} onpointermove={lean}
 	{@attach focus} {@attach polish}></button>
 
 <style>
-	canvas, .night { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.loft { opacity: 0; }
+	.deep { opacity: 1; transition: opacity .4s; }
+	.loft :global(canvas) { display: block; width: 100%; height: 100%; }
+	canvas, .night, .loft { position: absolute; inset: 0; width: 100%; height: 100%; }
 	canvas { transition: opacity .65s; }
 	.gone { opacity: 0; }
 	.glass { width: 100%; height: 100%; left: 50%; top: 50%; cursor: grab; }

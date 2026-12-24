@@ -25,6 +25,7 @@ export function warm(id: string) {
 	if (warmed.has(id)) return;
 	warmed.add(id);
 	void import('./play/Scene.svelte').catch(() => warmed.delete(id));
+	if (id === 'kruk') void import('./film/loft').then((film) => film.loft()).catch(() => {});
 	const image = new Image();
 	image.onerror = () => warmed.delete(id);
 	image.src = negative(id);

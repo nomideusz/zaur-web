@@ -24,6 +24,7 @@
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^26.6.12",
+		"@types/three": "^0.188.0",
 		"sharp": "^0.35.6",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
@@ -39,7 +40,8 @@
 		"@nomideusz/svelte-qr": "^1.0.1",
 		"@nomideusz/svelte-scheduler": "^0.4.3",
 		"@nomideusz/svelte-search": "^1.0.0",
-		"@nomideusz/zaur-world": "^2.1.1"
+		"@nomideusz/zaur-world": "^2.1.1",
+		"three": "^0.188.0"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
