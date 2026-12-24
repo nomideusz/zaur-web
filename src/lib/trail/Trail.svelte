@@ -428,6 +428,8 @@
 			if (cam === undefined) {
 				cam = target;
 				speed = 0;
+				// He may stand somewhere else now, without having walked there: no words stay behind.
+				for (const { pane } of parts) pane.style.opacity = '';
 			}
 			const from = Math.round(cam);
 			// A link to a far stop: he walks straight there, and not past everything between.
@@ -794,8 +796,12 @@
 		pointer-events: none;
 	}
 	.film[hidden],
-	.filmed .wipe {
+	.filmed section:not(:first-of-type) .wipe {
 		display: none;
+	}
+	/* Out of sight, but still laid out: `measure` reads from it how large the pictures are. */
+	.filmed section:first-of-type .wipe {
+		visibility: hidden;
 	}
 	.map {
 		pointer-events: none;
