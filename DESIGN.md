@@ -294,7 +294,7 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 ### Trail
 `Trail.svelte` moves the camera; the words are in `src/routes/+page.svelte`.
 - **Meetings** (`meetings.ts`): cut-outs that cross the view with the scroll, by the stop they come after.
-- **Film** (`film/`, an experiment at Kruk only): the whole scene in one WebGL canvas instead of layers of CSS. The painted picture keeps its look and gains depth from a map (`scripts/relief.mjs`); the raven is the same cut-out on a net that bends. It is fetched after the first movement and rehearsed unseen, so nothing is drawn for the first time in front of anybody. The pictures stay underneath for whoever has no WebGL, wants no motion, or loses the graphics card. The wind button stops all of it.
+- **Film** (`film/`): the whole walk in one WebGL canvas instead of layers of CSS, with at most two scenes drawn at a time. Each painted picture keeps its look and gains depth from a map (`scripts/relief.mjs`), wind in its grass and slow clouds; what else goes on at a stop is in `plates.ts`. The hill (`hill.ts`) has its raven, the same cut-out on a net that bends, and its room (`loft.ts`). The film is fetched once the page has loaded and is quiet, or at the first movement for whoever saves data, and it is rehearsed unseen, so nothing is drawn for the first time in front of anybody. The pictures stay underneath for whoever has no WebGL, wants no motion, or loses the graphics card, so whatever moves in `Place.svelte` needs its twin here. The wind button stops all of it.
 - **Air** (`air.ts`): petals, rain, fireflies and dust on one canvas, thirty times a second, faint behind the words.
 - **Places** (`Place.svelte`, `Flag.svelte`): what moves at a stop, laid exactly over its picture.
 - **The frame** stands round the first and the last picture and grows out of view as the walk begins.
@@ -313,9 +313,10 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 **To add a stop:**
 1. A picture that keeps the Scene Rule and the film look, as `src/lib/trail/<name>.webp`, with its origin beside it in `<name>.webp.json` (prompt, source, createdAt).
 2. An entry in `scenes.ts`: the colour at the very top, a 24px preview, the road's height at 0, 1/4, 1/2, 3/4 and the full width, and `night`, `late`, `has` or `rest` where needed.
-3. A line in `itinerary` in `src/routes/+page.svelte`, with the id of a product in `catalog.ts`, and somebody to meet on the way in `meetings.ts`.
-4. A matching interior in `src/lib/trail/rooms/<id>.webp` with its origin beside it. Place the entrance in `rooms.ts` as percentages of the landscape. Add the interior's interaction to `play/Scene.svelte` with equivalent keyboard and touch controls.
-5. The clue `say.<id>` and the accessible names `door.<id>` and `object.<id>` in all five files of `src/lib/messages`.
+3. Its depth for the film: a depth map of the picture from Depth Anything, the stop's name and road in `scripts/relief.mjs`, and `node scripts/relief.mjs <depth folder>`, which writes `film/<name>-relief.webp`. Without it the scene stays soft. A new `has` also needs its entry in `film/plates.ts`.
+4. A line in `itinerary` in `src/routes/+page.svelte`, with the id of a product in `catalog.ts`, and somebody to meet on the way in `meetings.ts`.
+5. A matching interior in `src/lib/trail/rooms/<id>.webp` with its origin beside it. Place the entrance in `rooms.ts` as percentages of the landscape. Add the interior's interaction to `play/Scene.svelte` with equivalent keyboard and touch controls.
+6. The clue `say.<id>` and the accessible names `door.<id>` and `object.<id>` in all five files of `src/lib/messages`.
 
 ### Buttons
 - **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Where it opens a demo it says so, in the lighter weight, and so does the GitHub behind "Just looking". Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.

@@ -150,7 +150,11 @@ async function createLoft() {
 	room.renderOrder = 0;
 	specks.renderOrder = 1;
 
-	await rehearse(stage, scene, camera, [...files, rubbed]);
+	for (const file of [...files, rubbed]) {
+		await breath();
+		stage.initTexture(file);
+	}
+	await rehearse(stage, scene, camera, scene.children);
 
 	let last = 0;
 	let near = 0;

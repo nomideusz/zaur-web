@@ -16,7 +16,7 @@
 	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
-	import type { Hill, Spot } from './film/hill';
+	import type { Film, Spot } from './film/film';
 	import { meetings, mood, type View } from './meetings';
 	import ravenArt from './props/raven.webp';
 	import { here } from './here.svelte';
@@ -60,9 +60,9 @@
 	let framed = $state(true);
 	let knocked = $state(false);
 	let covered = $state(false);
-	/** The raven's hill, once it is drawn by the graphics card and no longer by the page. */
-	let hill = $state.raw<Hill>();
-	let film = $state<HTMLCanvasElement>();
+	/** The walk as a film, once the graphics card draws it and no longer the page. */
+	let film = $state.raw<Film>();
+	let screen: HTMLCanvasElement;
 	let mounted = $state(false);
 
 	const journal = new Journal();
@@ -158,27 +158,36 @@
 		const air = createAir(sky);
 		/** Where the raven is, for the film. */
 		let bird: Spot;
-		let filmed = false;
 		let asked = false;
-		let cap = 0;
-		let upright = false;
-		// The visitor's hand: the raven keeps an eye on it, and the hill leans with it.
+		/** The camera has moved at least once. */
+		let moving = false;
+		// The visitor's hand: the raven keeps an eye on it, and the country leans with it.
 		let hand = { x: 0, y: 0, at: -1e9 };
 		/** Fetched on the way, and shown when it can start without a stumble. Without it the pictures stay. */
 		async function develop() {
-			if (asked || !film) return;
+			if (asked) return;
 			asked = true;
 			try {
-				const { createHill } = await import('./film/hill');
-				const made = await createHill(film);
+				const { createFilm } = await import('./film/film');
+				const made = await createFilm(screen, stops.map(({ scene }) => scene), active);
+				made.want(active);
+				if (moving) made.want(active + 1);
+				await made.set();
 				if (gone) return made.dispose();
-				// A phone may take the graphics card away. Then the picture is back.
-				film.addEventListener('webglcontextlost', () => (hill = undefined), { once: true });
-				made.size(vw, vh);
-				hill = made;
+				made.rest.catch(() => (film = undefined));
+				// A phone may take the graphics card away. Then the pictures are back.
+				screen.addEventListener('webglcontextlost', () => (film = undefined), { once: true });
+				film = made;
+				// The next words are drawn once, too faint to see, while he still stands here.
+				const next = parts[active + 1]?.pane;
+				if (next && !moving) {
+					next.style.opacity = '0.004';
+					setTimeout(() => !moving && (next.style.opacity = ''), 700);
+				}
+				measure();
 				schedule();
 			} catch (error) {
-				console.warn('The hill stays a picture.', error);
+				console.warn('The walk stays a row of pictures.', error);
 			}
 		}
 		let gone = false;
@@ -227,9 +236,8 @@
 			stand = vw * (tall ? 0.24 : 0.27);
 			give = tall && innerHeight > 740 ? 0.3 : 0;
 			if (animated) air.size(vw, vh);
-			cap = Math.max(vh * 0.16, (veil.offsetHeight / 2.3) * 1.65);
-			upright = vw / innerHeight <= 4 / 3;
-			hill?.size(vw, vh);
+			const wide = vw / innerHeight;
+			film?.size(vw, vh, Math.max(vh * 0.16, (veil.offsetHeight / 2.3) * 1.65), wide <= 4 / 3, innerHeight <= 740 && wide >= 4 / 3);
 			for (const one of met.flat()) {
 				one.width = one.who.wide * art.height;
 				one.el.style.width = `${one.width}px`;
@@ -264,16 +272,13 @@
 			const nightB = !!stops[b].scene.night;
 			// The lighter of two scenes darkens towards the night beside it.
 			const dusk = both && nightA !== nightB ? (nightA ? 1 - p : Math.min(1, p * 1.5)) : 0;
-			filmed = !!hill && (a === raven || (both && b === raven));
-			// The film brings its own soft edge, so it lies on top, whichever side it is on.
-			const leaving = filmed && a === raven;
 			parts.forEach(({ section, wipe, view, art: pic, shade, pane }, i) => {
 				const ahead = i === b && both;
 				if (i !== a && !ahead) return;
 				const x = ahead ? reach * (1 - p) : -reach * p;
 				const y = (ahead ? lift : sink) - over * give;
 				const edge = ahead ? seam : -feather;
-				section.style.zIndex = ahead !== leaving ? '2' : '1';
+				section.style.zIndex = ahead ? '2' : '1';
 				wipe.style.transform = `translate3d(${edge}px,0,0)`;
 				view.style.transform = `translate3d(${-edge}px,0,0)`;
 				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
@@ -281,7 +286,7 @@
 				pane.style.transform = `translate3d(${x}px,0,0)`;
 				pane.style.setProperty('--shift', `${y}px`);
 				// The words leave with their picture, and the next ones are there as soon as they stand on theirs.
-				pane.style.opacity = String(ahead ? clamp((p - (leaving ? 0.62 : 0.5)) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
+				pane.style.opacity = String(ahead ? clamp((p - 0.5) / 0.26) : clamp(1 - (p - 0.1) / 0.3));
 			});
 			const ground = (at: number) => {
 				const cover = both ? smooth(clamp((at - seam) / feather)) : 0;
@@ -302,25 +307,14 @@
 				ahead: (u, v) => [art.left + reach * (1 - p) + u * art.width, art.top + lift + v * art.height]
 			});
 			flown = !(both ? (b === raven && b === a + 1 && p > 0.9) || (a === raven && p < 0.04) : a === raven);
-			if (filmed && hill) {
-				const on = a === raven;
-				hill.aim(
-					{
-						...art,
-						x: on ? -reach * p : reach * (1 - p),
-						y: (on ? sink : lift) - over * give,
-						pass: on ? (both ? p : 0) : p - 1,
-						edge: seam,
-						feather,
-						side: both ? (on ? -1 : 1) : 0,
-						dusk,
-						cap,
-						upright
-					},
+			if (film) {
+				const up = over * give;
+				film.aim(
+					{ ...art, west: a, east: both ? b : a, x: [-reach * p, reach * (1 - p)], y: [sink - up, lift - up], p: both ? p : 0, edge: seam, feather, dusk, at: active },
 					bird ?? (flown ? 'gone' : undefined)
 				);
 				watch(at, ground(at));
-				hill.draw(performance.now(), wind.on);
+				film.draw(performance.now(), wind.on);
 			}
 			// The frame opens as he sets off, and closes on the last picture.
 			const open = smooth(clamp(Math.min(a === 0 ? p / 0.4 : 1, a === end ? 0 : 1, b === end && both ? (1 - p) / 0.4 : 1)));
@@ -339,7 +333,9 @@
 			if (a || cam || leap) {
 				for (const i of [a, b, active - 1, active + 1]) if (wanted[i] === false) wanted[i] = true;
 				for (const i of [active - 1, active]) if (coming[i] === false) coming[i] = true;
+				moving = true;
 				develop();
+				for (const i of [active, a, b, active + 1, active - 1, active + 2]) film?.want(i);
 			}
 			return (a + (both ? p : 0)) * reach;
 		}
@@ -349,7 +345,7 @@
 		function watch(x = zaurAt.x, y = zaurAt.y) {
 			zaurAt = { x, y };
 			const near = performance.now() - hand.at < 6000;
-			hill?.look(near ? hand : { x, y: y - 40 }, near ? { x: (hand.x / vw) * 2 - 1, y: (hand.y / vh) * 2 - 1 } : { x: 0, y: 0 });
+			film?.look(near ? hand : { x, y: y - 40 }, near ? { x: (hand.x / vw) * 2 - 1, y: (hand.y / vh) * 2 - 1 } : { x: 0, y: 0 });
 		}
 
 		/** Everybody on this stretch of the path takes their place; those of the last one go. */
@@ -362,7 +358,7 @@
 			bird = undefined;
 			for (const { who, el, width } of met[now] ?? []) {
 				const spot = who.at(view, width);
-				if (hill && who.art === ravenArt) {
+				if (film && who.art === ravenArt) {
 					bird = spot && { x: spot.x, y: spot.y, turn: spot.turn ?? 0, size: width * (spot.size ?? 1) };
 					el.style.visibility = 'hidden';
 					continue;
@@ -463,18 +459,23 @@
 			gust = requestAnimationFrame(blow);
 			return () => cancelAnimationFrame(gust);
 		});
-		// The hill lives on while the camera rests.
+		// The country lives on while the camera rests: the raven at full speed, and the grass at half.
 		$effect(() => {
-			if (!animated || covered || !hill || !wind.on || !(seen.west === raven || seen.east === raven)) return;
+			if (!animated || covered || !film || !wind.on) return;
+			const full = seen.west === raven || seen.east === raven;
+			let odd = false;
 			let turning = requestAnimationFrame(function live(now) {
 				turning = requestAnimationFrame(live);
+				odd = !odd;
 				// The walk draws it too, and once for each frame is enough.
-				if (frame || !filmed) return;
+				if (frame || (odd && !full)) return;
 				watch();
-				hill?.draw(now, true);
+				film?.draw(now, true, full);
 			});
 			return () => cancelAnimationFrame(turning);
 		});
+		$effect(() => void film?.knock(knocked));
+		$effect(() => void film?.lanterns(journal.lanterns));
 		const reachOut = (event: PointerEvent) => {
 			if (event.pointerType !== 'touch') hand = { x: event.clientX, y: event.clientY, at: performance.now() };
 		};
@@ -499,6 +500,12 @@
 			});
 		}
 		configure();
+		// The film gets ready while the title is being read. Whoever counts their data waits for the first step.
+		const early = () => ('requestIdleCallback' in window ? requestIdleCallback(() => animated && !gone && develop(), { timeout: 1500 }) : setTimeout(() => animated && !gone && develop(), 600));
+		if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {
+			if (document.readyState === 'complete') early();
+			else addEventListener('load', early, { once: true });
+		}
 		// A link may have led to a stop before there was anybody to listen for it.
 		const landed = stops.findIndex(({ id }) => id === document.activeElement?.id);
 		if (landed >= 0) enter(landed);
@@ -531,7 +538,7 @@
 		addEventListener('keydown', turnPage);
 		return () => {
 			gone = true;
-			hill?.dispose();
+			film?.dispose();
 			stage?.removeEventListener('pointermove', reachOut);
 			removeEventListener('scroll', schedule);
 			removeEventListener('keydown', turnPage);
@@ -566,7 +573,7 @@
 	<meta name="theme-color" content={framed ? '#d9402a' : stops[active].scene.sky} />
 </svelte:head>
 
-<div class={['journey', { animated, covered }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
+<div class={['journey', { animated, covered, filmed: film && animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
 	{#each stops as stop, i (stop.id)}
 		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i} onfocus={() => enter(i)}></div>
 	{/each}
@@ -575,9 +582,10 @@
 		<button class="wind" type="button" bind:this={breeze} hidden={!animated} aria-label={t(wind.on ? 'trail.still' : 'trail.blow')} title={t(wind.on ? 'trail.still' : 'trail.blow')} onclick={turn}>
 			<Icon name={wind.on ? 'pause' : 'play'} />
 		</button>
+		<canvas class="film" bind:this={screen} hidden={!film || !animated} aria-hidden="true"></canvas>
 		{#each stops as { id, scene }, i (id)}
 			<section
-				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west && !(hill && (scene.has === 'raven' || stops[seen.west].scene.has === 'raven')), filmed: hill && animated && scene.has === 'raven', night: scene.night, late: scene.late, current: active === i }}
+				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west, night: scene.night, late: scene.late, current: active === i }}
 				style:--sky={scene.sky}
 				style:--foot={scene.road[1]}
 				aria-labelledby="name-{id}"
@@ -586,7 +594,7 @@
 				<div class="wipe">
 					<div class="view">
 						<div class="art" style:background-image="url({scene.tiny})" style:--art="url({scene.art})" style:--small={scene.small && `url(${scene.small})`}>
-							{#if wanted[i] || !animated}
+							{#if (wanted[i] && !film) || !animated}
 								<picture>
 									{#if scene.small}
 										<source media="(max-width: 760px) and (orientation: portrait)" srcset={scene.small} />
@@ -614,7 +622,6 @@
 						<div class="shade"></div>
 					</div>
 				</div>
-				{#if scene.has === 'raven'}<canvas class="film" bind:this={film} hidden={!hill || !animated} aria-hidden="true"></canvas>{/if}
 				<div class={['pane', { workshop: scene.has === 'lamp' }]} {@attach scene.has === 'lamp' && (!animated || i === active) ? workshop : undefined}>
 					{const spot = $derived(id === 'top' ? flag : doors[id] ?? (id === 'contact' && journal.found.length ? suitcase : undefined))}
 					{@render copy(i)}
@@ -631,7 +638,7 @@
 								style:height="{spot[3]}%"
 								onpointerenter={() => {
 									if (id !== 'top') warm(id);
-									if (id === 'kruk') hill?.call();
+									if (id === 'kruk') film?.call();
 								}}
 								onfocus={() => id !== 'top' && warm(id)}
 								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, id)}
@@ -737,7 +744,7 @@
 		bottom: calc(var(--height) * -0.012);
 		background-size: 100% 100%;
 	}
-	/* The hill in one canvas instead of ten layers. The pictures wait below for whoever cannot have it. */
+	/* The walk in one canvas instead of ten layers a scene. The pictures wait for whoever cannot have it. */
 	.film {
 		position: absolute;
 		inset: 0;
@@ -1000,6 +1007,10 @@
 		box-shadow:
 			0 0 0 7rem var(--poppy),
 			inset 0 0 0 1px rgb(70 12 6 / 0.45);
+	}
+	/* Grown as it is: drawing that shadow anew at every step is what made the first one stumble. */
+	.animated .gate {
+		will-change: transform;
 	}
 	.wind {
 		position: absolute;

@@ -1,8 +1,9 @@
 // Turns a flat scene into one with depth, for src/lib/trail/film: node scripts/relief.mjs <depth folder>
-// The folder holds kruk.png, day.png and night.png: depth-anything-v2-small run on kruk.webp,
+// The folder holds kruk.png, day.png and night.png, and one for each other stop: depth-anything-v2-small run on kruk.webp,
 // rooms/kruk.webp and rooms/night.webp at their own size, white being near.
 //   kruk-relief.webp  the hill cut from the sky (above), its depth and what the wind may bend (below)
 //   kruk-sky.webp     the sky alone, carried on behind the hill
+//   <stop>-relief.webp  the other stops: depth on the left, what the wind may bend on the right
 //   loft-relief.webp  the clock loft's depth by day and by night, one above the other
 import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
@@ -133,6 +134,43 @@ for (const [n, name] of ['day', 'night'].entries()) {
 	loft.set(d, n * w * h);
 }
 await save(loft, w, h * 2, 'loft-relief', { quality: 93 });
-for (const [name, of] of [['kruk-relief', 'kruk.webp'], ['kruk-sky', 'kruk.webp'], ['loft-relief', 'rooms/kruk.webp, rooms/night.webp']]) {
+// The other nine. Their sky stays in the picture, so all they need is depth and wind.
+const roads = {
+	valley: [0.964, 0.943, 0.905, 0.875, 0.837], studio: [0.943, 0.918, 0.889, 0.857, 0.823], shop: [0.968, 0.946, 0.914, 0.887, 0.862],
+	mail: [0.978, 0.952, 0.93, 0.9, 0.859], jobs: [0.955, 0.932, 0.91, 0.885, 0.862], kompi: [0.93, 0.91, 0.884, 0.857, 0.826],
+	kino: [0.959, 0.943, 0.916, 0.891, 0.868], festivals: [0.961, 0.927, 0.893, 0.863, 0.836], summit: [0.984, 0.95, 0.914, 0.878, 0.839]
+};
+for (const [name, road] of Object.entries(roads)) {
+	const all = await grey(name);
+	const near = await sharp(`${folder}/${name}.png`).resize(w, h).greyscale().blur(0.8).raw().toBuffer();
+	const paint = await sharp(file(`${name}.webp`)).resize(w, h).removeAlpha().raw().toBuffer();
+	const pair = new Uint8Array(w * 2 * h);
+	const wind = new Uint8Array(w * h);
+	// How deep the open meadow on the left lies, by its distance from the path. Whatever stands
+	// nearer or farther than that at the same distance is no grass.
+	const below = (x, y) => { const at = (x / w) * 4, k = Math.min(3, Math.floor(at)); return y / h - (road[k] + (road[k + 1] - road[k]) * (at - k)); };
+	const deep = (i) => (near[i] / 255) ** 0.62;
+	const ground = Array.from({ length: 400 }, () => []);
+	for (let y = 0; y < h; y++) for (let x = 0; x < w * 0.3; x++) ground[Math.floor((below(x, y) + 1) * 300)]?.push(deep(y * w + x));
+	const level = ground.map((row) => row.sort((a, b) => a - b)[row.length >> 1] ?? 0);
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+		const i = y * w + x;
+		// The nearest wins at an edge, so a pole keeps its outline when it moves against the sky.
+		const j = y * 2 * W + x * 2;
+		pair[y * w * 2 + x] = 255 * (Math.max(all[j], all[j + 1], all[j + W], all[j + W + 1], all[Math.max(0, j - 1)], all[Math.max(0, j - W)]) / 255) ** 0.62;
+		const [r, g, b] = [paint[i * 3], paint[i * 3 + 1], paint[i * 3 + 2]];
+		const off = below(x, y);
+		const lies = step(0.1, 0.05, Math.abs(deep(i) - level[Math.floor((off + 1) * 300)]));
+		const path = 1 - step(0.03, 0.05, Math.abs(off));
+		// Meadow green and straw, under the horizon. Red things and stone stand still.
+		const meadow = step(0.56, 0.66, y / h) * step(-4, 14, g - b) * step(38, 8, r - g) * step(0.12, 0.3, deep(i)) * lies;
+		// Before the path there is nothing but grass and flowers.
+		wind[i] = 255 * (1 - path) * Math.max(meadow, step(0.045, 0.06, off));
+	}
+	const soft = await sharp(Buffer.from(wind), { raw: { width: w, height: h, channels: 1 } }).median(5).blur(4).greyscale().raw().toBuffer();
+	for (let y = 0; y < h; y++) pair.set(soft.subarray(y * w, y * w + w), y * w * 2 + w);
+	await save(pair, w * 2, h, `${name}-relief`, { quality: 88 });
+}
+for (const [name, of] of [...Object.keys(roads).map((name) => [`${name}-relief`, `${name}.webp`]), ['kruk-relief', 'kruk.webp'], ['kruk-sky', 'kruk.webp'], ['loft-relief', 'rooms/kruk.webp, rooms/night.webp']]) {
 	writeFileSync(file(`film/${name}.webp.json`), `${JSON.stringify({ source: 'scripts/relief.mjs', of, depth: 'onnx-community/depth-anything-v2-small, run locally', createdAt: '2026-12-24' }, null, 2)}\n`);
 }

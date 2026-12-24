@@ -1,60 +1,19 @@
-// The raven's hill, drawn whole in one canvas: the sky and its clouds, the hill with its real
+// The raven's hill, one plate of the film: the sky and its clouds, the hill with its real
 // depth, grass in the wind, rooks round the castle, windows at nightfall, and the raven.
-// The trail says where the camera is; everything else here lives by itself.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Camera, PlaneGeometry, Points, Scene, Vector2, Vector4, Color, NoColorSpace } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, Points, type Vector2, type Vector4 } from 'three';
 import art from '../kruk.webp';
 import flies from '../props/raven.webp';
 import sits from '../props/perched.webp';
-import { breath, fold, noise, paint, picture, projector, rehearse, relief } from './gl';
+import type { Plate, Spot } from './film';
+import { breath, fold, lens, noise, paint, picture, quad, relief, type Uniforms } from './gl';
 import map from './kruk-relief.webp';
 import skies from './kruk-sky.webp';
 import { createRaven } from './raven';
 
-/** Where the camera stands: what Trail works out for its pictures, in points of the screen. */
-export type Shot = {
-	/** The picture at rest, and how far it has moved. */
-	left: number;
-	top: number;
-	width: number;
-	height: number;
-	x: number;
-	y: number;
-	/** How much of a scene the camera has passed: before 0 it is on its way here. */
-	pass: number;
-	/** The soft edge to the scene beside it: where it begins, and on which side this one lies. */
-	edge: number;
-	feather: number;
-	side: -1 | 0 | 1;
-	/** How far the night next door has come over. */
-	dusk: number;
-	/** The plain sky behind the menu, and whether the picture lies under open sky. */
-	cap: number;
-	upright: boolean;
-};
-/** The raven: in the air at some place, away altogether, or (nothing said) on its post. */
-export type Spot = { x: number; y: number; turn: number; size: number } | 'gone' | undefined;
-
-const sky = new Color().setStyle('#d4c18a', NoColorSpace);
-const quad = /* glsl */ `
-in vec3 position;
-void main() { gl_Position = vec4(position.xy * 2., 0, 1); }`;
-
-/** Where a point of the screen lies in the picture, and what of this scene is seen there. */
-const lens = /* glsl */ `
-uniform vec2 view, sway;
-uniform vec4 pic, seam;
-uniform float dpr, dusk, time, cap, upright;
-vec2 spot(vec2 at) { return (at - pic.xy) / pic.zw; }
-float edge(float x) {
-	float f = (x - seam.x) / seam.y;
-	float a = f < .2 ? f * .5 : f < .5 ? .1 + (f - .2) / .3 * .4 : f < .8 ? .5 + (f - .5) / .3 * .4 : .9 + (f - .8) * .5;
-	a = clamp(a, 0., 1.);
-	return seam.z > 0. ? a : seam.z < 0. ? 1. - a : 1.;
-}`;
-
 const country = /* glsl */ `
-uniform sampler2D art, map, skies;
+uniform sampler2D art, map, skies, tiny;
 uniform vec3 sky;
+uniform float ready;
 out vec4 ink;
 ${lens}
 ${noise}
@@ -89,6 +48,7 @@ void main() {
 	// A gust shows as a paler sheen running over the grass.
 	hill += hill * w * d * .2 * (gust - .6);
 	c = mix(c, hill, sheet(s).r);
+	c = mix(texture(tiny, fold(u)).rgb, c, ready);
 
 	c *= mix(vec3(1), vec3(.69, .388, .31), dusk);
 	c = mix(c, sky, clamp(1. - at.y / cap, 0., 1.));
@@ -104,30 +64,13 @@ const lit: [x: number, y: number, size: number][] = [
 	[1217, 476, 7], [1240, 473, 7], [1295, 466, 6], [1218, 514, 8], [1130, 514, 6], [1398, 409, 6], [1495, 253, 5], [1467, 321, 6], [1006, 621, 7]
 ];
 
-const { min, max, sin } = Math;
+const { sin } = Math;
 
-export async function createHill(canvas: HTMLCanvasElement) {
-	const files = await Promise.all([picture(art), picture(map), picture(skies), picture(sits, true), picture(flies, true)]);
-	await breath();
-	const stage = projector(canvas, true);
-	const view = new Vector2(1, 1);
-	const u = {
-		view: { value: view },
-		sway: { value: new Vector2() },
-		pic: { value: new Vector4(0, 0, 1, 1) },
-		seam: { value: new Vector4(0, 1, 0, 0) },
-		dpr: { value: 1 },
-		dusk: { value: 0 },
-		time: { value: 0 },
-		cap: { value: 100 },
-		upright: { value: 0 },
-		art: { value: files[0] },
-		map: { value: files[1] },
-		skies: { value: files[2] },
-		sky: { value: sky }
-	};
-	const camera = new Camera();
-	const scene = new Scene();
+/** `u` is what every scene is drawn with; the hill adds a sky of its own. */
+export async function createHill(u: Uniforms) {
+	const birds = await Promise.all([picture(sits, true), picture(flies, true)]);
+	u.skies = { value: u.art!.value };
+	const view = u.view!.value as Vector2;
 	const land = new Mesh(new PlaneGeometry(1, 1), paint(u, quad, country));
 
 	const panes = new BufferGeometry();
@@ -136,13 +79,14 @@ export async function createHill(canvas: HTMLCanvasElement) {
 		u,
 		/* glsl */ `
 		in vec3 position;
+		uniform float ready;
 		out float on;
 		${lens}
 		void main() {
 			vec2 at = pic.xy + (position.xy + sway * .17) * pic.zw;
 			float own = fract(sin(position.x * 917.) * 437.5);
 			// One after another, as people come home.
-			on = smoothstep(.16 + own * .5, .24 + own * .5, dusk) * edge(at.x) * (.86 + .14 * sin(time * (1. + own * 3.) + own * 40.));
+			on = ready * smoothstep(.16 + own * .5, .24 + own * .5, dusk) * edge(at.x) * (.86 + .14 * sin(time * (1. + own * 3.) + own * 40.));
 			gl_Position = vec4(at.x / view.x * 2. - 1., 1. - at.y / view.y * 2., 0, 1);
 			gl_PointSize = max(6., position.z * pic.w / 941. * dpr * 4.4);
 		}`,
@@ -175,7 +119,7 @@ export async function createHill(canvas: HTMLCanvasElement) {
 		paint(
 			flock,
 			/* glsl */ `
-			uniform float fright;
+			uniform float fright, ready;
 			in vec3 position;
 			in vec4 own;
 			out float back, dark;
@@ -192,7 +136,7 @@ export async function createHill(canvas: HTMLCanvasElement) {
 				vec2 p = vec2(position.x * (.45 + .55 * abs(heading)), position.y - abs(position.x) * (.18 + .62 * stroke));
 				vec2 at = pic.xy + (c + p * size * vec2(1, 1.777)) * pic.zw;
 				back = -o.z;
-				dark = edge(at.x);
+				dark = edge(at.x) * ready;
 				gl_Position = vec4(at.x / view.x * 2. - 1., 1. - at.y / view.y * 2., 0, 1);
 			}`,
 			/* glsl */ `
@@ -210,100 +154,38 @@ export async function createHill(canvas: HTMLCanvasElement) {
 		)
 	);
 	await breath();
-	const raven = await createRaven(files[3], files[4], view);
+	const raven = await createRaven(birds[0], birds[1], view);
 	const lamps = new Points(panes, glow);
-	for (const one of [land, lamps, rooks, raven.sitter, raven.flier]) {
-		one.frustumCulled = false;
-		scene.add(one);
-	}
-	scene.children.forEach((one, i) => (one.renderOrder = i));
-
-	let shot: Shot | undefined;
-	let spot: Spot;
+	const plate: Plate = {
+		u,
+		objects: [land, lamps, rooks, raven.sitter, raven.flier],
+		async load() {
+			const files = await Promise.all([picture(art), picture(map), picture(skies)]);
+			[u.art!.value, u.map!.value, u.skies!.value] = files;
+			return files;
+		}
+	};
 	let eyes = { x: 0, y: 0 };
-	let lean = { x: 0, y: 0 };
-	let leaning = { x: 0, y: 0 };
-	let time = 20;
-	let last = 0;
 	let fright = 0;
 	let up = false;
-	let sharp = 1;
-	let slow = 0;
-
-	view.set(64, 36);
-	u.pic.value.set(0, 0, 64, 36);
-	raven.pose(time, 0, { x: 30, y: 20, size: 10 }, eyes, undefined, 0);
-	await rehearse(stage, scene, camera, files);
-
-	function size() {
-		const fine = min(devicePixelRatio || 1, 1.5) * sharp;
-		stage.setPixelRatio(fine);
-		stage.setSize(view.x, view.y, false);
-		u.dpr.value = stage.domElement.width / view.x;
-	}
 
 	return {
-		size(width: number, height: number) {
-			view.set(width, height);
-			size();
-		},
-		/** Where the camera is, and where the raven is if it is in the air. */
-		aim(next: Shot, flies: Spot) {
-			shot = next;
-			spot = flies;
-		},
-		/** What the raven has its eye on, and how far the visitor leans to a side (-1 to 1). */
-		look(at: { x: number; y: number }, side: { x: number; y: number }) {
-			eyes = at;
-			lean = side;
-		},
-		call: () => raven.call(time),
-		/** `moving` is false while the wind is still: the same picture, standing. */
-		draw(now: number, moving: boolean) {
-			if (!shot) return;
-			const gap = last ? (now - last) / 1000 : 0;
-			last = now;
-			const dt = moving ? min(0.05, max(0, gap)) : 0;
-			time += dt;
-			// A screen that cannot keep up gets a softer picture rather than a slower one.
-			if (moving && gap > 0.024 && gap < 0.2) slow++;
-			else if (slow > 0) slow -= 0.25;
-			if (slow > 40 && sharp > 0.6) {
-				sharp *= 0.8;
-				slow = 0;
-				size();
-			}
-			const ease = moving ? 1 - Math.exp(-3.2 * dt) : 1;
-			leaning.x += ((moving ? lean.x : 0) - leaning.x) * ease;
-			leaning.y += ((moving ? lean.y : 0) - leaning.y) * ease;
-			const { left, top, width, height, x, y } = shot;
-			u.time.value = time;
-			u.pic.value.set(left + x, top + y, width, height);
-			u.seam.value.set(shot.edge, shot.feather, shot.side, 0);
-			u.dusk.value = shot.dusk;
-			u.cap.value = shot.cap;
-			u.upright.value = shot.upright ? 1 : 0;
-			// Near things pass faster than far ones, by the path and by a lean of the head.
-			u.sway.value.set(-shot.pass * 0.12 - leaning.x * 0.017 + 0.0016 * sin(time * 0.31), -leaning.y * 0.009);
-
-			const sway = u.sway.value;
+		plate,
+		eyes: (at: { x: number; y: number }) => (eyes = at),
+		call: raven.call,
+		/** `leaving`: the camera is on its way to the next stop. */
+		pose(time: number, dt: number, spot: Spot, dusk: number, leaving: boolean) {
+			const pic = u.pic!.value as Vector4;
+			const sway = u.sway!.value as Vector2;
 			// The post is this near, so the raven moves as it does.
-			const post = { x: left + x + (0.6015 + sway.x * 0.45) * width, y: top + y + (0.6905 + sway.y * 0.45) * height, size: 0.094 * width };
-			raven.pose(time, dt, post, eyes, spot, shot.dusk);
+			raven.pose(time, dt, { x: pic.x + (0.6015 + sway.x * 0.45) * pic.z, y: pic.y + (0.6905 + sway.y * 0.45) * pic.w, size: 0.094 * pic.z }, eyes, spot, dusk);
+			// In the air it passes before both scenes.
+			raven.flier.renderOrder = 200;
 			// When it goes, everybody round the castle goes up.
-			if (!up && spot && shot.side < 0) fright = 1;
+			if (!up && spot && leaving) fright = 1;
 			up = !!spot;
 			fright *= Math.exp(-0.5 * dt);
 			flock.fright.value = fright;
-			stage.render(scene, camera);
-		},
-		dispose() {
-			files.forEach((file) => {
-				file.dispose();
-				(file.image as ImageBitmap).close();
-			});
-			stage.dispose();
 		}
 	};
 }
-export type Hill = Awaited<ReturnType<typeof createHill>>;

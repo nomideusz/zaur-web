@@ -2,7 +2,7 @@
 // neck, jaw, breast and tail while it sits, both wings and the tail while it flies.
 import { BufferAttribute, BufferGeometry, Mesh, Vector2, Vector4, type Texture } from 'three';
 import { breath, paint } from './gl';
-import type { Spot } from './hill';
+import type { Spot } from './film';
 
 // Places on the sitting bird, in points of its 420x408 picture.
 const wide = 420;
