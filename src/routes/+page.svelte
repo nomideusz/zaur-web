@@ -85,13 +85,16 @@
 					<h2 id="name-{id}" tabindex="-1">
 						<span class="sr">{w.name}.</span>
 						{#if id === 'szkolyjogi'}
-							<span class={['breath', { still: !wind.on }]}><span>{t('say.szkolyjogi')}</span><span aria-hidden="true">{t('say.out')}</span></span>
+							<span class={['breath', { still: !wind.on }]}>
+								<span>{t('say.szkolyjogi')}</span>
+								<span class="out">{t('say.out')}</span>
+							</span>
 						{:else}
 							{t('say.' + id)}
 						{/if}
 					</h2>
 					<div class="actions">
-						<a class="primary" {href}><span>{w.name}{#if demo} <span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
+						<a class="primary" {href}><span>{w.name}{#if demo}{' '}<span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
 						<Details {w} scene={stops[i].scene} live={data.live} total={pkgs.length} />
 					</div>
 				{:else if id === 'top'}
@@ -172,35 +175,48 @@
 	:global(:lang(uk)) h2 {
 		font-size: min(6vw, 11svh, 5.8rem);
 	}
-	/* The first stop breathes: in for four counts, out for four. */
+	/* The first stop breathes as it says: in for four seconds, out for six. */
 	.breath {
 		display: grid;
-		white-space: nowrap;
 	}
 	.breath > span {
 		grid-area: 1 / 1;
 	}
-	.breath > [aria-hidden] {
+	.breath > .out {
 		opacity: 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.breath:not(.still) > span {
-			animation: breathe 9s ease-in-out infinite;
+			animation: in 10s ease-in-out infinite;
 		}
-		.breath:not(.still) > [aria-hidden] {
-			animation-delay: -4.5s;
+		.breath:not(.still) > .out {
+			animation-name: out;
 		}
 	}
-	@keyframes breathe {
+	@keyframes in {
 		0%,
-		42% {
+		36%,
+		100% {
 			opacity: 1;
 			letter-spacing: -0.022em;
 		}
-		50%,
-		92% {
+		42%,
+		94% {
 			opacity: 0;
 			letter-spacing: 0.004em;
+		}
+	}
+	@keyframes out {
+		0%,
+		36%,
+		100% {
+			opacity: 0;
+			letter-spacing: 0.004em;
+		}
+		42%,
+		94% {
+			opacity: 1;
+			letter-spacing: -0.022em;
 		}
 	}
 	.copy.end {

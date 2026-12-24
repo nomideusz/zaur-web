@@ -59,7 +59,7 @@
 
 	{#if work && (found || failed)}
 		<a class="signature" href={work.demos?.[0].href ?? work.href}>
-			{work.name}{#if work.demos || work.demo} <span>{t('trail.tag')}</span>{/if}
+			{work.name}{#if work.demos || work.demo}{' '}<span>{t('trail.tag')}</span>{/if}
 			<Icon name="open" />
 		</a>
 	{/if}

@@ -157,7 +157,7 @@ The home page is one walk through a lost, faded Technicolor film. Somebody in a 
 
 The look comes from the owner's own Midjourney board: deep teal skies, sculpted cream clouds, poppy red, film grain, dusk, and things slightly larger or stranger than they should be. Large slanted lettering stands on the sky like the titles of a film. Whatever has to be read or used is set in one plain sans. Only Zaur is made of pixels.
 
-The lines on the walk do not explain. They are notes for whoever follows: "Knock twice." "Ask the raven." The plain facts wait behind "Look inside". The site never presents itself as a portfolio (see PRODUCT.md).
+The lines on the walk do not explain. Each states one small true thing and stops there: "Measure twice." "Still warm." "One seat taken." The plain facts wait behind "Look inside". The site never presents itself as a portfolio (see PRODUCT.md).
 
 **Key Characteristics:**
 - Ten stills from one film, edge to edge, joined by one footpath.
@@ -173,18 +173,20 @@ Keep these in order when changing a stop. The titles are in `say.*` and the cont
 | Stop | The title | What goes on there | On the way to the next |
 |---|---|---|---|
 | Opening | Hi. | They walk off past a red flag; the red frame stands round the picture | Poppies pass before the lens; the frame opens |
-| Szkoły Jogi | Breathe in. / Breathe out. | A sail over mats; the title itself breathes; their shoes stand there | A knight on a white horse comes the other way |
-| FixTar | Knock twice. | A shed in the dusk; a lamp comes on; they are just leaving | Rain, and one stroke of lightning |
-| Zaur | Somebody's up. | A house at night, a figure in the lit window, a letterbox | Letters fly out of the box |
-| Jobs | Which way now? | They stand before too many signposts | Three sheep; Zaur jumps |
-| Kompi | Nothing is lost. | Old televisions: snow, Zaur himself on one, colour bars | A raven overtakes him |
-| Kruk | Ask the raven. | The one pale sky. The raven sits on its post | It flies off; a striped balloon goes over |
-| Kino | The lights go down. | They sit before an open-air screen: a countdown, then a film with Zaur in it | Fireflies, dusk |
-| Friendly Festivals | Listen. | Lanterns go up over a tent | A sea of mist |
-| The end | Shall we talk? | They sit on a bench with room for one more; the red frame closes | |
+| Szkoły Jogi | In for four. / Out for six. | A sail over mats; the title itself breathes, four seconds in and six out; their shoes stand there | A knight on a white horse comes the other way |
+| FixTar | Measure twice. | A shed in the dusk; a lamp comes on; they are just leaving | Rain, and one stroke of lightning |
+| Zaur | The one you never sent. | A house at night, a figure in the lit window, a letterbox | Letters fly out of the box |
+| Jobs | Every sign is right. | They stand before too many signposts | Three sheep; Zaur jumps |
+| Kompi | Still warm. | Old televisions: snow, Zaur himself on one, colour bars | A raven overtakes him |
+| Kruk | Ask about the roof. | The one pale sky. The raven sits on its post | It flies off; a striped balloon goes over |
+| Kino | One seat taken. | They sit before an open-air screen: a countdown, then a film with Zaur in it | Fireflies, dusk |
+| Friendly Festivals | Not on the poster. | Lanterns go up over a tent | A sea of mist |
+| The end | One seat free. | They sit on a bench with room for one more; the red frame closes | |
 
 ### Named Rules
 **The Left-Behind Rule.** A stop has one short, slightly odd title. Leave the space below it for the actions. Project details live behind “Look inside”.
+
+**The Overheard Rule.** A title is something an adult might say in passing: concrete, dry, true of the product or the picture, with the other half left out. "Measure twice." never adds "cut once". No fairy-tale instructions, no riddles, no mood words. "One seat taken." at the cinema and "One seat free." at the end belong together; change both or neither. In other languages write the line that people there would say, not a translation.
 
 **The Red Thread Rule.** The person in red is always seen from behind and never explained. They are the "I" of the page. Do not show their face.
 
@@ -315,7 +317,7 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 5. The clue `say.<id>` and the accessible names `door.<id>` and `object.<id>` in all five files of `src/lib/messages`.
 
 ### Buttons
-- **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Where it opens a demo it says so, in the lighter weight, and so does the GitHub behind "I'm not much of a talker". Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
+- **On a scene:** one filled pill with the product's name, at least 44px high: ember with forest text, or forest on the pale sky. Where it opens a demo it says so, in the lighter weight, and so does the GitHub behind "Just looking". Beside it "Look inside" is only underlined text, and profile links have no underline until hover. The end alone has a second, outlined pill.
 - **On a page** (`.act`): a filled pill. `.act.quiet` is the outlined one beside it.
 - **States:** colour changes in 160ms. Focus is a 2px outline, 3px away (5px on scenes). On grass and road, where neither ink holds, it is a cream ring on a forest band. A disabled button loses its fill and turns quiet.
 - **Touch:** controls grow to 2.75rem on coarse pointers.
