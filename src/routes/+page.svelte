@@ -5,6 +5,7 @@
 	import Details from '#lib/site/Details.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import Trail from '#lib/trail/Trail.svelte';
+	import { nights } from '#lib/trail/nights';
 	import { scenes, type Scene } from '#lib/trail/scenes';
 	import { wind } from '#lib/trail/wind.svelte';
 
@@ -77,34 +78,34 @@
 
 <main id="main">
 	<Trail {stops}>
-		{#snippet copy(i)}
+		{#snippet copy(i, night)}
 			{const { id, work: w, href, demo } = $derived(stops[i])}
-			<div class={['copy', { intro: id === 'top', end: id === 'contact', night: stops[i].scene.night }]}>
+			<div class={['copy', { intro: id === 'top', end: id === 'contact', night: night || stops[i].scene.night }]}>
 				{#if w}
 					<!-- The heading keeps its secret; the name is there for whoever listens to the page. -->
 					<h2 id="name-{id}" tabindex="-1">
 						<span class="sr">{w.name}.</span>
-						{#if id === 'szkolyjogi'}
+						{#if id === 'szkolyjogi' && !night}
 							<span class={['breath', { still: !wind.on }]}>
 								<span>{t('say.szkolyjogi')}</span>
 								<span class="out">{t('say.out')}</span>
 							</span>
 						{:else}
-							{t('say.' + id)}
+							{t((night ? 'night.' : 'say.') + id)}
 						{/if}
 					</h2>
 					<div class="actions">
 						<a class="primary" {href}><span>{w.name}{#if demo}{' '}<span class="light">{t('trail.tag')}</span>{:else}<span class="sr">, {t('trail.visit')}</span>{/if}</span><Icon name="open" /></a>
-						<Details {w} scene={stops[i].scene} live={data.live} total={pkgs.length} />
+						<Details {w} scene={night ? nights[id]! : stops[i].scene} live={data.live} total={pkgs.length} />
 					</div>
 				{:else if id === 'top'}
-					<h1 id="name-top" tabindex="-1" style:--letters={t('say.top').length}>{t('say.top')}</h1>
+					<h1 id="name-top" tabindex="-1" style:--letters={t((night ? 'night.' : 'say.') + 'top').length}>{t((night ? 'night.' : 'say.') + 'top')}</h1>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app"><Icon name="letter" />{t('trail.contact')}</a>
 						{@render elsewhere()}
 					</div>
 				{:else}
-					<h2 id="name-{id}" tabindex="-1">{t('say.contact')}</h2>
+					<h2 id="name-{id}" tabindex="-1">{t((night ? 'night.' : 'say.') + 'contact')}</h2>
 					<div class="actions">
 						<a class="primary" href="mailto:bartek@zaur.app">{t('trail.yes')}</a>
 						<a class="primary no" href={github}><span>{t('trail.no')} <span class="light">GitHub</span></span><Icon name="open" /></a>

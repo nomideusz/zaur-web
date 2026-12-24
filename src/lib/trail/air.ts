@@ -16,7 +16,9 @@ const weather: Record<Kind, [at: number, much: number][]> = {
 const most: Record<Kind, number> = { petal: 26, seed: 30, rain: 170, fly: 36, lantern: 10 };
 const petals = ['#ff5a36', '#e8412c', '#ff8f86', '#ffb49a'];
 
-function much(kind: Kind, cam: number) {
+function much(kind: Kind, cam: number, night: boolean) {
+	// After dark there are fireflies everywhere, and hardly anything else.
+	if (night) return { petal: 0, seed: 0.12, rain: 0, fly: cam > 8.5 ? 0.35 : 0.9, lantern: 0 }[kind];
 	const line = weather[kind];
 	if (cam <= line[0][0]) return line[0][1];
 	for (let i = 1; i < line.length; i++) {
@@ -41,6 +43,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 	let w = 0;
 	let h = 0;
 	let time = 40;
+	let night = false;
 	let hair = { until: 0, next: 46, x: 0, y: 0, bend: 0, turn: 0 };
 
 	function light() {
@@ -161,6 +164,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 	}
 
 	return {
+		night: (on: boolean) => (night = on),
 		size(width: number, height: number) {
 			const fine = Math.min(devicePixelRatio || 1, 1.25);
 			w = width;
@@ -174,7 +178,7 @@ export function createAir(canvas: HTMLCanvasElement) {
 			time += passed;
 			pen.clearRect(0, 0, w, h);
 			for (const kind of Object.keys(draw) as Kind[]) {
-				const n = much(kind, cam) * most[kind];
+				const n = much(kind, cam, night) * most[kind];
 				if (n <= 0) continue;
 				if (kind === 'lantern' && !paper.src) paper.src = lantern;
 				for (let i = 0; i < n; i++) draw[kind](i, luck(i, 0), cam, Math.min(1, n - i));

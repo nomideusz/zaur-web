@@ -3,6 +3,7 @@
 	import lantern from '../props/lantern.webp';
 	import { focus, type Play } from './journal.svelte';
 	import { arrows, clamp, grip } from './hands';
+	import Spot from './Spot.svelte';
 
 	let { journal, moving, discover }: Play = $props();
 	let angle = $state(0);
@@ -61,6 +62,7 @@
 <button class="prop vinyl" type="button" aria-label={t('object.festivals')} {@attach focus} {@attach scratch}
 	onkeydown={(e) => arrows(e, spin)}></button>
 <button class="prop lights" type="button" aria-label={t('object.lantern')} onclick={release}></button>
+<Spot at={[90, 56, 17, 40]} {journal} to="backstage" label={t('door.backstage')} />
 
 <style>
 	.vinyl { left: 50%; top: 67%; width: 36%; height: 33%; border-radius: 50%; cursor: grab; }

@@ -11,7 +11,7 @@
 	import { route, step, type Item } from './quest';
 	import * as sound from './sound.svelte';
 
-	let { at, upright, label, journal, does, to, press, glint = true, near, class: extra, children, hold, without, onkeydown }: {
+	let { at, upright, label, journal, does, to, press, glint = true, near, pressed, called: pointed = false, class: extra, children, hold, without, onkeydown }: {
 		/** Its middle, width and height in percent of the picture. */
 		at: [x: number, y: number, width: number, height: number];
 		/** Where its middle is on an upright screen, which shows only the middle of an old room. */
@@ -26,6 +26,9 @@
 		press?: () => void;
 		glint?: boolean;
 		near?: number;
+		pressed?: boolean;
+		/** Zaur means this place, though the step is done somewhere else in the room. */
+		called?: boolean;
 		class?: string;
 		children?: Snippet;
 		hold?: Attachment<HTMLButtonElement>;
@@ -37,7 +40,7 @@
 	const depth = getContext<((x: number, y: number) => number) | undefined>('near');
 	const d = $derived((near ?? depth?.(at[0] / 100, at[1] / 100) ?? 0.62) - 0.62);
 	/** Zaur has been asked, and this is the way. */
-	const called = $derived(!!journal.hint && (does === journal.hint || (!!to && journal.open(to) && route(step[journal.hint]!.room).includes(to))));
+	const called = $derived(pointed || !!journal.hint && (does === journal.hint || (!!to && journal.open(to) && route(step[journal.hint]!.room).includes(to))));
 	let place: HTMLButtonElement;
 	let missing = $state<Item>();
 	let quiet: ReturnType<typeof setTimeout>;
@@ -86,6 +89,7 @@
 	style:height="{at[3]}%"
 	style:--near={d.toFixed(3)}
 	aria-label={label}
+	aria-pressed={pressed}
 	onpointerenter={() => to && journal.open(to) && warm(to)}
 	onfocus={() => to && journal.open(to) && warm(to)}
 	onclick={hold ? undefined : tap}

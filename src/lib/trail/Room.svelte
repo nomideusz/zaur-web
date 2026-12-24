@@ -21,6 +21,8 @@
 	/** Whoever only looks round sees nothing of the game: it begins with the first thing found. */
 	const playing = $derived(deep.has(id) || journal.done.length > 0);
 	let held = $state<Item>();
+	/** The old rooms were painted by day. */
+	const shade = $derived(['fixtar', 'szkolyjogi', 'contact', 'kruk'].includes(id) || deep.has(id) ? 0 : journal.lit(id) ? 0.16 : 0.62);
 
 	const scene = import('./play/Scene.svelte');
 	const found = $derived(journal.found.includes(id));
@@ -80,6 +82,7 @@
 						{/each}
 					</div>
 				{/if}
+				{#if journal.night && shade}<div class="late" style:opacity={shade}></div>{/if}
 				{#await scene then { default: Scene }}
 					<Scene {id} {moving} {journal} discover={() => journal.remember(id)} />
 				{:catch}
@@ -104,7 +107,7 @@
 		<button class="exit sound" type="button" aria-label={t('hint.sound')} aria-pressed={sound.on} onclick={turnSound}>
 			<Icon name={sound.on ? 'sound' : 'quiet'} />
 		</button>
-		<Guide {id} {journal} {moving} look={(item) => (held = item)} />
+		{#if id !== 'bench' || !journal.did('sit')}<Guide {id} {journal} {moving} look={(item) => (held = item)} />{/if}
 		<p class="heard" aria-live="polite">{journal.heard}</p>
 		{#if held}
 			{#await import('./play/Hand.svelte') then { default: Hand }}
@@ -187,7 +190,7 @@
 		outline-offset: 3px;
 		box-shadow: 0 0 0 7px var(--forest);
 	}
-	.aperture, .exposure, .still {
+	.aperture, .exposure, .still, .late {
 		position: absolute;
 		inset: 0;
 	}
@@ -206,6 +209,12 @@
 	}
 	.moving .aperture[aria-busy="true"]::before {
 		animation: glow 900ms ease-in-out infinite alternate;
+	}
+	.late {
+		background: #2b4d74;
+		mix-blend-mode: multiply;
+		pointer-events: none;
+		transition: opacity 1.4s;
 	}
 	.vignette {
 		position: absolute;

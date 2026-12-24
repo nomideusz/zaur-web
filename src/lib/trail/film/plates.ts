@@ -5,7 +5,7 @@ import { fold, lens, noise, relief } from './gl';
 
 type Kind = NonNullable<Scene['has']> | 'stage';
 
-const glow = /* glsl */ `
+export const glow = /* glsl */ `
 /** A soft light, by its box in the picture: x, y, width, height. 1 in the middle, 0 at the rim. */
 float light(vec2 s, vec4 box) { return max(0., 1. - length((s - box.xy) / box.zw * 2. - 1.)); }
 /** A flame's or a lamp's unrest, between .6 and 1. */
@@ -16,6 +16,48 @@ float pane(vec2 p, vec2 size, float r) {
 	vec2 q = abs((p - .5) * size) - size * .5 + r;
 	return smoothstep(.8, -.8, length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r);
 }`;
+
+/** Needs `props` and `walks`. */
+export const televisions = /* glsl */ `
+	/** One television: how it comes on, what is on it, and the glass in front. */
+	void set(inout vec3 c, vec2 s, vec4 box, float delay, int show) {
+		vec2 p = (s - box.xy) / box.zw;
+		vec2 size = box.zw * vec2(1672., 941.);
+		float t = since - delay;
+		float open = clamp(1. - pow(1. - clamp(t / .5, 0., 1.), 4.), 0., 1.);
+		if (t <= 0. || here <= 0.) return;
+		vec2 q = vec2(p.x, .5 + (p.y - .5) / max(open, .02));
+		// The tube bulges.
+		vec2 o = q - .5;
+		vec2 v = .5 + o * (1. + .16 * dot(o, o));
+		vec3 on;
+		if (show == 0) {
+			vec2 grain = floor(v * size * .62);
+			float tick = floor(time * 14.);
+			float n = fract(sin(dot(grain + mod(tick, 61.) * vec2(3.1, 7.7), vec2(12.9898, 78.233))) * 43758.5453);
+			float roll = smoothstep(.12, 0., abs(fract(v.y * .8 - time * .23) - .5));
+			on = mix(vec3(.1, .19, .185), vec3(.92, .95, .88), n * n * .85 + roll * .12);
+		} else if (show == 1) {
+			// The valley he came from, and himself in it.
+			on = texture(props, vec2(v.x * .5, v.y * .5)).rgb;
+			vec2 z = (v - vec2(.34, .594)) / vec2(.27, .27 * size.x / size.y * .9);
+			if (z.x > 0. && z.x < 1. && z.y > 0. && z.y < 1.) {
+				vec4 him = texture(props, vec2((z.x + mod(walks, 4.)) * .125, .5 + z.y * .1125));
+				on = mix(on, him.rgb / max(him.a, .01), step(.5, him.a));
+			}
+			on *= .94 + .06 * sin(v.y * 9. - time * 5.);
+		} else {
+			float bar = floor(v.x * 6. + .006 * sin(v.y * 40. + time * 3.));
+			on = bar < 1. ? vec3(.97, .91, .78) : bar < 2. ? vec3(.91, .725, .286) : bar < 3. ? vec3(.31, .6, .58) : bar < 4. ? vec3(.525, .65, .34) : bar < 5. ? vec3(.91, .54, .525) : vec3(.85, .25, .165);
+			on *= .95 + .05 * sin(time * 47.);
+		}
+		on *= 1. + 2. * (1. - open);
+		on *= .87 + .13 * sin(v.y * size.y * 2.1);
+		float rim = 1. - smoothstep(.62, 1.02, max(abs(o.x), abs(o.y)) * 2. * (1. + .25 * dot(o, o)));
+		on *= .42 + .58 * rim;
+		on += .22 * max(0., 1. - length((p - vec2(.34, .12)) / vec2(.6, .4)));
+		c = mix(c, on, .94 * here * pane(q, size, size.x * .135));
+	}`;
 
 // `bend(s)` moves what is alive before the picture is read; `add(c, s)` lays light over it.
 const nothing = 'void bend(inout vec2 s, float d) {} vec3 add(vec3 c, vec2 s, float d) { return c; }';
@@ -96,45 +138,7 @@ const things: Record<Kind, string> = {
 		float beat = pow(.5 + .5 * sin(time * 5.2), 2.) * smoothstep(.45, .6, haze(vec2(time * .6, 2.)));
 		s.x += near * (s.x - .7452) * beat * 1.3;
 	}
-	/** One television: how it comes on, what is on it, and the glass in front. */
-	void set(inout vec3 c, vec2 s, vec4 box, float delay, int show) {
-		vec2 p = (s - box.xy) / box.zw;
-		vec2 size = box.zw * vec2(1672., 941.);
-		float t = since - delay;
-		float open = clamp(1. - pow(1. - clamp(t / .5, 0., 1.), 4.), 0., 1.);
-		if (t <= 0. || here <= 0.) return;
-		vec2 q = vec2(p.x, .5 + (p.y - .5) / max(open, .02));
-		// The tube bulges.
-		vec2 o = q - .5;
-		vec2 v = .5 + o * (1. + .16 * dot(o, o));
-		vec3 on;
-		if (show == 0) {
-			vec2 grain = floor(v * size * .62);
-			float tick = floor(time * 14.);
-			float n = fract(sin(dot(grain + mod(tick, 61.) * vec2(3.1, 7.7), vec2(12.9898, 78.233))) * 43758.5453);
-			float roll = smoothstep(.12, 0., abs(fract(v.y * .8 - time * .23) - .5));
-			on = mix(vec3(.1, .19, .185), vec3(.92, .95, .88), n * n * .85 + roll * .12);
-		} else if (show == 1) {
-			// The valley he came from, and himself in it.
-			on = texture(props, vec2(v.x * .5, v.y * .5)).rgb;
-			vec2 z = (v - vec2(.34, .594)) / vec2(.27, .27 * size.x / size.y * .9);
-			if (z.x > 0. && z.x < 1. && z.y > 0. && z.y < 1.) {
-				vec4 him = texture(props, vec2((z.x + mod(walks, 4.)) * .125, .5 + z.y * .1125));
-				on = mix(on, him.rgb / max(him.a, .01), step(.5, him.a));
-			}
-			on *= .94 + .06 * sin(v.y * 9. - time * 5.);
-		} else {
-			float bar = floor(v.x * 6. + .006 * sin(v.y * 40. + time * 3.));
-			on = bar < 1. ? vec3(.97, .91, .78) : bar < 2. ? vec3(.91, .725, .286) : bar < 3. ? vec3(.31, .6, .58) : bar < 4. ? vec3(.525, .65, .34) : bar < 5. ? vec3(.91, .54, .525) : vec3(.85, .25, .165);
-			on *= .95 + .05 * sin(time * 47.);
-		}
-		on *= 1. + 2. * (1. - open);
-		on *= .87 + .13 * sin(v.y * size.y * 2.1);
-		float rim = 1. - smoothstep(.62, 1.02, max(abs(o.x), abs(o.y)) * 2. * (1. + .25 * dot(o, o)));
-		on *= .42 + .58 * rim;
-		on += .22 * max(0., 1. - length((p - vec2(.34, .12)) / vec2(.6, .4)));
-		c = mix(c, on, .94 * here * pane(q, size, size.x * .135));
-	}
+	${televisions}
 	vec3 add(vec3 c, vec2 s, float d) {
 		// What is on them falls on the grass.
 		float shine = here * smoothstep(1.7, 2.4, since) * .2;

@@ -76,7 +76,9 @@
 </script>
 
 {#if !deep}
-	{#if gone}<div class="gone" style:opacity={gone.on} style:--x="{gone.at[0]}%" style:--y="{gone.at[1]}%" style:--rx="{gone.at[2]}%" style:--ry="{gone.at[3]}%" style:--dx={gone.from[0]} style:--dy={gone.from[1]}></div>{/if}
+	{#each gone as { at: [x, y, rx, ry], from: [dx, dy], on }, i (i)}
+		<div class="gone" style:opacity={on} style:--x="{x}%" style:--y="{y}%" style:--rx="{rx}%" style:--ry="{ry}%" style:--dx={dx} style:--dy={dy}></div>
+	{/each}
 	<div class="dark" style:opacity={dark * 0.85} style:mask-image={shade || undefined}></div>
 	{#each lamps as { at: [x, y, rx, ry], on }, i (i)}
 		<div class="glow" style:left="{x - rx}%" style:top="{y - ry}%" style:width="{rx * 2}%" style:height="{ry * 2}%" style:opacity={on * 0.75}></div>

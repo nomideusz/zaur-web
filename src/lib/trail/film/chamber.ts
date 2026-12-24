@@ -12,6 +12,7 @@ const mostLamps = 8;
 const mostWheels = 6;
 const mostBoards = 8;
 const mostRounds = 2;
+const mostCovers = 2;
 
 /** A light: its middle and its reach in percent of the picture, its colour, and how much of it there is. */
 export type Lamp = { at: [x: number, y: number, rx: number, ry: number]; ink?: [number, number, number]; on: number; flicker?: boolean };
@@ -31,8 +32,8 @@ export type Look = {
 	front?: { boards: [x: number, y: number, x2: number, y2: number][]; rounds: [x: number, y: number, r: number][] };
 	/** Clouds or mist that drift: from this height to that one, in percent, only so near, and how much. */
 	drift?: [from: number, to: number, near: number, much: number];
-	/** Something painted that has been taken: covered with what lies so far from it, in percent. */
-	gone?: { at: [x: number, y: number, rx: number, ry: number]; from: [x: number, y: number]; on: number };
+	/** Something painted that has been taken, or put there: covered with what lies so far from it, in percent. */
+	gone?: { at: [x: number, y: number, rx: number, ry: number]; from: [x: number, y: number]; on: number }[];
 	/** The raven: where its feet are, how wide it is, and what it has its eye on, in percent. */
 	bird?: { at: [x: number, y: number]; size: number; eye?: [x: number, y: number]; calls?: number };
 };
@@ -45,8 +46,8 @@ const inside = /* glsl */ `
 uniform sampler2D art, map;
 uniform vec2 size, push;
 uniform float time, dark;
-uniform vec4 lampAt[${mostLamps}], lampInk[${mostLamps}], wheels[${mostWheels}], drift, cover;
-uniform vec3 cloth;
+uniform vec4 lampAt[${mostLamps}], lampInk[${mostLamps}], wheels[${mostWheels}], drift, cover[${mostCovers}];
+uniform vec3 cloth[${mostCovers}];
 uniform float spokes[${mostWheels}];
 uniform vec4 boards[${mostBoards}], rounds[${mostRounds}];
 // Something stands before the wheels here.
@@ -69,7 +70,7 @@ void main() {
 		s += open * drift.w * (vec2(haze(s * vec2(5., 11.) + vec2(time * .07, 0.)), haze(s * vec2(6., 13.) - vec2(time * .05, 7.))) - .5) * vec2(.03, .014);
 	}
 	vec3 c = texture(art, fold(s)).rgb;
-	if (cloth.z > 0.) c = mix(c, texture(art, fold(s + cloth.xy)).rgb, cloth.z * smoothstep(1., .7, length((s - cover.xy) / cover.zw)));
+	for (int i = 0; i < ${mostCovers}; i++) if (cloth[i].z > 0.) c = mix(c, texture(art, fold(s + cloth[i].xy)).rgb, cloth[i].z * smoothstep(1., .7, length((s - cover[i].xy) / cover[i].zw)));
 	for (int i = 0; i < ${mostWheels}; i++) {
 		vec4 w = wheels[i];
 		if (w.z <= 0. || w.w == 0.) continue;
@@ -127,8 +128,8 @@ async function createChamber() {
 		boards: { value: vectors(mostBoards) },
 		rounds: { value: vectors(mostRounds) },
 		drift: { value: new Vector4() },
-		cover: { value: new Vector4(0, 0, 1, 1) },
-		cloth: { value: new Vector3() }
+		cover: { value: vectors(mostCovers) },
+		cloth: { value: Array.from({ length: mostCovers }, () => new Vector3()) }
 	};
 	const scene = new Scene();
 	const camera = new Camera();
@@ -209,7 +210,8 @@ async function createChamber() {
 			u.art.value = art;
 			u.map.value = map;
 			dark = -1;
-			u.cloth.value.z = calls = 0;
+			for (const one of u.cloth.value) one.z = 0;
+			calls = 0;
 			last = on.length = turns.length = 0;
 			at.x = at.y = 0;
 			wish = { x: 0, y: 0 };
@@ -263,11 +265,12 @@ async function createChamber() {
 			});
 			if (look.drift) u.drift.value.set(look.drift[0] / 100, look.drift[1] / 100, look.drift[2], look.drift[3]);
 			else u.drift.value.w = 0;
-			const { gone } = look;
-			if (gone) {
-				u.cover.value.set(gone.at[0] / 100, gone.at[1] / 100, gone.at[2] / 100, gone.at[3] / 100);
-				u.cloth.value.set(gone.from[0] / 100, gone.from[1] / 100, go(u.cloth.value.z, gone.on, 6));
-			} else u.cloth.value.z = 0;
+			u.cloth.value.forEach((cloth, i) => {
+				const gone = look.gone?.[i];
+				if (!gone) return void (cloth.z = 0);
+				u.cover.value[i]!.set(gone.at[0] / 100, gone.at[1] / 100, gone.at[2] / 100, gone.at[3] / 100);
+				cloth.set(gone.from[0] / 100, gone.from[1] / 100, go(cloth.z, gone.on, 6));
+			});
 			at.x = go(at.x, moving ? wish.x : 0, 4.5);
 			at.y = go(at.y, moving ? wish.y : 0, 4.5);
 			u.push.value.set(-at.x * lean.x, -at.y * lean.y);

@@ -6,6 +6,7 @@
 	import { focus, type Play } from './journal.svelte';
 	import { arrows, clamp, grip } from './hands';
 	import Card from './Card.svelte';
+	import Spot from './Spot.svelte';
 
 	let { moving, discover, journal }: Play = $props();
 	let channel = $state(0);
@@ -131,6 +132,7 @@
 <button type="button" class="prop knob" onclick={tune} aria-label={t('object.tune')}>
 	<span style:rotate="{channel * 120}deg"></span>
 </button>
+<Spot at={[73.5, 55, 9, 36]} {journal} to="behind" label={t('door.behind')} />
 
 <style>
 	.tv { left: 47.15%; top: 54.7%; width: 23%; height: 33%; border-radius: 15% / 23%; overflow: hidden; cursor: ew-resize; }

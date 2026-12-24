@@ -4,6 +4,9 @@
 	import { focus, type Play } from './journal.svelte';
 	import { grip, arrows, clamp } from './hands';
 	import { onDestroy } from 'svelte';
+	import Breath from './Breath.svelte';
+	import { bowl } from './sound.svelte';
+	import Spot from './Spot.svelte';
 
 	let { moving, journal, discover }: Play = $props();
 	let depth = $state(0);
@@ -11,9 +14,11 @@
 	let tapped = false;
 	let timer = 0;
 	let strike = $state(0);
-	const sky = $derived(journal.twilight ? 1 - depth : depth);
+	const breathing = $derived(journal.night && journal.due('breath'));
+	const sky = $derived(journal.night ? 1 : journal.twilight ? 1 - depth : depth);
 
 	function ring() {
+		bowl();
 		strike++;
 	}
 	function begin() {
@@ -58,7 +63,7 @@
 </script>
 
 <img class={['dusk', { held }]} src={negative('dusk')} style:opacity={sky} alt="" />
-{#if moving}
+{#if moving && !breathing}
 	{#key strike}
 		{#each [0, 1, 2] as n (n)}
 			<i class={['wave', { struck: strike > 0 }]} style:animation-delay="{n * (strike ? .32 : 1.8)}s"></i>
@@ -70,9 +75,14 @@
 		{/if}
 	{/key}
 {/if}
+{#if breathing}
+	<Breath {journal} done={() => (journal.do('breath'), ring())} />
+{:else}
 <button type="button" class="prop bowl" aria-pressed={journal.twilight} aria-label={t('object.szkolyjogi')}
 	{@attach focus} {@attach breathe} onkeydown={(e) => arrows(e, (d) => { if (journal.twilight !== (d > 0)) turn(); })}></button>
+{/if}
 <button type="button" class="prop mallet" aria-label={t('object.strike')} onclick={ring}></button>
+{#if journal.open('clouds')}<Spot at={[27.5, 47, 14, 34]} {journal} to="clouds" label={t('door.clouds')} />{/if}
 
 <style>
 	.dusk { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.5s ease-in-out; }

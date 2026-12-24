@@ -274,9 +274,62 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 	let gone = false;
 	let knocked = false;
 	let lit = 0;
-	const asked = new Set<number>();
+	const asked = new Set<Plate>();
 	const loaded: Texture[] = [];
 	let queue = Promise.resolve();
+	/** The same stops after dark: made when night falls for the first time. */
+	let nights: Plate[] | undefined;
+	let falling: Promise<void> | undefined;
+	let night = false;
+	/** It has been dark, or light, since before anybody looked. */
+	let abrupt = true;
+	/** How much of the night is there. */
+	let after = 0;
+	let lights: number[] = [];
+
+	async function darken(scenes: { id: string; scene: Place }[]) {
+		const { createDark } = await import('./night');
+		const tiny = await Promise.all(scenes.map(({ scene }) => little(scene.tiny)));
+		const made: Plate[] = [];
+		for (const [i, { id, scene: place }] of scenes.entries()) {
+			await breath();
+			made.push(createDark(id, place, plates[i]!.u, places[i]!.art, nowhere, tiny[i]!));
+		}
+		if (gone) return;
+		loaded.push(...tiny);
+		for (const file of tiny) stage.initTexture(file);
+		const objects = made.flatMap(({ objects }) => objects);
+		for (const one of objects) {
+			one.frustumCulled = one.visible = false;
+			scene.add(one);
+		}
+		await rehearse(stage, scene, camera, objects);
+		nights = made;
+	}
+	/** Fetch a scene, and hand it to the graphics card in a quiet moment. */
+	function fetchFor(plate: Plate | undefined) {
+		if (!plate || asked.has(plate)) return;
+		asked.add(plate);
+		const files = plate.load();
+		files.catch(() => {});
+		queue = queue.then(async () => {
+			try {
+				for (const file of await files) {
+					await breath();
+					if (gone) return;
+					stage.initTexture(file);
+					// The card has it now. A second copy in memory helps nobody.
+					(file.image as ImageBitmap).close();
+					loaded.push(file);
+				}
+				// From here on it comes up out of its small copy.
+				plate.u.ready!.value = 0.001;
+			} catch {
+				// It stays small and soft, and is asked for again next time.
+				asked.delete(plate);
+			}
+		});
+	}
 
 	function size() {
 		stage.setPixelRatio(min(devicePixelRatio || 1, 1.5) * sharp);
@@ -294,35 +347,18 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 			plates.at(-1)!.u.calm!.value = calm ? 1 : 0;
 			size();
 		},
-		/** Fetch a scene, and hand it to the graphics card in a quiet moment. */
-		want(i: number) {
-			const plate = plates[i];
-			if (!plate || asked.has(i)) return;
-			asked.add(i);
-			const files = plate.load();
-			files.catch(() => {});
-			queue = queue.then(async () => {
-				try {
-					for (const file of await files) {
-						await breath();
-						if (gone) return;
-						stage.initTexture(file);
-						// The card has it now. A second copy in memory helps nobody.
-						(file.image as ImageBitmap).close();
-						loaded.push(file);
-					}
-					// From here on it comes up out of its small copy.
-					plate.u.ready!.value = 0.001;
-				} catch {
-					// It stays small and soft, and is asked for again next time.
-					asked.delete(i);
-				}
-			});
-		},
+		/** Fetch a scene as it is at this hour. */
+		want: (i: number) => fetchFor((night ? nights : plates)?.[i]),
 		/** Everything asked for so far is here, and need not come up out of its small copy. */
 		async set() {
 			await queue;
-			for (const { u } of plates) if (u.ready!.value) u.ready!.value = 1;
+			for (const { u } of [...plates, ...(nights ?? [])]) if (u.ready!.value) u.ready!.value = 1;
+		},
+		/** What time it is, and how much light each stop has at night, 0 to 1. `scenes` are the stops after dark. */
+		async night(on: boolean, lit: number[], scenes: { id: string; scene: Place }[]) {
+			lights = lit;
+			night = on;
+			if (on && !nights) await (falling ??= darken(scenes));
 		},
 		aim(next: Shot, flies: Spot) {
 			shot = next;
@@ -357,11 +393,19 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 			all.walks.value = moving ? floor(time / 0.23) % 2 : 2;
 			all.knocked.value = go(all.knocked.value, knocked ? 1 : 0, 18);
 			const { west, east, p, left, top, width, height } = shot;
+			// Night falls, or morning comes, once there is a picture of it to show.
+			const shown = night ? nights : plates;
+			if (after !== +night && shown?.[west]?.u.ready!.value && shown[east]?.u.ready!.value) after = moving && !abrupt ? min(1, max(0, after + (night ? dt : -dt) / 3.2)) : +night;
+			if (after === +night) abrupt = false;
+			nights?.forEach(({ u }, i) => {
+				u.after!.value = smooth(after);
+				u.lit!.value = go(u.lit!.value, after > 0.7 ? (lights[i] ?? 0) : 0, 1.1);
+			});
 			plates.forEach(({ u, objects, each }, i) => {
 				const ahead = i === east && east !== west;
 				const on = i === west || ahead;
 				if (!on) {
-					for (const one of objects) one.visible = false;
+					for (const one of [...objects, ...(nights?.[i]?.objects ?? [])]) one.visible = false;
 					u.here!.value = u.since!.value = 0;
 					return;
 				}
@@ -372,15 +416,20 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 				// Near things pass faster than far ones, by the path and by a lean of the head.
 				const pass = ahead ? p - 1 : p;
 				u.sway!.value.set(-pass * (i === raven ? 0.12 : 0.065) - leaning.x * (i === raven ? 0.017 : 0.012) + 0.0016 * sin(time * 0.31), -leaning.y * 0.009);
-				if (u.ready!.value) u.ready!.value = moving ? min(1, u.ready!.value + dt * 3) : 1;
+				for (const own of [u, nights?.[i]?.u]) if (own?.ready!.value) own.ready!.value = moving ? min(1, own.ready!.value + dt * 3) : 1;
 				const here = shot!.at === i;
 				u.here!.value = go(u.here!.value, here ? 1 : 0, 9);
 				if (here) u.since!.value = moving ? u.since!.value + dt : max(u.since!.value, 4.4);
 				else if (u.here!.value < 0.02) u.since!.value = 0;
 				objects.forEach((one, k) => {
-					one.visible = true;
+					one.visible = after < 1;
 					one.renderOrder = (ahead ? 100 : 0) + k;
 				});
+				if (after > 0) nights?.[i]?.objects.forEach((one, k) => {
+					one.visible = true;
+					one.renderOrder = (ahead ? 100 : 0) + 50 + k;
+				});
+				if (after === 1) return;
 				each?.(time, dt);
 				if (i === places.length - 1) lanterns.forEach((one, k) => {
 					if (k >= lit) return void (one.visible = false);
@@ -390,7 +439,7 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 				});
 			});
 			const n = raven === east && east !== west ? 1 : 0;
-			if (raven === west || raven === east) hill.pose(time, dt, spot, shot.dusk, n === 0 && east !== west);
+			if (after < 1 && (raven === west || raven === east)) hill.pose(time, dt, spot, shot.dusk, n === 0 && east !== west);
 			stage.render(scene, camera);
 		},
 		dispose() {

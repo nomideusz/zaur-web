@@ -66,22 +66,31 @@ export async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Ca
 		await breath();
 		ready.push(renderer.compileAsync(one, camera, scene));
 	}
+	const gl = renderer.getContext();
 	const corner = new WebGLRenderTarget(64, 36, { depthBuffer: false });
-	for (const [i, one] of fresh.entries()) {
-		await ready[i];
+	let wrong = 0;
+	// A busy card has now and then refused a drawing it could do a moment later: it may try twice.
+	for (let tries = 0; tries < 2; tries++) {
+		for (const [i, one] of fresh.entries()) {
+			await ready[i];
+			await breath();
+			// In one go, so whatever is on the screen by now does not notice.
+			const shown = scene.children.map((other) => other.visible);
+			for (const other of scene.children) other.visible = other === one;
+			renderer.setRenderTarget(corner);
+			renderer.render(scene, camera);
+			renderer.setRenderTarget(null);
+			scene.children.forEach((other, k) => (other.visible = shown[k]!));
+		}
 		await breath();
-		// In one go, so whatever is on the screen by now does not notice.
-		const shown = scene.children.map((other) => other.visible);
-		for (const other of scene.children) other.visible = other === one;
-		renderer.setRenderTarget(corner);
-		renderer.render(scene, camera);
-		renderer.setRenderTarget(null);
-		scene.children.forEach((other, k) => (other.visible = shown[k]!));
+		wrong = gl.getError();
+		if (!wrong || gl.isContextLost()) break;
 	}
 	corner.dispose();
-	await breath();
-	const gl = renderer.getContext();
-	if (gl.isContextLost() || gl.getError()) throw new Error('The graphics card could not draw it.');
+	if (gl.isContextLost() || wrong) {
+		const broken = (renderer.info.programs ?? []).map(({ program }) => program as WebGLProgram).filter((one) => !gl.getProgramParameter(one, gl.LINK_STATUS));
+		throw new Error(`The graphics card could not draw it (${wrong}, ${broken.length} shaders broken). ${broken.map((one) => gl.getProgramInfoLog(one)).join(' ')}`);
+	}
 }
 const built = new WeakMap<WebGLRenderer, Set<string>>();
 

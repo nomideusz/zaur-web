@@ -66,13 +66,8 @@ const lit: [x: number, y: number, size: number][] = [
 
 const { sin } = Math;
 
-/** `u` is what every scene is drawn with; the hill adds a sky of its own. */
-export async function createHill(u: Uniforms) {
-	const birds = await Promise.all([picture(sits, true), picture(flies, true)]);
-	u.skies = { value: u.art!.value };
-	const view = u.view!.value as Vector2;
-	const land = new Mesh(new PlaneGeometry(1, 1), paint(u, quad, country));
-
+/** The village at nightfall, by `dusk`. */
+export function windows(u: Uniforms) {
 	const panes = new BufferGeometry();
 	panes.setAttribute('position', new BufferAttribute(new Float32Array(lit.flatMap(([x, y, size]) => [x / 1672, y / 941, size])), 3));
 	const glow = paint(
@@ -103,6 +98,17 @@ export async function createHill(u: Uniforms) {
 	);
 	glow.blending = AdditiveBlending;
 	glow.premultipliedAlpha = true;
+	return new Points(panes, glow);
+}
+
+/** `u` is what every scene is drawn with; the hill adds a sky of its own. */
+export async function createHill(u: Uniforms) {
+	const birds = await Promise.all([picture(sits, true), picture(flies, true)]);
+	u.skies = { value: u.art!.value };
+	const view = u.view!.value as Vector2;
+	const land = new Mesh(new PlaneGeometry(1, 1), paint(u, quad, country));
+
+	const lamps = windows(u);
 
 	// Rooks. Each has a ring of its own round the tower, and passes behind it.
 	const rook = new InstancedBufferGeometry();
@@ -155,7 +161,6 @@ export async function createHill(u: Uniforms) {
 	);
 	await breath();
 	const raven = await createRaven(birds[0], birds[1], view);
-	const lamps = new Points(panes, glow);
 	const plate: Plate = {
 		u,
 		objects: [land, lamps, rooks, raven.sitter, raven.flier],

@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.5-sunburst",
+  "prompt": "One single subject cut out on a fully transparent background: no ground, no shadow on the ground, no backdrop, no border. A real photograph from a worn 1960s Technicolor print: saturated but slightly faded colour, slightly green shadows, visible film grain, cool blue moonlight from the upper right with one warm rim light. Never an illustration, never a 3D render. No lettering, no logos. The reference images are the art direction for colour and film stock only. The whole subject is inside the picture with a little empty room on every side.\nSubject: one red fox walking calmly towards the LEFT, seen exactly from the side at eye level, carrying a small unlit brass hand lantern in its mouth by the ring. All paws on one level line.",
+  "references": [
+    "props/sheep.webp",
+    "rooms/night.webp"
+  ],
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Trimmed, resized to 760x373."
+}

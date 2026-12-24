@@ -5,7 +5,8 @@
 	import { visit } from './go';
 	import { arrows, grip } from './hands';
 
-	let { discover }: Play = $props();
+	import Spot from './Spot.svelte';
+	let { discover, journal }: Play = $props();
 	const points = ['szkolyjogi', 'kruk', 'kino', 'festivals', 'fixtar', 'kompi', 'zaur'];
 	let turn = $state(0);
 	let set = $state(false);
@@ -38,6 +39,8 @@
 		{#key place}<img src={negative(place)} alt="" />{/key}
 	</button>
 {/if}
+
+{#if journal.open('glass')}<Spot at={[14.5, 46, 23, 46]} {journal} to="glass" label={t('door.glass')} />{/if}
 
 <style>
 	.dial {

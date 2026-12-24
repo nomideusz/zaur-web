@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "Edit this reference photograph with surgical precision. Exactly the same frame, cropping, aspect, scale, shape and placement of every object, the footpath in exactly the same place, same worn 1960s Technicolor film stock and grain. No text. Change the time to a clear deep night after everybody has left: the LEFT HALF of the sky is one calm, even, very dark petrol-blue stretch with nothing in it but a few faint tiny stars, dark enough for pale lettering; the clouds are moonlit slate blue and silver; the grass and flowers are dim blue-green in soft moonlight, the footpath pale in the moonlight and still clearly visible. The rain has stopped. ALL windows of the stone house are DARK and unlit, nobody stands in any window, the lamps by the door are off. The red letterbox stays exactly where it is.",
+  "references": [
+    "mail.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

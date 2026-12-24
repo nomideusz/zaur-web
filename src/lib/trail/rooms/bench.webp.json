@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "Edit this reference photograph with surgical precision. Exactly the same frame, cropping, aspect, scale, shape and placement of every object, the footpath in exactly the same place, same worn 1960s Technicolor film stock and grain. No text. Change the time to the very first minute of sunrise: a warm golden-rose light comes over the sea of clouds from the right horizon, the clouds are apricot and rose with teal shadows, the upper left sky stays a calm even deep teal. The person in red, seen from behind, still sits at the left end of the bench with one arm along its back, exactly as in the reference, and there is free space beside them on the right end of the bench. The suitcase stands open and empty on the grass. Down below in the far valley, between the clouds, a thin winding line of eight tiny warm lights leads up to the summit.",
+  "references": [
+    "summit.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-24",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

@@ -1,0 +1,6 @@
+{
+  "source": "scripts/nights.mjs",
+  "of": "nights/kruk.webp",
+  "depth": "onnx-community/depth-anything-v2-small, run locally",
+  "createdAt": "2026-12-24"
+}

@@ -4,16 +4,16 @@
 	// the scroll, and Zaur follows the path. Between two stops somebody always comes along
 	// (meetings.ts), and there is weather (air.ts). Without motion (or script) the same
 	// stops stand one under another.
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { on } from 'svelte/events';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
-	import { doors, flag, suitcase, warm } from './rooms';
+	import { bench, doors, flag, lamplight, suitcase, warm } from './rooms';
 	import lantern from './props/lantern.webp';
 	import { Journal } from './play/journal.svelte';
-	import { stopOf } from './play/quest';
+	import { lamps, stopOf } from './play/quest';
 	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
@@ -23,12 +23,13 @@
 	import { here } from './here.svelte';
 	import { behindMenu } from './menu';
 	import Place from './Place.svelte';
+	import { nights } from './nights';
 	import { pathAt, type Scene } from './scenes';
 	import { recall, turn, wind } from './wind.svelte';
 	import Zaur from './Zaur.svelte';
 
 	type Stop = { id: string; scene: Scene; work?: Work };
-	let { stops, copy }: { stops: Stop[]; copy: Snippet<[number]> } = $props();
+	let { stops, copy }: { stops: Stop[]; copy: Snippet<[number, boolean]> } = $props();
 
 	let journey: HTMLDivElement;
 	let breeze: HTMLButtonElement;
@@ -78,6 +79,18 @@
 		within = room;
 	});
 	$effect(() => journal.keep());
+	/** It is dark over the whole walk. It gets dark, and light again, only while somebody looks. */
+	let fallen = $state(false);
+	$effect.pre(() => {
+		if (!covered) fallen = journal.night;
+	});
+	// svelte-ignore state_referenced_locally (the itinerary never changes)
+	const after = stops.map(({ id }) => ({ id, scene: nights[id]! }));
+	/** The ten pictures as they are at this hour. */
+	const country = $derived((fallen ? after : stops).map(({ scene }) => scene));
+	/** How much of each stop's light is lit; at the last one, how many of the others are. */
+	const lights = $derived(stops.map(({ id }) => (id === 'contact' ? lamps.filter(journal.lit).length / lamps.length : +journal.lit(id))));
+	const seat = $derived(fallen && journal.open('bench'));
 	let opener: HTMLButtonElement | undefined;
 	$effect(() => {
 		if (visiting || !opener) return;
@@ -182,6 +195,7 @@
 			try {
 				const { createFilm } = await import('./film/film');
 				const made = await createFilm(screen, stops.map(({ scene }) => scene), active);
+				if (fallen) await made.night(true, lights, after);
 				made.want(active);
 				if (moving) made.want(active + 1);
 				await made.set();
@@ -266,22 +280,22 @@
 				return east >= Math.min(vw, seam + feather * 0.8) && (seam > vw || west <= Math.max(0, seam + feather * 0.1));
 			});
 
-		const foot = (i: number, at: number, x = 0, y = 0) => art.top + y + pathAt(stops[i].scene, (at - art.left - x) / art.width) * art.height;
+		const foot = (i: number, at: number, x = 0, y = 0) => art.top + y + pathAt(country[i], (at - art.left - x) / art.width) * art.height;
 
 		/** Scene a on the left, scene b on the right, and the camera p of the way between them. */
 		function show(a: number, b: number, p: number) {
 			const both = a !== b && p > 0;
 			const mid = (vw / 2 - art.left) / art.width;
 			const half = reach / 2 / art.width;
-			const rise = both ? (pathAt(stops[b].scene, mid - half) - pathAt(stops[a].scene, mid + half)) * art.height : 0;
+			const rise = both ? (pathAt(country[b], mid - half) - pathAt(country[a], mid + half)) * art.height : 0;
 			const seam = edgeAt(p);
 			// The path climbs: the country left behind sinks, and the next one meets it at the seam.
 			const sink = rise * 0.85 * smooth(Math.min(1, p * 2));
 			const lift = -rise * 0.3 * (1 - p);
 			seen.west = a;
 			seen.east = both ? b : a;
-			const nightA = !!stops[a].scene.night;
-			const nightB = !!stops[b].scene.night;
+			const nightA = !!country[a].night;
+			const nightB = !!country[b].night;
 			// The lighter of two scenes darkens towards the night beside it.
 			const dusk = both && nightA !== nightB ? (nightA ? 1 - p : Math.min(1, p * 1.5)) : 0;
 			parts.forEach(({ section, wipe, view, art: pic, shade, pane }, i) => {
@@ -294,7 +308,7 @@
 				wipe.style.transform = `translate3d(${edge}px,0,0)`;
 				view.style.transform = `translate3d(${-edge}px,0,0)`;
 				pic.style.transform = `translate3d(${x}px,${y}px,0)`;
-				shade.style.opacity = String(stops[i].scene.night ? 0 : dusk);
+				shade.style.opacity = String(country[i].night ? 0 : dusk);
 				pane.style.transform = `translate3d(${x}px,0,0)`;
 				pane.style.setProperty('--shift', `${y}px`);
 				// The words leave with their picture, and the next ones are there as soon as they stand on theirs.
@@ -323,7 +337,7 @@
 				const up = over * give;
 				film.aim(
 					{ ...art, west: a, east: both ? b : a, x: [-reach * p, reach * (1 - p)], y: [sink - up, lift - up], p: both ? p : 0, edge: seam, feather, dusk, at: active },
-					bird ?? (flown ? 'gone' : undefined)
+					fallen ? 'gone' : (bird ?? (flown ? 'gone' : undefined))
 				);
 				watch(at, ground(at));
 				film.draw(performance.now(), wind.on);
@@ -335,7 +349,7 @@
 			framed = open < 0.5;
 			weather = a + (both ? (b - a) * p : 0);
 			if (!wind.on) air.draw(weather, 0);
-			const menu = behindMenu(stops[a].scene, stops[both ? b : a].scene, dusk, (at) => smooth(clamp((at * vw - seam) / feather)));
+			const menu = behindMenu(country[a], country[both ? b : a], dusk, (at) => smooth(clamp((at * vw - seam) / feather)));
 			dark.west = menu.west.night;
 			dark.east = menu.east.night;
 			veil.style.setProperty('--west', menu.west.veil);
@@ -366,10 +380,10 @@
 			const before = now === link ? held : 0;
 			link = now;
 			held = view.p;
-			feeling = mood(now, view.p);
+			feeling = mood(now, view.p, fallen);
 			bird = undefined;
 			for (const { who, el, width } of met[now] ?? []) {
-				const spot = who.at(view, width);
+				const spot = who.hour === 'both' || (who.hour === 'night') === fallen ? who.at(view, width) : undefined;
 				if (film && who.art === ravenArt) {
 					bird = spot && { x: spot.x, y: spot.y, turn: spot.turn ?? 0, size: width * (spot.size ?? 1) };
 					el.style.visibility = 'hidden';
@@ -382,7 +396,7 @@
 				el.style.opacity = String(spot.fade ?? 1);
 			}
 			// Halfway through the rain: once each way through, and never twice in a hurry.
-			if (now === 2 && before < 0.47 && view.p >= 0.47 && wind.on && performance.now() - struck > 4000) {
+			if (now === 2 && before < 0.47 && view.p >= 0.47 && wind.on && !fallen && performance.now() - struck > 4000) {
 				struck = performance.now();
 				strokes++;
 			}
@@ -406,7 +420,7 @@
 			over = animated ? clamp(tail - (box.bottom - vh), 0, tail) : 0;
 			if (!animated) {
 				active = Math.round(clamp((y + unit * 0.4) / unit, 0, end));
-				dark.west = dark.east = !!stops[active].scene.night;
+				dark.west = dark.east = !!country[active].night;
 				return;
 			}
 			const dt = clamp((now - last) / 1000, 0.001, 0.05);
@@ -487,6 +501,16 @@
 			return () => cancelAnimationFrame(turning);
 		});
 		$effect(() => void film?.knock(knocked));
+		$effect(() => {
+			air.night(fallen);
+			const walking = film;
+			// Whatever is in view is fetched for the new hour, and only then does it change.
+			walking?.night(fallen, lights, after).then(() => {
+				walking.want(active);
+				schedule();
+			}).catch(() => (film = undefined));
+			untrack(schedule);
+		});
 		$effect(() => void film?.lanterns(journal.lanterns));
 		const reachOut = (event: PointerEvent) => {
 			if (event.pointerType !== 'touch') hand = { x: event.clientX, y: event.clientY, at: performance.now() };
@@ -582,10 +606,10 @@
 
 <svelte:head>
 	<!-- The browser's own bar takes the colour of the sky he is under. -->
-	<meta name="theme-color" content={framed ? '#d9402a' : stops[active].scene.sky} />
+	<meta name="theme-color" content={framed ? '#d9402a' : country[active].sky} />
 </svelte:head>
 
-<div class={['journey', { animated, covered, filmed: film && animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? stops[0].scene.night) || undefined} data-night-east={(dark.east ?? stops[0].scene.night) || undefined} data-late={stops[active].scene.late}>
+<div class={['journey', { animated, covered, filmed: film && animated }]} bind:this={journey} style:--count={stops.length} data-night={(dark.west ?? country[0].night) || undefined} data-night-east={(dark.east ?? country[0].night) || undefined} data-late={country[active].late}>
 	{#each stops as stop, i (stop.id)}
 		<div class="landmark" id={stop.id} tabindex="-1" style:--stop={i} onfocus={() => enter(i)}></div>
 	{/each}
@@ -595,7 +619,8 @@
 			<Icon name={wind.on ? 'pause' : 'play'} />
 		</button>
 		<canvas class="film" bind:this={screen} hidden={!film || !animated} aria-hidden="true"></canvas>
-		{#each stops as { id, scene }, i (id)}
+		{#each stops as { id, scene: day }, i (id)}
+			{const scene = $derived(country[i])}
 			<section
 				class={{ on: i === seen.west || i === seen.east, incoming: i === seen.east && i !== seen.west, night: scene.night, late: scene.late, current: active === i }}
 				style:--sky={scene.sky}
@@ -618,13 +643,16 @@
 								{#each ['west', 'east', 'above', 'below', 'corner'] as side (side)}
 									<i class={side}></i>
 								{/each}
-								{#if id === 'contact' && journal.lanterns}
+								{#if id === 'contact' && journal.lanterns && !fallen}
 									<div class={['returning', { drifting: animated && i === active && wind.on && !covered }]}>
 										{#each Array(journal.lanterns) as _, n (n)}
 											<img src={lantern} alt="" style:left="{57 + n * 11 % 31}%" style:top="{18 + n * 17 % 26}%"
 												style:width="{1.3 + n % 4 * .37}%" style:animation-delay="{-n * 1.8}s" />
 										{/each}
 									</div>
+								{/if}
+								{#if fallen && journal.lit(id) && lamplight[id]}
+									<b class="lamplight" style:left="{lamplight[id][0]}%" style:top="{lamplight[id][1]}%" style:width="{lamplight[id][2] * 1.7}%" style:height="{lamplight[id][3] * 1.9}%"></b>
 								{/if}
 								{#if scene.has}
 									<Place has={scene.has} here={!animated || active === i} seen={animated && !covered && (i === seen.west || i === seen.east)} flown={animated && flown} {knocked} />
@@ -634,38 +662,39 @@
 						<div class="shade"></div>
 					</div>
 				</div>
-				<div class={['pane', { workshop: scene.has === 'lamp' }]} {@attach scene.has === 'lamp' && (!animated || i === active) ? workshop : undefined}>
-					{const spot = $derived(id === 'top' ? flag : doors[id] ?? (id === 'contact' && journal.found.length ? suitcase : undefined))}
-					{@render copy(i)}
+				<div class={['pane', { workshop: day.has === 'lamp' }]} {@attach day.has === 'lamp' && (!animated || i === active) ? workshop : undefined}>
+					{const spot = $derived(id === 'top' ? flag : doors[id] ?? (id !== 'contact' ? undefined : seat ? bench : journal.found.length ? suitcase : undefined))}
+					{const inside = $derived(id === 'contact' && seat ? 'bench' : id)}
+					{@render copy(i, fallen)}
 					{#if mounted && spot}
 						<div class="map">
 							<button
 								type="button"
 								class={['door', { start: id === 'top', glint: id !== 'top' && wind.on && animated && active === i && !covered }]}
-								aria-label={t('door.' + id)}
+								aria-label={t('door.' + inside)}
 								aria-haspopup={id === 'top' ? undefined : 'dialog'}
 								style:left="{spot[0]}%"
 								style:top="{spot[1]}%"
 								style:width="{spot[2]}%"
 								style:height="{spot[3]}%"
 								onpointerenter={() => {
-									if (id !== 'top') warm(id);
+									if (id !== 'top') warm(inside);
 									if (id === 'kruk') film?.call();
 								}}
-								onfocus={() => id !== 'top' && warm(id)}
-								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, id)}
+								onfocus={() => id !== 'top' && warm(inside)}
+								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, inside)}
 							></button>
 						</div>
 					{/if}
 				</div>
 				{#if !animated}
-					<div class="walker"><Zaur rest={scene.rest} mood={knocked && scene.has === 'lamp' ? 'surprise' : undefined} /></div>
+					<div class="walker"><Zaur rest={scene.rest} mood={knocked && day.has === 'lamp' ? 'surprise' : undefined} /></div>
 				{/if}
 			</section>
 		{/each}
 		{#each meetings as all, i (i)}
 			{#each all as who (who)}
-				<img class={['meet', { front: who.front }]} src={animated && coming[i] ? who.art : undefined} alt="" hidden={!animated} />
+				<img class={['meet', { front: who.front, dim: fallen && who.hour === 'both' }]} src={animated && coming[i] && (who.hour === 'both' || (who.hour === 'night') === fallen) ? who.art : undefined} alt="" hidden={!animated} />
 			{/each}
 		{/each}
 		<canvas class="air" bind:this={sky} hidden={!animated} aria-hidden="true"></canvas>
@@ -675,7 +704,7 @@
 		<div class="veil" bind:this={veil} hidden={!animated}></div>
 		<div class="walker lead" bind:this={zaur} hidden={!animated}>
 			{#key active}
-				<Zaur {step} facingLeft={left} rest={stops[active].scene.rest} mood={knocked ? 'surprise' : feeling} />
+				<Zaur {step} facingLeft={left} rest={country[active].rest} mood={knocked ? 'surprise' : feeling} />
 			{/key}
 		</div>
 		<div class="gate" bind:this={gate} hidden={!animated}></div>
@@ -978,6 +1007,17 @@
 	}
 	.front {
 		z-index: 4;
+	}
+	.dim {
+		filter: grayscale(1) sepia(0.45) hue-rotate(165deg) saturate(1.5) brightness(0.42);
+	}
+	/* A light somebody has lit, where the page draws the pictures. */
+	.lamplight {
+		position: absolute;
+		translate: -50% -50%;
+		pointer-events: none;
+		background: radial-gradient(closest-side, rgb(255 214 140 / 0.72), rgb(255 160 70 / 0.34) 45%, transparent);
+		mix-blend-mode: screen;
 	}
 	/* What the wind carries passes faintly behind the words. */
 	.air {

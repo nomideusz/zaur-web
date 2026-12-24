@@ -7,7 +7,8 @@
 	import Spot from './Spot.svelte';
 
 	let { moving, journal, discover }: Play = $props();
-	let dark = $state(false);
+	// svelte-ignore state_referenced_locally (the room is made anew for every visit)
+	let dark = $state(journal.night && !journal.lit('fixtar'));
 	let opening = $state(0);
 	let held = $state(false);
 	let far = $state(false);
@@ -78,6 +79,7 @@
 		onclick={(e) => { if (!e.detail) walkTo(x > 53 ? 43 : 60); }}></button>
 {/if}
 <Spot at={[33.9, 96, 20, 9]} upright={[43, 96]} {journal} to="drawer" label={t('door.drawer')} />
+{#if journal.open('within')}<Spot at={[58.35, 64.4, 11, 25]} {journal} to="within" label={t('door.within')} />{/if}
 
 <style>
 	.model { left: 53.5%; top: 57%; width: 26%; height: 34%; cursor: ew-resize; }

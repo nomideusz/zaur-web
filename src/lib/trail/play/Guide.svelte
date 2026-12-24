@@ -38,7 +38,7 @@
 		journal.heard = '';
 		// On a narrow screen the place may lie beside it.
 		setTimeout(() => document.querySelector('.room .called')?.scrollIntoView({ behavior: moving ? 'smooth' : 'instant', block: 'nearest', inline: 'center' }), 60);
-		requestAnimationFrame(() => (journal.heard = [way.here ? t('hint.here') : `${way.back ? t('trail.close') + '. ' : ''}${t('door.' + way.room)}`, what].filter(Boolean).join('. ') + '.'));
+		requestAnimationFrame(() => (journal.heard = [way.here ? t('hint.here') : `${way.back ? t('trail.close') + '. ' : ''}${t('door.' + (way.room === 'contact' ? 'bench' : way.room))}`, what].filter(Boolean).join('. ') + '.'));
 	}
 	$effect(() => {
 		if (!moving) return;

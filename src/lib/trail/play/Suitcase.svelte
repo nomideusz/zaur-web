@@ -16,7 +16,7 @@
 
 <div class={['case', { few: photos.length < 5 }]} inert={reading}>
 	{#each photos as id, i (id)}
-		<button class={['keepsake', { letter: id === 'zaur' && journal.postcard }]} style:--tilt="{[-9,6,-3,10,6,-7,4,-5][i]}deg"
+		<button class={['keepsake', { letter: id === 'zaur' && journal.postcard }]} style:--tilt="{[-9,6,-3,10,6,-7,4,-5][i % 8]}deg"
 			style:animation-delay="{i * 65}ms" type="button" aria-label={id === 'zaur' && journal.postcard ? t('object.card') : t('door.' + id)}
 			onclick={() => visit(id)} {@attach !reading && i === 0 ? focus : undefined}>
 			{#if id === 'zaur' && journal.postcard}
