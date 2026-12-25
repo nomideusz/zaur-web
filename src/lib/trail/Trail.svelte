@@ -512,6 +512,12 @@
 		function schedule() {
 			if (!frame) frame = requestAnimationFrame(tick);
 		}
+		/** A canvas of another size is an empty one: it is drawn again before anybody sees it. */
+		function redraw() {
+			cancelAnimationFrame(frame);
+			tick(performance.now());
+			if (animated) air.draw(weather, 0);
+		}
 		recall();
 		// The wind blows on while he stands: thirty times a second is all it takes.
 		let weather = 0;
@@ -592,10 +598,12 @@
 		if (landed >= 0) enter(landed);
 
 		const resize = new ResizeObserver(() => {
+			const was = { vw, unit };
 			measure();
-			if (animated) cam = undefined;
-			else parts.forEach(({ walker }, i) => walker && (walker.style.top = `${foot(i, stand)}px`));
-			schedule();
+			// A phone's folding address bar moves no stop: he walks on as he was.
+			if (animated && (vw !== was.vw || unit !== was.unit)) cam = undefined;
+			if (!animated) parts.forEach(({ walker }, i) => walker && (walker.style.top = `${foot(i, stand)}px`));
+			redraw();
 		});
 		resize.observe(stage);
 		if (page) resize.observe(page);
