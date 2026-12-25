@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n';
 	import Chamber from './Chamber.svelte';
+	import Flame from './Flame.svelte';
 	import type { Play } from './journal.svelte';
 	import Spot from './Spot.svelte';
 	import Thing from './Thing.svelte';
@@ -19,28 +20,20 @@
 		<Thing item="mirror" at={[19, 59, 13.5]} turn={14} light={0.85} />
 		<Spot at={[17, 60, 28, 46]} {journal} does="mirror" label={t('item.mirror')} />
 	{/if}
+	{#if !journal.did('cage')}
+		<Thing item="scrap" at={[70.2, 78.6, 6.4]} tall={0.6} turn={-7} light={journal.night ? 0.45 : 0.8} class="caged" />
+		<Spot at={[69, 69, 14, 40]} {journal} does="cage" label={t('object.cage')} />
+	{/if}
 	{#if burning}
-		<Thing at={[48.9, 66, 3]} tall={2.4}><i class={{ moving }}></i></Thing>
+		<Thing at={[48.9, 66, 3]} tall={2.4}><Flame {moving} /></Thing>
 	{:else}
 		<Spot at={[49, 81, 15, 24]} {journal} does="candle" glint={journal.night} label={t('object.candle')} />
 	{/if}
 </Chamber>
 
 <style>
-	i {
-		position: absolute;
-		inset: 0;
-		border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
-		background: radial-gradient(ellipse at 50% 74%, #fffbe0 12%, #ffd268 45%, #ff8a2c 78%, transparent);
-		box-shadow: 0 0 2.4rem 0.7rem #ffb95480;
-		transform-origin: 50% 100%;
-	}
-	.moving {
-		animation: burn 1.3s ease-in-out infinite alternate;
-	}
-	@keyframes burn {
-		30% { transform: scale(0.94, 1.06) skewX(2deg); }
-		65% { transform: scale(1.04, 0.95) skewX(-3deg); }
-		100% { transform: scale(0.97, 1.03); }
+	/* It lies behind the bars, which are in the picture. */
+	:global(.caged) {
+		mask-image: repeating-linear-gradient(90deg, transparent 0 9%, #000 11% 24%);
 	}
 </style>

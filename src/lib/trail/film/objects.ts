@@ -8,6 +8,9 @@ import {
 import { figure } from '../play/figure';
 import type { Item } from '../play/quest';
 
+/** Paper is not solid: a letter is read, not turned round (play/Letter.svelte). */
+export type Solid = Exclude<Item, 'scrap' | 'letter'>;
+
 const vertex = /* glsl */ `precision highp float;
 in vec3 position, normal;
 uniform mat4 modelViewMatrix, projectionMatrix;
@@ -110,7 +113,7 @@ const heart = <T extends Path>(path: T, k: number, y0: number) => {
 	return path;
 };
 
-const make: Record<Item, () => Group> = {
+const make: Record<Solid, () => Group> = {
 	key() {
 		const all = new Group();
 		const skin = brass();
@@ -277,7 +280,7 @@ const make: Record<Item, () => Group> = {
 	}
 };
 /** How each is held at first: a little to the side, so there is something to turn to. */
-const held: Record<Item, [number, number, number]> = {
+const held: Record<Solid, [number, number, number]> = {
 	key: [0.25, 0.5, 0.55], crank: [-0.35, -0.55, 0.05], mirror: [0.05, -0.45, 0.22], cog: [0.3, 0.55, 0.1], valve: [0.22, 0.3, 0.2],
 	reel: [0.2, -0.6, 0], poppy: [0.1, 0.3, 0.12], card: [-0.12, 0.4, -0.08], flame: [0.22, 0.4, 0]
 };
@@ -289,7 +292,7 @@ export function createHand(canvas: HTMLCanvasElement) {
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(28, 1, 0.1, 20);
 	camera.position.z = 5.6;
-	const made = new Map<Item, Group>();
+	const made = new Map<Solid, Group>();
 	let thing: Group | undefined;
 	let spin = { x: 0, y: 0 };
 	let idle = 0;
@@ -302,7 +305,7 @@ export function createHand(canvas: HTMLCanvasElement) {
 			camera.updateProjectionMatrix();
 		},
 		/** `front` is for the pictures: seen straight on, about the point it turns on. */
-		hold(item: Item, front?: [x: number, y: number, size?: number]) {
+		hold(item: Solid, front?: [x: number, y: number, size?: number]) {
 			if (thing) scene.remove(thing);
 			thing = made.get(item) ?? make[item]();
 			made.set(item, thing);

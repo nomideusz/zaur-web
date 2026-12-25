@@ -66,6 +66,29 @@
 	descent-override: 22.6%;
 	line-gap-override: 0%;
 }
+/* The hand that wrote the letter in the house: Caveat (SIL Open Font License 1.1), one weight,
+   cut to the letters of the five languages. It loads when the letter is first seen. */
+@font-face {
+	font-family: 'Caveat';
+	src: url('./fonts/caveat-latin-600.woff2') format('woff2');
+	font-weight: 600;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0152-0153, U+0178, U+2000-206F;
+}
+@font-face {
+	font-family: 'Caveat';
+	src: url('./fonts/caveat-latin-ext-600.woff2') format('woff2');
+	font-weight: 600;
+	font-display: swap;
+	unicode-range: U+0100-0151, U+0154-0177, U+0179-024F;
+}
+@font-face {
+	font-family: 'Caveat';
+	src: url('./fonts/caveat-cyrillic-600.woff2') format('woff2');
+	font-weight: 600;
+	font-display: swap;
+	unicode-range: U+0400-045F, U+0490-0491;
+}
 /* Cyrillic for the Ukrainian page: Google's variable cut, one file for every weight.
    Declared once per weight, never as a 500 700 range: a range face outranks the
    static Latin faces in Chrome's matching, and since it has no Latin glyphs the

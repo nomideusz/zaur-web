@@ -9,7 +9,7 @@
 	import Sprite from '../Sprite.svelte';
 	import { image } from './items';
 	import type { Journal } from './journal.svelte';
-	import { ahead, next, route, step, type Item } from './quest';
+	import { ahead, nextIn, route, step, type Item } from './quest';
 
 	let { id, journal, moving, look }: { id: string; journal: Journal; moving: boolean; look: (item: Item) => void } = $props();
 	let said = $state(false);
@@ -17,7 +17,7 @@
 	let hops = $state(0);
 	let quiet: ReturnType<typeof setTimeout>;
 	onDestroy(() => clearTimeout(quiet));
-	const coming = $derived(next(journal.done));
+	const coming = $derived(nextIn(journal.done, id));
 	/** The room to go to from here: one further in, or the first one of the way, after going back. */
 	const way = $derived.by(() => {
 		if (!coming) return;
@@ -52,7 +52,11 @@
 
 <div class="pocket">
 	{#each journal.pocket as item (item)}
-		<button type="button" class="held" aria-label={t('item.' + item)} title={t('item.' + item)} onclick={() => look(item)}><img src={image(item)} alt="" /></button>
+		<button type="button" class="held" aria-label={t('item.' + item)} title={t('item.' + item)} onclick={() => look(item)}>
+			{#if item === 'scrap'}
+				{#each journal.scraps as n, i (n)}<img class="scrap" style:rotate="{[-14, 78, 190, 262][n]}deg" style:translate="{[-14, 12, 14, -10][i]}% {[-16, -12, 16, 20][i]}%" src={image(item)} alt="" />{/each}
+			{:else}<img src={image(item)} alt="" />{/if}
+		</button>
 	{/each}
 </div>
 <div class="zaur">
@@ -104,6 +108,11 @@
 	}
 	.held img {
 		width: 74%;
+	}
+	.held .scrap {
+		grid-area: 1 / 1;
+		width: 54%;
+		filter: drop-shadow(0 1px 2px #0009);
 	}
 	@keyframes got {
 		from {

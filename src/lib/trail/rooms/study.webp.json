@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference for the film stock, the palette AND for what is seen outside the window: this is the view out of the upper window of the stone house in the reference. New setting: a quiet upstairs writing room at night, all the lamps low, camera straight on from inside. Exactly in the centre a TALL open window with its curtains blown a little inward, taking up the middle third of the width; through it one looks DOWN from the second floor onto the wet pale footpath crossing the dark meadow from left to right, and the small red letterbox on its wooden post beside the path, under a dark petrol-teal sky with a big moonlit cloud. The path outside is empty. Nobody is in the room. On the floorboards in front of the window wet footprints that come from the camera and simply stop at the window. To the left of the window a small writing desk with a green-shaded lamp, a pen, blank paper and an inkwell, its chair pushed back with a poppy-red scarf over the back of it. To the right of the window, on the floor, a wicker waste-paper basket standing alone in a soft pool of light, empty floorboards in front of it. At the far right a narrow dark panelled door standing ajar with a faint greenish glow behind it.",
+  "references": [
+    "mail.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-25",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

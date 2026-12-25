@@ -194,6 +194,11 @@ The clock over the raven's hill has stopped. Whoever finds what it takes to star
 
 The titles by night are in `night.*`. The person in red is nowhere to be seen until the end, and is not explained there either.
 
+### The house
+“The one you never sent” is true. Somebody in the house by the letterbox wrote a letter, tore it up and went ahead. The hall leads to the kitchen, to the writing room, from there to the wireless and up into the tower, and to the attic. Four rooms hold a piece each: beside the cold cup, in the paper ball that missed the basket, between two stations on the wireless, in the birdcage. The kettle steams up the kitchen window, and what a finger drew on it says which two stations. In the tower the pieces make one sheet again. Pressing the letterbox posts it, and the house answers: whoever stood at the window has gone, and every window lights up in turn, two of them for the first time.
+
+It is a story of its own. It can be played before, during or after the game, in any order, and the game never needs anything from it (`letter` in `quest.ts`). In the house Zaur helps with the letter, unless the game leads through there. The letter does not say who wrote it, or to whom.
+
 ### Named Rules
 **The Nobody Asked Rule.** The game is never announced, advertised or counted. No score, no list of tasks, no “you found”. The walk, the products and the contact details are the same for whoever never notices it.
 
@@ -241,7 +246,7 @@ Each scene has its own `sky` in `src/lib/trail/scenes.ts`: the colour at the ver
 
 ## Typography
 
-**Lettering:** Roboto Serif at its blackest, slanted, cut to display use (900 italic, self-hosted, SIL Open Font License 1.1). **Text:** Inter Tight (500 and 700, self-hosted). Both have size-matched stand-ins while they load.
+**Lettering:** Roboto Serif at its blackest, slanted, cut to display use (900 italic, self-hosted, SIL Open Font License 1.1). **Text:** Inter Tight (500 and 700, self-hosted). Both have size-matched stand-ins while they load. **One handwriting:** Caveat 600 (self-hosted, SIL Open Font License 1.1), cut to the letters of the five languages, for the letter in the house and for nothing else. If its words change, look at it in all five: German is the longest.
 
 The lettering is for titles: what you would see written over a film. Names, buttons, figures, code and every sentence are Inter Tight. Numbers that change or line up use tabular figures.
 
@@ -325,6 +330,7 @@ Curious, nerdy, well-meaning, a little clumsy. `Zaur.svelte` draws the original 
 
 - **The game** (`play/`): what can be done where, what it takes and what comes of it is plain data in `quest.ts`; the visitor's own progress is in `journal.svelte.ts`. Ask Zaur, in the corner of a room, and he looks towards the next thing. There is no text. Everything that is taken, turned or lit works with a finger and with the keyboard, and has a name for screen readers. Nothing depends on sound or on speed: a breath may be short, a wrong valve can be undone.
 - **The deep rooms** are painted, with depth from a map and real light (`film/chamber.ts`), and what can be picked up is solid (`film/objects.ts`). Where there is no WebGL the same picture and the same places are there, flat.
+- **The letter** is torn along the lines in `play/letter.ts`. In the tower a finger pushes a piece and a tap turns it; the arrow keys and Enter do the same. The house's answer is part of the film (`answer` in `film/plates.ts` and `film/night.ts`), and `House.svelte` shows the same lit windows where there is no film.
 - **The night** (`nights.ts`, `film/night.ts`) is a second picture over each stop, with the one light somebody has lit there. Its code and pictures are fetched when it gets dark, never before, and it is made ready while nobody is scrolling. The lever in the clockwork switches between day and night afterwards.
 
 **To add a room:** a picture in `rooms/<id>.webp` with its origin, its depth through `scripts/depth.mjs`, its id in `deep` in `rooms.ts`, a component made of `Chamber`, `Spot` and `Thing` in `play/Scene.svelte`, its way in `quest.ts`, and `door.<id>` in all five languages. By night, a stop's picture goes to `nights/` and its depth through `scripts/nights.mjs`. Run `pnpm test`.

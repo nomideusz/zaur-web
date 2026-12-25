@@ -67,3 +67,8 @@ export function arrows(e: KeyboardEvent, change: (direction: number) => void) {
 	e.preventDefault();
 	change(direction);
 }
+
+/** On a narrow screen a room is wider than what is seen of it: turns to something that happened beside. */
+export function turnTo(what: string, moving: boolean) {
+	document.querySelector(`.room .${what}`)?.scrollIntoView({ behavior: moving ? 'smooth' : 'instant', block: 'nearest', inline: 'center' });
+}

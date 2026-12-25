@@ -14,6 +14,8 @@
 	import lantern from './props/lantern.webp';
 	import { Journal } from './play/journal.svelte';
 	import { lamps, stopOf } from './play/quest';
+	import House from './House.svelte';
+	import { tune } from './play/sound.svelte';
 	import Room from './Room.svelte';
 	import Icon from '#lib/site/Icon.svelte';
 	import { createAir } from './air';
@@ -554,6 +556,7 @@
 			untrack(schedule);
 		});
 		$effect(() => void film?.lanterns(journal.lanterns));
+		$effect(() => void film?.answer(journal.did('post')));
 		const reachOut = (event: PointerEvent) => {
 			if (event.pointerType !== 'touch') hand = { x: event.clientX, y: event.clientY, at: performance.now() };
 		};
@@ -698,6 +701,7 @@
 										{/each}
 									</div>
 								{/if}
+								{#if id === 'zaur' && journal.did('post')}<House night={fallen} />{/if}
 								{#if fallen && journal.lit(id) && lamplight[id]}
 									<b class="lamplight" style:left="{lamplight[id][0]}%" style:top="{lamplight[id][1]}%" style:width="{lamplight[id][2] * 1.7}%" style:height="{lamplight[id][3] * 1.9}%"></b>
 								{/if}
@@ -740,7 +744,7 @@
 							<button
 								type="button"
 								class={['door', { start: id === 'top', glint: id !== 'top' && wind.on && animated && active === i && !covered }]}
-								aria-label={t('door.' + inside)}
+								aria-label={t(id === 'zaur' && journal.can('post') ? 'object.post' : 'door.' + inside)}
 								aria-haspopup={id === 'top' ? undefined : 'dialog'}
 								style:left="{spot[0]}%"
 								style:top="{spot[1]}%"
@@ -751,7 +755,11 @@
 									if (id === 'kruk') film?.call();
 								}}
 								onfocus={() => id !== 'top' && warm(inside)}
-								onclick={(e) => id !== 'fixtar' && through(e.currentTarget, inside)}
+								onclick={(e) => {
+									// Whoever has the letter with them posts it before they look inside.
+									if (id === 'zaur' && journal.do('post')) return tune(9);
+									if (id !== 'fixtar') through(e.currentTarget, inside);
+								}}
 							></button>
 						</div>
 					{/if}

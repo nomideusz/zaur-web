@@ -5,10 +5,14 @@
 	import { clamp } from './hands';
 	import Card from './Card.svelte';
 	import Spot from './Spot.svelte';
+	import { image } from './items';
+	import { tune } from './sound.svelte';
 
 	let { journal, discover, moving }: Play = $props();
 	let open = $state(false);
 	let mailed = $state(false);
+	/** The letter from the house is on its way. */
+	let gone = $state(false);
 	let paths = $state<string[]>([]);
 	let stroke = $state('');
 	let pen: number | undefined;
@@ -86,6 +90,10 @@
 {:else}
 	<button class="prop seal" type="button" aria-label={t('object.zaur')} onclick={unfold} {@attach focus}></button>
 	<Spot at={[50.1, 96, 24, 9]} {journal} does="unlock" to="desk" label={journal.did('unlock') ? t('door.desk') : t('object.keyhole')} />
+	{#if journal.due('post') && journal.pocket.includes('letter')}
+		<Spot at={[35.6, 57, 13, 34]} {journal} does="post" label={t('object.post')} press={() => ((gone = true), tune(9))} />
+	{/if}
+	{#if gone && moving}<img class="gone" src={image('letter')} alt="" />{/if}
 	<Spot at={[53, 23, 30, 38]} {journal} to="stairs" label={t('door.stairs')} />
 {/if}
 
@@ -95,6 +103,7 @@
 		content: ''; position: absolute; inset: 20% 27%; background: var(--gold); animation: seal 2.8s ease-in-out infinite;
 	}
 	@keyframes seal { 0%, 100% { opacity: .05; } 60% { opacity: .67; } }
+	.gone { position: absolute; left: 35.6%; top: 57%; width: 17%; translate: -50% -50%; animation: depart 1.4s cubic-bezier(.36,.03,.35,1) both; }
 	.writing { position: absolute; inset: 0; display: grid; place-items: center; }
 	.writing::before {
 		content: ''; position: absolute; inset: 0; background: #05181973; animation: dim .42s both;

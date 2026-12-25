@@ -23,13 +23,18 @@
 	import Clouds from './Clouds.svelte';
 	import Wings from './Wings.svelte';
 	import Bench from './Bench.svelte';
+	import Kitchen from './Kitchen.svelte';
+	import Study from './Study.svelte';
+	import Radio from './Radio.svelte';
+	import Tower from './Tower.svelte';
 
 	let { id, ...play }: Play & { id: string } = $props();
 	const scenes: Record<string, Component<Play>> = {
 		fixtar: Workshop, szkolyjogi: Bowl, zaur: Post, jobs: Compass, kompi: Broadcast,
 		kruk: Ruby, kino: Projector, festivals: Turntable, contact: Suitcase,
 		drawer: Drawer, desk: Desk, stairs: Stairs, attic: Attic, works: Works, roof: Roof,
-		within: Within, behind: Behind, glass: Glass, backstage: Backstage, clouds: Clouds, wings: Wings, bench: Bench
+		within: Within, behind: Behind, glass: Glass, backstage: Backstage, clouds: Clouds, wings: Wings, bench: Bench,
+		kitchen: Kitchen, study: Study, radio: Radio, tower: Tower
 	};
 	const Inside = $derived(scenes[id]);
 </script>

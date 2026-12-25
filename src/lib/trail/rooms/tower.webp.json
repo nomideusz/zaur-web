@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: The round top room of a small stone tower at night, right under its pointed wooden roof whose beams meet above. Camera looking down at an angle from standing height at a big round old wooden table that fills the lower two thirds of the picture, its bare dark polished top wide, EMPTY and evenly lit in the centre, about half of the picture wide, seen almost from straight above. At the upper edge of the table, exactly in the middle, a brass oil lamp with a glass chimney, not burning. Around the room behind the table narrow arched windows in the curved stone wall, showing a deep teal night sky with thin clouds and far dark hills. A stool with a poppy-red cushion half under the table at the left, a brass telescope standing at the right. Soft moonlight from the windows, a little warm light from the stairwell below.",
+  "references": [
+    "rooms/attic.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-25",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

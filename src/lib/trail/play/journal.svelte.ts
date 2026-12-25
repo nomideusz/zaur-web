@@ -1,4 +1,4 @@
-import { can, due, lit, open, pocket, step } from './quest';
+import { can, due, lit, open, pocket, scraps, step, type Item } from './quest';
 
 const key = 'zaur-walk';
 
@@ -22,7 +22,11 @@ export class Journal {
 	/** The step Zaur is looking at, since he was asked. */
 	hint = $state('');
 
+	/** What is held up to be looked at. */
+	held = $state<Item>();
 	pocket = $derived(pocket(this.done));
+	/** Which pieces of the letter have been found. */
+	scraps = $derived(scraps.flatMap((id, i) => (this.done.includes(id) ? [i] : [])));
 	/** Night falls when the clock runs, and lasts until somebody sits down on the bench, or pulls the lever. */
 	night = $derived(this.done.includes('time') && !this.day);
 

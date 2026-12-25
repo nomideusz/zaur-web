@@ -1,0 +1,7 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single real object photographed on a completely transparent background, cut out cleanly, no shadow on the ground, whole object in frame with a small margin. Worn 1960s Technicolor film still, warm honey tungsten light from the upper left, faint teal shade on the right, rich fine grain. No readable writing, no letters, no numbers. One tightly crumpled ball of cream letter paper with a few faint blue-green ink strokes in its folds.",
+  "createdAt": "2026-12-25",
+  "source": "Generated through OpenRouter.",
+  "edited": "Trimmed and resized."
+}

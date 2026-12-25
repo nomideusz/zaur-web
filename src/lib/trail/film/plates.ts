@@ -101,6 +101,17 @@ const things: Record<Kind, string> = {
 		return mix(c, vec3(1., .93, .74), knocked * smoothstep(0., .8, light(s, vec4(.61, .5, .11, .2))));
 	}`,
 	letterbox: /* glsl */ `
+	uniform float answer;
+	float room(vec2 s, vec4 box) {
+		vec2 p = (s - box.xy) / box.zw;
+		vec2 q = smoothstep(vec2(0.), vec2(.1), p) * smoothstep(vec2(1.), vec2(.9), p);
+		return q.x * q.y;
+	}
+	/** A window goes out, and comes on again brighter than it was. */
+	float blink(vec2 s, vec4 box, float own) {
+		float t = (answer - own) / .12;
+		return room(s, box) * (smoothstep(.0, .25, t) * smoothstep(.6, .4, t) * -.72 + smoothstep(.5, .7, t) * smoothstep(3.4, .8, t) * .75);
+	}
 	void bend(inout vec2 s, float d) {
 		// Rain on the road still trembles.
 		float wet = smoothstep(.055, .01, abs(s.y - (.978 - .115 * s.x)));
@@ -110,6 +121,16 @@ const things: Record<Kind, string> = {
 		c = screen(c, vec3(1., .69, .32) * .34 * light(s, vec4(.73, .47, .15, .28)) * flicker(1.6));
 		// Somebody is up late: each window has its own lamp.
 		float warm = smoothstep(.3, .55, c.r - c.b) * step(.65, s.x) * step(.42, s.y) * step(s.y, .82);
+		if (answer > 0.) {
+			// Whoever stood at the window has gone: there is only the lamp behind it, as next door.
+			c = mix(c, texture(art, fold(s - vec2(.0655, 0.))).rgb, smoothstep(.05, .06, answer) * room(s, vec4(.7915, .492, .024, .058)));
+			float wave = blink(s, vec4(.792, .494, .0245, .056), .02) + blink(s, vec4(.7255, .494, .0255, .056), .16) + blink(s, vec4(.7255, .6, .0255, .056), .28);
+			wave += blink(s, vec4(.792, .6, .0245, .056), .36) + blink(s, vec4(.7265, .707, .0425, .06), .46) + blink(s, vec4(.867, .6, .0135, .057), .56) + blink(s, vec4(.865, .493, .0145, .055), .64) + blink(s, vec4(.8635, .399, .013, .05), .72);
+			c *= 1. + wave * vec3(1., .84, .5);
+			// And two that were always dark come on last.
+			float late = room(s, vec4(.7325, .421, .0135, .03)) * smoothstep(.8, .86, answer) + room(s, vec4(.8685, .708, .0115, .044)) * smoothstep(.9, .96, answer);
+			c = mix(c, vec3(1., .54, .2) * (.7 + .9 * dot(c, vec3(.5))), late * .9);
+		}
 		return c * (1. + warm * .2 * (haze(vec2(floor(s.x * 16.) * 7. + time * .9, floor(s.y * 9.) * 5.)) - .4));
 	}`,
 	board: /* glsl */ `

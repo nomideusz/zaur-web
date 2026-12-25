@@ -28,7 +28,7 @@ export function negative(id: string) {
 }
 
 /** The rooms behind the rooms, all drawn by film/chamber.ts. */
-export const deep = new Set(['drawer', 'desk', 'stairs', 'attic', 'works', 'roof', 'within', 'clouds', 'glass', 'behind', 'wings', 'backstage', 'bench']);
+export const deep = new Set(['drawer', 'desk', 'stairs', 'attic', 'works', 'roof', 'within', 'clouds', 'glass', 'behind', 'wings', 'backstage', 'bench', 'kitchen', 'study', 'radio', 'tower']);
 
 const warmed = new Map<string, Promise<unknown>>();
 /** Fetch a room before anybody is in it. Settles when its picture can be shown. */

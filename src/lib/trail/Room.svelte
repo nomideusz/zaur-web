@@ -5,6 +5,7 @@
 	import { deep, negative, warm } from './rooms';
 	import type { Journal } from './play/journal.svelte';
 	import Guide from './play/Guide.svelte';
+	import Letter from './play/Letter.svelte';
 	import { route, ways, type Item } from './play/quest';
 	import { recallSound, sound, turnSound } from './play/sound.svelte';
 
@@ -20,7 +21,9 @@
 	const back = !!from && route(from).includes(id);
 	/** Whoever only looks round sees nothing of the game: it begins with the first thing found. */
 	const playing = $derived(deep.has(id) || journal.done.length > 0);
-	let held = $state<Item>();
+	// svelte-ignore state_referenced_locally
+	journal.held = undefined;
+	const held = $derived(journal.held);
 	/** The old rooms were painted by day. */
 	const shade = $derived(['fixtar', 'szkolyjogi', 'contact', 'kruk'].includes(id) || deep.has(id) ? 0 : journal.lit(id) ? 0.16 : 0.62);
 
@@ -41,7 +44,7 @@
 		view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
 	}
 	function look(event: PointerEvent) {
-		if (event.pointerType === 'touch' || view.scrollWidth <= view.clientWidth) return;
+		if (event.pointerType === 'touch' || event.buttons || view.scrollWidth <= view.clientWidth) return;
 		view.scrollLeft = (event.clientX / view.clientWidth) * (view.scrollWidth - view.clientWidth);
 	}
 	let view: HTMLDivElement;
@@ -66,7 +69,7 @@
 	{@attach open}
 	oncancel={(e) => {
 		e.preventDefault();
-		if (held) held = undefined;
+		if (held) journal.held = undefined;
 		else history.back();
 	}}
 	onpointermove={light}
@@ -107,12 +110,16 @@
 		<button class="exit sound" type="button" aria-label={t('hint.sound')} aria-pressed={sound.on} onclick={turnSound}>
 			<Icon name={sound.on ? 'sound' : 'quiet'} />
 		</button>
-		{#if id !== 'bench' || !journal.did('sit')}<Guide {id} {journal} {moving} look={(item) => (held = item)} />{/if}
+		{#if id !== 'bench' || !journal.did('sit')}<Guide {id} {journal} {moving} look={(item: Item) => (journal.held = item)} />{/if}
 		<p class="heard" aria-live="polite">{journal.heard}</p>
 		{#if held}
-			{#await import('./play/Hand.svelte') then { default: Hand }}
-				<Hand item={held} {moving} close={() => (held = undefined)} />
-			{/await}
+			{#if held === 'scrap' || held === 'letter'}
+				<Letter pieces={held === 'letter' ? undefined : journal.scraps} close={() => (journal.held = undefined)} />
+			{:else}
+				{#await import('./play/Hand.svelte') then { default: Hand }}
+					<Hand item={held} {moving} close={() => (journal.held = undefined)} />
+				{/await}
+			{/if}
 		{/if}
 	{/if}
 </dialog>

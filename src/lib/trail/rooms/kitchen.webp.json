@@ -1,0 +1,11 @@
+{
+  "model": "openai/gpt-image-2.6-sunburst",
+  "prompt": "A single 16:9 edge-to-edge widescreen photographic still from a lost 1960s European travel film, scanned from a worn 35mm print, rich fine grain. Real practical sets and weathered objects, slightly dreamlike, saturated faded Technicolor, deep petrol teal shadows, warm honey tungsten highlights with mild halation, ONE poppy-red accent. Beautiful directional chiaroscuro. No illustration, no glossy rendering, no digital graphics. No writing or readable text, no numbers, no numerals, no UI, no logos, no people, no watermarks, no borders. Everything that matters stands in the central half of the picture; the corners fall off into teal shadow. Use the reference ONLY for the film stock and colour palette, never for its objects. New setting: The small kitchen of a tall old stone house on a rainy night, camera straight on at the height of the table. Exactly in the centre of the back wall a LARGE square window with one thin wooden cross frame, its four panes completely and evenly fogged with condensation, plain pale misty blue-grey glass, nothing visible through it and nothing drawn on it. The window takes up the middle third of the width and the upper half of the picture. In front of it, across the whole width at the bottom, a worn wooden kitchen table seen slightly from above. On the table left of the centre one white enamel cup of tea with a wisp of steam, right of the centre one identical empty cup, a chair pushed back behind each. Between the two cups in the middle of the table a wide EMPTY area of bare scrubbed wood in warm lamplight. At the right an old iron stove with a poppy-red enamel kettle standing on it, clearly visible at about three quarters of the width. At the left a dresser with blank crockery, and hanging copper pans. One low hanging lamp.",
+  "references": [
+    "rooms/stairs.webp"
+  ],
+  "size": "2048x1152",
+  "createdAt": "2026-12-25",
+  "source": "Generated through OpenRouter.",
+  "edited": "Resized to 1672x941."
+}

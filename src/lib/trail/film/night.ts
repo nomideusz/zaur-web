@@ -41,11 +41,12 @@ const lights: Record<string, string> = {
 		return screen(c, vec3(1., .6, .25) * .3 * lit * light(s, vec4(.56, .5, .2, .4)));
 	}`,
 	zaur: /* glsl */ `
+	uniform float answer;
 	${still}
 	float room(vec2 s, vec4 box, float own) {
 		vec2 p = (s - box.xy) / box.zw;
 		vec2 q = smoothstep(vec2(0.), vec2(.12), p) * smoothstep(vec2(1.), vec2(.88), p);
-		return q.x * q.y * smoothstep(own, own + .25, lit) * (.82 + .18 * haze(vec2(time * .8 + own * 40., own * 9.)));
+		return q.x * q.y * smoothstep(own, own + .25, max(lit, answer)) * (.82 + .18 * haze(vec2(time * .8 + own * 40., own * 9.)));
 	}
 	vec3 add(vec3 c, vec2 s, float d) {
 		// One room after another, from the attic down.
@@ -54,7 +55,7 @@ const lights: Record<string, string> = {
 		on += room(s, vec4(.7215, .594, .026, .059), .55) + room(s, vec4(.7885, .594, .026, .059), .3);
 		on += room(s, vec4(.7265, .707, .04, .05), .7) + room(s, vec4(.862, .49, .014, .052), .2) + room(s, vec4(.862, .6, .014, .052), .6);
 		c = mix(c, vec3(1., .74, .38) * (.72 + .5 * dot(c, vec3(.6))), on * .92);
-		return screen(c, vec3(1., .62, .26) * .24 * lit * light(s, vec4(.64, .3, .32, .62)));
+		return screen(c, vec3(1., .62, .26) * .24 * max(lit, answer) * light(s, vec4(.64, .3, .32, .62)));
 	}`,
 	jobs: /* glsl */ `${still}
 	float away(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, l = b - a; return length(q - l * clamp(dot(q, l) / dot(l, l), 0., 1.)); }

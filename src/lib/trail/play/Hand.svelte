@@ -4,9 +4,9 @@
 	import { t } from '#lib/i18n';
 	import { image } from './items';
 	import { focus } from './journal.svelte';
-	import type { Item } from './quest';
+	import type { Solid } from '../film/objects';
 
-	let { item, moving, close }: { item: Item; moving: boolean; close: () => void } = $props();
+	let { item, moving, close }: { item: Solid; moving: boolean; close: () => void } = $props();
 	let real = $state(false);
 	let hand: ReturnType<typeof import('../film/objects').createHand> | undefined;
 	let holding: { id: number; x: number; y: number } | undefined;

@@ -190,7 +190,7 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 	const view = new Vector2(64, 36);
 	const nowhere = new DataTexture(new Uint8Array([0]), 1, 1, RedFormat);
 	nowhere.needsUpdate = true;
-	const all = { view: { value: view }, dpr: { value: 1 }, time: { value: 20 }, cap: { value: 100 }, upright: { value: 0 }, walks: { value: 2 }, knocked: { value: 0 }, props: { value: props } };
+	const all = { view: { value: view }, dpr: { value: 1 }, time: { value: 20 }, cap: { value: 100 }, upright: { value: 0 }, walks: { value: 2 }, knocked: { value: 0 }, answer: { value: 0 }, props: { value: props } };
 	const base = (place: Place): Uniforms => ({
 		...all,
 		sway: { value: new Vector2() },
@@ -276,6 +276,8 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 	let gone = false;
 	let knocked = false;
 	let lit = 0;
+	/** The letter has been posted, and the house answers. Undefined until somebody has said so. */
+	let answered: boolean | undefined;
 	const asked = new Set<Plate>();
 	const loaded: Texture[] = [];
 	let queue = Promise.resolve();
@@ -373,6 +375,11 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 		},
 		knock: (on: boolean) => (knocked = on),
 		lanterns: (n: number) => (lit = n),
+		answer(on: boolean) {
+			// What was posted on another day has been answered long ago.
+			if (answered === undefined || !on) all.answer.value = +on;
+			answered = on;
+		},
 		call: () => hill.call(all.time.value),
 		/** `moving` is false while the wind is still: the same picture, standing. `paced`: every frame is drawn. */
 		draw(now: number, moving: boolean, paced = true) {
@@ -394,6 +401,7 @@ export async function createFilm(canvas: HTMLCanvasElement, places: Place[], fro
 			leaning.y = go(leaning.y, moving ? lean.y : 0, 3.2);
 			all.walks.value = moving ? floor(time / 0.23) % 2 : 2;
 			all.knocked.value = go(all.knocked.value, knocked ? 1 : 0, 18);
+			if (answered && all.answer.value < 1) all.answer.value = moving ? min(1, all.answer.value + dt / 6) : 1;
 			const { west, east, p, left, top, width, height } = shot;
 			// Night falls, or morning comes, once there is a picture of it to show.
 			const shown = night ? nights : plates;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { alight, start, touch } from './src/lib/trail/play/valves.ts';
 import { figure } from './src/lib/trail/play/figure.ts';
 import { join, joined } from './src/lib/trail/play/stars.ts';
+import { fits, pieces, strewn } from './src/lib/trail/play/letter.ts';
 
 test('the valves begin dark enough, and can be lit from wherever somebody leaves them', () => {
 	assert.equal(alight(start), false);
@@ -28,4 +29,17 @@ test('the stars can be joined from any of them, either way round, and in no othe
 	}
 	assert.equal(join([0], 5), undefined);
 	assert.equal(join([0, 1], 0), undefined);
+});
+
+test('the four pieces make one whole sheet, and none begins where it belongs', () => {
+	const area = (p) => Math.abs(p.reduce((sum, [x, y], i) => sum + x * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * y, 0)) / 2;
+	assert.ok(Math.abs(pieces.reduce((sum, one) => sum + area(one), 0) - 10000) < 1e-6);
+	assert.equal(strewn.length, pieces.length);
+	for (const one of strewn) {
+		assert.equal(fits(one), false);
+		// With the arrow keys, six across and eight down at a time, each can be brought home.
+		const near = (from, by, reach) => Array.from({ length: 41 }, (_, i) => from + (i - 20) * by).some((at) => Math.abs(at) <= reach);
+		assert.ok(near(one.x, 6, 7) && near(one.y, 8, 9));
+	}
+	assert.ok(fits({ x: 3, y: -4, turn: 720 }));
 });

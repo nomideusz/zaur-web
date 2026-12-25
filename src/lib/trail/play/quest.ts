@@ -1,6 +1,6 @@
 // The game under the walk, as plain data: what can be done where, what it takes, and what
 // comes of it. No pictures and no page in here, so quest.test.mjs can play every game there is.
-export type Item = 'key' | 'crank' | 'mirror' | 'cog' | 'valve' | 'reel' | 'poppy' | 'card' | 'flame';
+export type Item = 'key' | 'crank' | 'mirror' | 'cog' | 'valve' | 'reel' | 'poppy' | 'card' | 'flame' | 'scrap' | 'letter';
 
 export type Step = {
 	id: string;
@@ -40,7 +40,20 @@ export const steps: Step[] = [
 	{ id: 'candle', room: 'attic', needs: 'flame', lights: 'zaur' },
 	{ id: 'sit', room: 'bench', after: ['lamp', 'breath', 'glow', 'film', 'stars', 'tune', 'candle'] }
 ];
-export const step = Object.fromEntries(steps.map((one) => [one.id, one])) as Record<string, Step>;
+/** What goes on in the house, for its own sake: a letter somebody wrote and tore up. The game above never waits for it. */
+export const letter: Step[] = [
+	{ id: 'cup', room: 'kitchen', gives: 'scrap' },
+	{ id: 'steam', room: 'kitchen' },
+	{ id: 'basket', room: 'study', gives: 'scrap' },
+	{ id: 'dial', room: 'radio', gives: 'scrap' },
+	{ id: 'cage', room: 'attic', gives: 'scrap' },
+	{ id: 'join', room: 'tower', needs: 'scrap', after: ['cup', 'basket', 'dial', 'cage'], gives: 'letter' },
+	{ id: 'post', room: 'zaur', needs: 'letter' }
+];
+/** The pieces of it, by where they were found, in the order they are read. */
+export const scraps = ['cup', 'basket', 'dial', 'cage'];
+const every = [...steps, ...letter];
+export const step = Object.fromEntries(every.map((one) => [one.id, one])) as Record<string, Step>;
 
 /** Which room opens into which, and what has to be done before it does. A stop's own room has its name. */
 export const ways: { from: string; to: string; after?: string }[] = [
@@ -49,6 +62,10 @@ export const ways: { from: string; to: string; after?: string }[] = [
 	{ from: 'zaur', to: 'desk', after: 'unlock' },
 	{ from: 'zaur', to: 'stairs' },
 	{ from: 'stairs', to: 'attic' },
+	{ from: 'stairs', to: 'kitchen' },
+	{ from: 'stairs', to: 'study' },
+	{ from: 'study', to: 'radio' },
+	{ from: 'radio', to: 'tower' },
 	{ from: 'kruk', to: 'works' },
 	{ from: 'works', to: 'roof' },
 	{ from: 'szkolyjogi', to: 'clouds', after: 'breath' },
@@ -66,8 +83,8 @@ const all = (done: Done, wanted: string[] = []) => wanted.every((id) => done.inc
 
 /** What is in the pocket: everything found and not yet used. */
 export function pocket(done: Done): Item[] {
-	const used = steps.filter((one) => one.needs && done.includes(one.id)).map((one) => one.needs);
-	return steps.flatMap((one) => (one.gives && done.includes(one.id) && !used.includes(one.gives) ? [one.gives] : []));
+	const used = every.filter((one) => one.needs && done.includes(one.id)).map((one) => one.needs);
+	return [...new Set(every.flatMap((one) => (one.gives && done.includes(one.id) && !used.includes(one.gives) ? [one.gives] : [])))];
 }
 /** It is this step's turn, whether or not the thing it takes is there. */
 export const due = (done: Done, id: string) => !done.includes(id) && all(done, step[id]!.after);
@@ -84,12 +101,19 @@ export function route(room: string): string[] {
 export function ahead(from: string, to: string, front = false): string {
 	const been = route(from).filter((room) => !front || room !== 'zaur');
 	const way = route(to);
+	// Whoever is not in the post room goes to the house by the front door.
+	if (way.includes('stairs') && !been.includes('zaur')) way.shift();
 	const at = way.indexOf(from);
-	if (at >= 0) return way[at + 1] ?? to;
-	const first = way.find((room) => !been.includes(room)) ?? way[0]!;
-	return first === 'zaur' && way.includes('stairs') ? 'stairs' : first;
+	return at >= 0 ? (way[at + 1] ?? to) : (way.find((room) => !been.includes(room)) ?? way[0]!);
 }
 /** Whose door the path goes in by. */
 export const stopOf = (room: string) => route(room)[0]!;
 /** The first thing that can be done now, for whoever asks. */
-export const next = (done: Done) => steps.find((one) => can(done, one.id) && route(one.room).every((room) => open(done, room)));
+export const next = (done: Done, all = steps) => all.find((one) => can(done, one.id) && route(one.room).every((room) => open(done, room)));
+/** The same for whoever asks in this room: in the house it is the letter, unless the game leads on through here. */
+export function nextIn(done: Done, room: string) {
+	const [game, own] = [next(done), next(done, letter)];
+	if (!game || !own) return game ?? own;
+	const inside = route(room).includes('stairs') || (room === 'zaur' && own.id === 'post');
+	return inside && !(route(game.room).includes(room) && room !== 'zaur') ? own : game;
+}

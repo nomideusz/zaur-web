@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ahead, can, lamps, lit, next, open, pocket, route, steps, ways } from './src/lib/trail/play/quest.ts';
+import { ahead, can, lamps, letter, lit, next, nextIn, open, pocket, route, scraps, steps, ways } from './src/lib/trail/play/quest.ts';
 
 const reachable = (done, room) => route(room).every((one) => open(done, one));
 const moves = (done) => steps.filter((one) => can(done, one.id) && reachable(done, one.room));
@@ -64,4 +64,49 @@ test('Zaur knows the front door, and who came in by it', () => {
 	assert.equal(ahead('stairs', 'zaur', true), 'zaur');
 	assert.equal(ahead('attic', 'attic', true), 'attic');
 	assert.equal(ahead('kruk', 'works'), 'works');
+	assert.equal(ahead('attic', 'tower', true), 'study');
+	assert.equal(ahead('tower', 'zaur', true), 'zaur');
+});
+
+test('the letter in the house can be finished from anywhere, and the game never waits for it', () => {
+	const rooms = new Set([...lamps, ...ways.map(({ to }) => to)]);
+	for (const { room } of letter) assert.ok(rooms.has(room), room);
+	assert.equal(new Set([...steps, ...letter].map(({ id }) => id)).size, steps.length + letter.length);
+	assert.deepEqual(letter.filter(({ gives }) => gives === 'scrap').map(({ id }) => id).sort(), [...scraps].sort());
+	for (const { after = [], needs } of steps) assert.ok(needs !== 'letter' && needs !== 'scrap' && !after.some((id) => letter.some((one) => one.id === id)));
+	// Before the first step of the game, and after the last one.
+	for (const before of [[], steps.map(({ id }) => id)]) {
+		const queue = [before];
+		const seen = new Set();
+		let ends = 0;
+		while (queue.length) {
+			const done = queue.pop();
+			const name = [...done].sort().join();
+			if (seen.has(name)) continue;
+			seen.add(name);
+			const on = letter.filter((one) => can(done, one.id) && reachable(done, one.room));
+			if (!on.length) {
+				ends++;
+				assert.equal(done.length, before.length + letter.length, `stuck after ${done.join(', ')}`);
+				assert.deepEqual(pocket(done), []);
+			}
+			for (const one of on) queue.push([...done, one.id]);
+		}
+		assert.equal(ends, 1);
+	}
+	assert.deepEqual(pocket(['cup', 'cage']), ['scrap']);
+});
+
+test('in the house Zaur helps with the letter, unless the game leads through there', () => {
+	const done = [];
+	for (const { id } of letter) {
+		const one = nextIn(done, id === 'post' ? 'zaur' : 'stairs');
+		assert.equal(one.id, id);
+		done.push(id);
+	}
+	assert.equal(nextIn(done, 'stairs').id, 'key');
+	assert.equal(nextIn([], 'fixtar').id, 'key');
+	assert.equal(nextIn(['key', 'unlock', 'crank'], 'stairs').id, 'mirror');
+	assert.equal(nextIn(['key', 'unlock', 'crank'], 'kitchen').id, 'cup');
+	assert.equal(nextIn(steps.map(({ id }) => id), 'kruk').id, 'cup');
 });

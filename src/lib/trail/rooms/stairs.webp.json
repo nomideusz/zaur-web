@@ -7,5 +7,10 @@
   "size": "2048x1152",
   "createdAt": "2026-12-24",
   "source": "Generated through OpenRouter.",
-  "edited": "Resized to 1672x941."
+  "edited": "Resized to 1672x941. The kitchen door is laid in from an edit of the same picture.",
+  "edit": {
+    "model": "openai/gpt-image-2.6-sunburst",
+    "prompt": "Edit this reference photograph with surgical precision. Exactly the same frame, cropping, aspect, scale, shape and placement of every object, same worn 1960s Technicolor film stock, light and grain. The only change: in the green papered wall between the coat stand and the tall clock there is now an old narrow dark wooden kitchen door, standing slightly ajar, reaching from the floor to a little above the middle of the picture, with warm honey light and a wisp of steam coming through the gap. The coat stand stays in front of it on the left, the clock is untouched. No text.",
+    "createdAt": "2026-12-25"
+  }
 }

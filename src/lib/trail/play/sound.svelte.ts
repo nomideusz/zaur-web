@@ -100,3 +100,18 @@ export const bell = (times: number) => {
 };
 /** The organ's own voice. */
 export const pipe = (pitch: number, long: number, after: number) => strike(pitch, long, 0.07, [[1, 1], [2, 0.6], [3, 0.35], [4, 0.2], [6, 0.1]], after, 0.03);
+/** What comes out of the wireless. */
+export const hiss = (long = 0.3) => rub(1900, 2600, long, 0.16);
+export const knock = (times: number) => {
+	for (let i = 0; i < times; i++) rub(420, 190, 0.09, 0.8, i * 0.36);
+};
+export const creak = () => (rub(520, 700, 0.5, 0.3), rub(690, 480, 0.6, 0.3, 0.6));
+export const reel = () => {
+	for (let i = 0; i < 14; i++) rub(2600, 1500, 0.03, 0.24, i * 0.085);
+};
+/** Somebody hums: the organ's nine notes, or as many of them, without the organ. */
+export const tune = (notes: number, soft = false) => {
+	const all = [392, 440, 494, 587, 523, 440, 494, 392, 330];
+	for (let i = 0; i < notes; i++) strike(all[i % 9]! / (soft ? 2 : 1), 0.7, soft ? 0.12 : 0.07, soft ? [[1, 1], [2, 0.18]] : [[1, 1], [2, 0.5], [3, 0.3]], i * 0.34, 0.08);
+};
+export const steam = () => rub(2600, 5200, 1.8, 0.2);
