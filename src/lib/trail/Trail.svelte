@@ -256,6 +256,9 @@
 		const places = new Map<string, Whereabouts>();
 		const entry = () => (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key;
 		const goTo = ({ stop, past }: Whereabouts) => scrollBy({ top: journey.getBoundingClientRect().top + stop * unit + past, behavior: 'instant' });
+		/** The stop a link leads to, until somebody has got there or gone their own way: a slow page may change its size before. */
+		let bound = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate' ? stops.findIndex(({ id }) => id === location.hash.slice(1)) : -1;
+		const astray = () => (bound = -1);
 		/** The stops lie somewhere else now. Whoever was at one of them still is. */
 		function hold() {
 			const next = document.getElementById(stops[end].id)!.offsetTop / end;
@@ -264,11 +267,13 @@
 			laid = { width: innerWidth, animated };
 			if (!next || Math.abs(next - unit) < 0.01) return;
 			unit = next;
+			if (bound >= 0) return goTo({ stop: bound, past: 0, unit });
 			// Where the pictures are stacked, a phone's folding address bar changes them too, under the finger.
 			if (place && !(same && !animated && matchMedia('(pointer: coarse)').matches)) goTo(turned ? { ...place, stop: Math.round(place.stop) } : place);
 		}
 		function note(y: number) {
 			const stop = clamp(y / unit, 0, end);
+			if (Math.abs(stop - bound) < 0.01 && document.readyState === 'complete') astray();
 			place = { stop, past: stop === end ? y - end * unit : 0, unit };
 			const key = entry();
 			if (key) places.set(key, place);
@@ -594,6 +599,8 @@
 		motion.addEventListener('change', configure);
 		addEventListener('scroll', schedule, { passive: true });
 		addEventListener('popstate', returned);
+		const hands = ['wheel', 'pointerdown', 'keydown', 'popstate'];
+		for (const one of hands) addEventListener(one, astray, { once: true, passive: true });
 		// A page is a screen, and a screen is a stop: the browser's own Page Down stops an
 		// eighth short of that, and after a few presses halfway between two places.
 		function turnPage(event: KeyboardEvent) {
@@ -616,6 +623,7 @@
 			stage?.removeEventListener('pointermove', reachOut);
 			removeEventListener('scroll', schedule);
 			removeEventListener('popstate', returned);
+			for (const one of hands) removeEventListener(one, astray);
 			removeEventListener('keydown', turnPage);
 			motion.removeEventListener('change', configure);
 			resize.disconnect();
