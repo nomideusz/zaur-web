@@ -10,7 +10,7 @@
 	import { page } from '$app/state';
 	import type { Work } from '#lib/catalog';
 	import { t } from '#lib/i18n';
-	import { bench, doors, flag, lamplight, suitcase, warm } from './rooms';
+	import { bench, doors, flag, front, house, lamplight, suitcase, warm } from './rooms';
 	import lantern from './props/lantern.webp';
 	import { Journal } from './play/journal.svelte';
 	import { lamps, stopOf } from './play/quest';
@@ -111,6 +111,7 @@
 		// route state. Give Back a landing place before pushing the room.
 		if (history.state === null) await goto(location.href, { shallow: true, replace: true });
 		opener = door;
+		journal.front = id === 'stairs';
 		door.focus({ preventScroll: true });
 		if (wind.on && animated && stage.animate) {
 			const box = door.getBoundingClientRect();
@@ -246,14 +247,46 @@
 		let world = 0;
 		let settle: ReturnType<typeof setTimeout>;
 
+		// Where the visitor is, in stops and not in pixels: a window of another height has
+		// its stops elsewhere. Beyond the last one it goes on in pixels, over the foot of the page.
+		type Whereabouts = { stop: number; past: number; unit: number };
+		let place: Whereabouts | undefined;
+		let laid = { width: 0, animated: false };
+		/** The same for every entry of the history: Back brings its old pixels along. */
+		const places = new Map<string, Whereabouts>();
+		const entry = () => (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key;
+		const goTo = ({ stop, past }: Whereabouts) => scrollBy({ top: journey.getBoundingClientRect().top + stop * unit + past, behavior: 'instant' });
+		/** The stops lie somewhere else now. Whoever was at one of them still is. */
+		function hold() {
+			const next = document.getElementById(stops[end].id)!.offsetTop / end;
+			const turned = laid.animated !== animated;
+			const same = !turned && laid.width === innerWidth;
+			laid = { width: innerWidth, animated };
+			if (!next || Math.abs(next - unit) < 0.01) return;
+			unit = next;
+			// Where the pictures are stacked, a phone's folding address bar changes them too, under the finger.
+			if (place && !(same && !animated && matchMedia('(pointer: coarse)').matches)) goTo(turned ? { ...place, stop: Math.round(place.stop) } : place);
+		}
+		function note(y: number) {
+			const stop = clamp(y / unit, 0, end);
+			place = { stop, past: stop === end ? y - end * unit : 0, unit };
+			const key = entry();
+			if (key) places.set(key, place);
+		}
+		function returned() {
+			const kept = places.get(entry() ?? '');
+			// The router puts the old pixels back first.
+			if (kept && Math.abs(kept.unit - unit) >= 0.01) requestAnimationFrame(() => goTo(kept));
+		}
+
 		function measure() {
 			vw = stage.clientWidth;
 			vh = stage.clientHeight;
 			const pic = parts[0].art;
 			art = { width: pic.offsetWidth, height: pic.offsetHeight, left: pic.offsetLeft, top: pic.offsetTop };
-			unit = animated ? document.getElementById(stops[end].id)!.offsetTop / end : parts[0].section.offsetHeight;
 			tail = page?.offsetHeight ?? 0;
 			journey.style.setProperty('--tail', `${tail}px`);
+			hold();
 			feather = parts[0].wipe.offsetWidth - vw;
 			const tall = vw < innerHeight;
 			// How far apart two scenes stand: as far as their mirrored edges still reach behind the seam.
@@ -414,8 +447,10 @@
 
 		function tick(now: number) {
 			frame = 0;
+			hold();
 			const box = journey.getBoundingClientRect();
 			const y = -box.top;
+			note(y);
 			const target = clamp(y / unit, 0, end);
 			over = animated ? clamp(tail - (box.bottom - vh), 0, tail) : 0;
 			if (!animated) {
@@ -558,6 +593,7 @@
 		if (page) resize.observe(page);
 		motion.addEventListener('change', configure);
 		addEventListener('scroll', schedule, { passive: true });
+		addEventListener('popstate', returned);
 		// A page is a screen, and a screen is a stop: the browser's own Page Down stops an
 		// eighth short of that, and after a few presses halfway between two places.
 		function turnPage(event: KeyboardEvent) {
@@ -579,6 +615,7 @@
 			film?.dispose();
 			stage?.removeEventListener('pointermove', reachOut);
 			removeEventListener('scroll', schedule);
+			removeEventListener('popstate', returned);
 			removeEventListener('keydown', turnPage);
 			motion.removeEventListener('change', configure);
 			resize.disconnect();
@@ -670,6 +707,28 @@
 					{@render copy(i, fallen)}
 					{#if mounted && spot}
 						<div class="map">
+							{#if id === 'zaur'}
+								<button
+									type="button"
+									class={['door', 'front', { glint: wind.on && animated && active === i && !covered }]}
+									aria-label={t('door.front')}
+									aria-haspopup="dialog"
+									style:left="{front[0]}%"
+									style:top="{front[1]}%"
+									style:width="{front[2]}%"
+									style:height="{front[3]}%"
+									onpointerenter={() => warm('stairs')}
+									onfocus={() => warm('stairs')}
+									onclick={(e) => through(e.currentTarget, 'stairs')}
+								>
+									<span
+										style:left="{((house[0] - house[2] / 2 - front[0] + front[2] / 2) / front[2]) * 100}%"
+										style:top="{((house[1] - house[3] / 2 - front[1] + front[3] / 2) / front[3]) * 100}%"
+										style:width="{(house[2] / front[2]) * 100}%"
+										style:height="{(house[3] / front[3]) * 100}%"
+									></span>
+								</button>
+							{/if}
 							<button
 								type="button"
 								class={['door', { start: id === 'top', glint: id !== 'top' && wind.on && animated && active === i && !covered }]}
@@ -822,6 +881,13 @@
 	.journey:not(.animated) .door,
 	.current .door {
 		pointer-events: auto;
+	}
+	/* The walls of the house, for whoever does not aim at its door. */
+	.front span {
+		position: absolute;
+	}
+	.front.glint::after {
+		animation-delay: 3.6s;
 	}
 	.door.start {
 		cursor: pointer;

@@ -17,6 +17,8 @@ export class Journal {
 	day = $state(false);
 	/** For whoever listens to the page: what has just happened. */
 	heard = $state('');
+	/** Whoever is in the house came in by its own door, not through the letterbox. */
+	front = $state(false);
 	/** The step Zaur is looking at, since he was asked. */
 	hint = $state('');
 

@@ -80,6 +80,15 @@ export function route(room: string): string[] {
 	const way = ways.find(({ to }) => to === room);
 	return way ? [...route(way.from), room] : [room];
 }
+/** What is still ahead on the way to a room. The hall has a door to the path as well: who came in by it never was in the post room. */
+export function ahead(from: string, to: string, front = false): string {
+	const been = route(from).filter((room) => !front || room !== 'zaur');
+	const way = route(to);
+	const at = way.indexOf(from);
+	if (at >= 0) return way[at + 1] ?? to;
+	const first = way.find((room) => !been.includes(room)) ?? way[0]!;
+	return first === 'zaur' && way.includes('stairs') ? 'stairs' : first;
+}
 /** Whose door the path goes in by. */
 export const stopOf = (room: string) => route(room)[0]!;
 /** The first thing that can be done now, for whoever asks. */

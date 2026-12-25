@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { can, lamps, lit, next, open, pocket, route, steps, ways } from './src/lib/trail/play/quest.ts';
+import { ahead, can, lamps, lit, next, open, pocket, route, steps, ways } from './src/lib/trail/play/quest.ts';
 
 const reachable = (done, room) => route(room).every((one) => open(done, one));
 const moves = (done) => steps.filter((one) => can(done, one.id) && reachable(done, one.room));
@@ -52,4 +52,16 @@ test('nothing is used that is never found, and nothing is found twice', () => {
 test('the night and its rooms wait for the clock', () => {
 	for (const room of ['within', 'glass', 'clouds', 'bench']) assert.equal(open(['key'], room), false);
 	assert.equal(open(['time'], 'within'), true);
+});
+
+test('Zaur knows the front door, and who came in by it', () => {
+	assert.equal(ahead('fixtar', 'attic'), 'stairs');
+	assert.equal(ahead('zaur', 'attic'), 'stairs');
+	assert.equal(ahead('stairs', 'attic', true), 'attic');
+	// The desk is in the post room: from the hall that is the letterbox, or back between the shelves.
+	assert.equal(ahead('stairs', 'desk', true), 'zaur');
+	assert.equal(ahead('attic', 'desk'), 'desk');
+	assert.equal(ahead('stairs', 'zaur', true), 'zaur');
+	assert.equal(ahead('attic', 'attic', true), 'attic');
+	assert.equal(ahead('kruk', 'works'), 'works');
 });

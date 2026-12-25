@@ -470,6 +470,7 @@
 	"item.flame": "a lit lantern",
 	"door.drawer": "Open the workbench drawer",
 	"door.desk": "Open the desk drawer",
+	"door.front": "Go in by the front door",
 	"door.stairs": "Go in behind the pigeonholes",
 	"door.attic": "Go up to the attic",
 	"door.works": "Step into the clockwork",

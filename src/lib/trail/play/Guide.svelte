@@ -9,7 +9,7 @@
 	import Sprite from '../Sprite.svelte';
 	import { image } from './items';
 	import type { Journal } from './journal.svelte';
-	import { next, route, step, type Item } from './quest';
+	import { ahead, next, route, step, type Item } from './quest';
 
 	let { id, journal, moving, look }: { id: string; journal: Journal; moving: boolean; look: (item: Item) => void } = $props();
 	let said = $state(false);
@@ -22,8 +22,8 @@
 	const way = $derived.by(() => {
 		if (!coming) return;
 		const rooms = route(coming.room);
-		const at = rooms.indexOf(id);
-		return { back: at < 0, here: rooms.at(-1) === id, room: at < 0 ? rooms.find((room) => !route(id).includes(room)) ?? rooms[0]! : (rooms[at + 1] ?? id) };
+		const room = ahead(id, coming.room, journal.front);
+		return { back: !rooms.includes(id), here: rooms.at(-1) === id, room, name: room === 'contact' ? 'bench' : room === 'stairs' && (journal.front || !route(id).includes('zaur')) ? 'front' : room };
 	});
 	const thing = $derived(coming && (coming.needs ?? coming.gives));
 
@@ -38,7 +38,7 @@
 		journal.heard = '';
 		// On a narrow screen the place may lie beside it.
 		setTimeout(() => document.querySelector('.room .called')?.scrollIntoView({ behavior: moving ? 'smooth' : 'instant', block: 'nearest', inline: 'center' }), 60);
-		requestAnimationFrame(() => (journal.heard = [way.here ? t('hint.here') : `${way.back ? t('trail.close') + '. ' : ''}${t('door.' + (way.room === 'contact' ? 'bench' : way.room))}`, what].filter(Boolean).join('. ') + '.'));
+		requestAnimationFrame(() => (journal.heard = [way.here ? t('hint.here') : `${way.back ? t('trail.close') + '. ' : ''}${t('door.' + way.name)}`, what].filter(Boolean).join('. ') + '.'));
 	}
 	$effect(() => {
 		if (!moving) return;

@@ -62,7 +62,7 @@
 
 <dialog
 	class={['room', id, { moving, loaded, back, inner: from }]}
-	aria-label={t('door.' + id)}
+	aria-label={t('door.' + (id === 'stairs' && !from ? 'front' : id))}
 	{@attach open}
 	oncancel={(e) => {
 		e.preventDefault();

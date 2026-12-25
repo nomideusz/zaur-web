@@ -12,6 +12,9 @@ export const doors: Record<string, Spot> = {
 	kino: [76, 50, 31, 30],
 	festivals: [80, 57, 28, 32]
 };
+/** The house by the letterbox is gone into by its own door. The whole of it can be pressed. */
+export const front: Spot = [81.3, 75.6, 5, 13];
+export const house: Spot = [78, 61, 23, 42];
 export const flag: Spot = [78.5, 31.5, 16, 18];
 export const suitcase: Spot = [60.5, 71, 9, 17];
 export const bench: Spot = [78, 68, 24, 25];
